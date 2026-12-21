@@ -39,6 +39,7 @@ class App {
   setGame(L, demo) {
     this.game?.dispose(); this.game = new Game(this, L, demo)
     if (!this.post) this.post = new Post(this.renderer, this.game.scene, this.camera, this.save.settings.gfx); else { this.post.ao.scene = this.game.scene }
+    this.post.mood(this.game.sky.sunDir, L.env); this.post.grade.uniforms.dof.value = demo ? 1 : 0
   }
   toMenu(keep) { this.state = 'menu'; if (!keep || !this.game?.demo) this.setGame(LEVELS[this.level], true); this.hud.show(false); this.hud.clearCard(); this.menus.main(LEVELS, this.save, this.level); this.unlock() }
   pickLevel(i) { if (i === this.level) return; this.level = i; this.hud.fade(() => this.toMenu()) }

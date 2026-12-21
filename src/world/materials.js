@@ -8,12 +8,43 @@ export const G = {
   uRim: { value: new THREE.Color(0xfff0d8) },
 }
 
+/** Haze: plain objects on purpose, three passes them by reference to every material, cached ones included. */
+const AIR = { airSun: { value: { x: 0, y: 1, z: 0 } }, airCol: { value: { x: 1, y: 1, z: 1 } }, airPar: { value: { x: 0.35, y: 40, z: 0 } } }
+export function setAir(sun, col, p) {
+  Object.assign(AIR.airSun.value, { x: sun.x, y: sun.y, z: sun.z }); Object.assign(AIR.airCol.value, { x: col.r, y: col.g, z: col.b })
+  Object.assign(AIR.airPar.value, { x: p.groundHaze ?? 0.3, y: p.hazeH ?? 26, z: p.scatter ?? 0.75 })
+}
+
 // A soft sky-coloured rim on everything lit: the cheapest way to get the "animated film" read on plain shapes.
 let patched = false
 export function initMaterials() {
   if (!G.uNoise.value) G.uNoise.value = noiseTexture()
   if (patched) return
   patched = true
+  for (const k of ['standard', 'physical']) Object.assign(THREE.ShaderLib[k].uniforms, AIR)
+  // three rotates its 5 shadow taps per pixel, which reads as hatching: use a fixed, wide, smooth kernel instead
+  const C = THREE.ShaderChunk, a = C.shadowmap_pars_fragment.indexOf('float phi = interleavedGradientNoise'), b = C.shadowmap_pars_fragment.indexOf(') * 0.2;', a)
+  C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, a) + `
+    shadow = 0.; for (int i = 0; i < 14; i++) shadow += texture(shadowMap, vec3(shadowCoord.xy + vogelDiskSample(i, 14, .7) * radius, shadowCoord.z)); shadow /= 14.;` + C.shadowmap_pars_fragment.slice(b + 8)
+  // aerial perspective: haze glows towards the sun, pools near the ground
+  C.fog_pars_fragment += `
+  #if defined(USE_FOG) && defined(STANDARD)
+    uniform vec3 airSun, airCol, airPar;
+  #endif`
+  C.fog_fragment = `
+  #if defined(USE_FOG) && defined(STANDARD)
+  {
+    float fd = length(vViewPosition); vec3 fv = inverseTransformDirection(-vViewPosition / fd, viewMatrix);
+    float fy = max(cameraPosition.y + fv.y * fd, 0.);
+    float ff = smoothstep(fogNear * .25, fogFar, fd); ff = 1. - pow(1. - ff, 1.55);
+    ff = clamp(ff + airPar.x * exp(-fy / airPar.y) * smoothstep(35., 330., fd) * (1. - ff), 0., 1.);
+    float fs = max(dot(fv, airSun), 0.);
+    vec3 fc = fogColor + airCol * (pow(fs, 3.) * .28 + pow(fs, 14.) * .30) * airPar.z;
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, fc, ff);
+  }
+  #elif defined(USE_FOG)
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(fogNear, fogFar, vFogDepth));
+  #endif`
   THREE.ShaderChunk.opaque_fragment = `
   #ifdef STANDARD
   {
