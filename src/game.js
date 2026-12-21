@@ -10,7 +10,8 @@ import { OUTFITS } from './player/character.js'
 import { Tube } from './fx/tube.js'
 import { Bits, Puffs, Spray } from './fx/particles.js'
 import { Rig } from './rig/rig.js'
-import { clamp, lerp } from './core/util.js'
+import { TOOLS } from './world/workmask.js'
+import { clamp, damp, dampAngle, lerp } from './core/util.js'
 import { t as T } from './core/i18n.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), c = V(), rnd = (s = 1) => (Math.random() - 0.5) * 2 * s
@@ -29,7 +30,7 @@ export class Game {
     this.bits = new Bits(this.scene); this.puffs = new Puffs(this.scene); this.spray = new Spray(this.scene)
     this.ropeA = new RopeView(this.scene, '#ff6a3d', '#ffe2bd', -0.11); this.ropeB = new RopeView(this.scene, '#3f8fe0', '#e6f3ff', 0.11)
     this.hose = new Tube(30, 6, new THREE.MeshStandardMaterial({ color: 0x23262f, roughness: 0.5 })); this.scene.add(this.hose); this.hose.visible = false
-    this.decals = []; this.flyers = []; this.cam = new FollowCam(app.camera); this.lastEdge = null
+    this.decals = []; this.flyers = []; this.aimOff = { x: 0.5, y: 0.2 }; this.free = false; this.working = false; this.cam = new FollowCam(app.camera); this.lastEdge = null
     if (demo) this.setupDemo(); else this.toRoof()
   }
   dispose() {
@@ -47,6 +48,27 @@ export class Game {
   }
   setupDemo() { this.hang(1, this.b.H - (this.L.kind === 'mural' ? 11 : 9)) }
 
+  // -------------------------------------------------------------- mouse
+  /** On the rope the mouse moves the tool over the wall, 1:1. Pushing past arm's reach (or holding C) turns the head instead. */
+  mouse(dx, dy, sens, free) {
+    const C = this.cam, o = this.aimOff
+    if (this.pl.mode !== 'rope') { C.turn(dx, dy, sens); return }
+    this.free = free
+    if (free || this.lookAway() > 1.0) { C.turn(dx, dy, sens); return }
+    const k = 0.0066 * sens, R = TOOLS[this.pl.ch.tool || this.L.tools[0]].reach - 0.2, x = o.x + dx * k, y = o.y - dy * k, d = Math.hypot(x, y), s = d > R ? R / d : 1
+    o.x = x * s; o.y = y * s
+    if (s < 1 && !this.working) C.turn((x - o.x) / k, -(y - o.y) / k, sens * 0.8)
+  }
+  lookAway() { return Math.abs(Math.atan2(Math.sin(this.cam.yaw - Math.PI), Math.cos(this.cam.yaw - Math.PI))) }
+  /** Ease the camera back behind the climber, leaning a little towards the work. */
+  ropeCam(dt) {
+    const C = this.cam, o = this.aimOff, R = TOOLS[this.pl.ch.tool || this.L.tools[0]].reach - 0.2
+    C.ropeSide = clamp(0.25 + o.x * 0.3, -0.9, 1.1)
+    if (this.free || (!this.working && Math.hypot(o.x, o.y) > R * 0.88 && (this.lookAway() > 0.25 || Math.abs(C.pitch) > 0.5))) return
+    const k = this.working ? 5 : 3
+    C.yaw = dampAngle(C.yaw, Math.PI - o.x * 0.05, k, dt); C.pitch = damp(C.pitch, -0.2 + o.y * 0.1, k, dt)
+  }
+
   nearEdge(p) { return Math.abs(p.x) < this.b.W / 2 && p.y > this.b.H - 1 }
 
   // -------------------------------------------------------------- events from the player
@@ -61,15 +83,15 @@ export class Game {
       case 'push': A.play('push'); break
       case 'thump': A.play('thump', clamp(k / 6)); this.cam.shake = Math.max(this.cam.shake, 0.25); this.dust(p.x, p.y - 0.4, 0.15, 5, 0.35); break
       case 'boing': A.play('boing'); this.cam.shake = 0.4; break
-      case 'hang': A.play('creak'); break
-      case 'back': if (this.rig.active === 'backup') { this.rig.main = null; this.rig.clip = null } this.rig.life = null; this.rig.creaked = false; break
+      case 'hang': A.play('creak'); this.aimOff.x = 0.5; this.aimOff.y = 0; break
+      case 'back': this.rig.release(false); break
       case 'ground': this.landed(); break
       case 'fall': this.falls++; A.play('scream', 3); this.cam.shake = 0.6; this.fallWhy = k || (this.pl.mode === 'fall' && this.pl.why) || 'jump'; break
       case 'splat': this.impact(p, k); break
-      case 'up': this.hud.clearCard(); this.resetRopes(); break
+      case 'up': this.hud.clearCard(); if (this.fallWhy !== 'car') this.resetRopes(); break
     }
   }
-  landed() { this.audio.play('ok'); this.dust(this.pl.pos.x, 0, this.pl.pos.z, 6, 0.5); this.resetRopes() }
+  landed() { this.audio.play('ok'); this.dust(this.pl.pos.x, 0, this.pl.pos.z, 6, 0.5); this.rig.release(true) }
   resetRopes() { this.rig.reset(); this.roof.pads.forEach((p) => { p.visible = false }) }
 
   impact(p, s) {
@@ -128,14 +150,14 @@ export class Game {
   async tie(slot, an) { this.pl.busy = an.tie; const r = await this.app.knotGame(slot === 'main' ? 'fig8' : 'bowline', slot); this.pl.busy = null; if (r) this.rig.tie(slot, an, r.knot, r.lock) }
   async clipIn() { this.pl.busy = V(this.pl.pos.x, this.b.edgeY - 0.1, 0); const r = await this.app.knotGame('clip', 'clip'); this.pl.busy = null; if (r) this.rig.clip = Math.min(r.knot, r.lock) }
   goOver(s, att) { this.rigWhyType = null; this.brokeMain = false; if (att) this.rig.start(); this.pl.startOver(s, att); this.cam.targetYaw = Math.PI }
-  lift() { if (this.lifting) return; this.lifting = true; this.audio.play('lift'); this.hud.fade(() => { this.resetRopes(); this.toRoof(); this.lifting = false }) }
+  lift() { if (this.lifting) return; this.lifting = true; this.audio.play('lift'); this.hud.fade(() => { this.toRoof(); this.lifting = false }) }
 
   goal() {
     const r = this.rig, p = this.pl.pos, B = this.b, open = (s) => !this.mask.stripDone(s)
     if (this.over || this.pl.mode !== 'walk') return null
     if (p.y < B.H - 2) return p.y < 2 ? [V(B.door.x, 3.4, 1), T('p_lift')] : null
     if (!this.hasRopes) return [V(this.roof.crate.x, B.H + 1.1, this.roof.crate.z), T('p_crate')]
-    if (r.main && (r.backup || r.thrown !== null)) { const s = r.thrown ?? [0, 1, 2].filter(open).sort((i, j) => Math.abs(B.strips[i] - p.x) - Math.abs(B.strips[j] - p.x))[0]; if (s !== undefined) return [V(B.strips[s], B.H + 1.6, -0.5), `${T('strip')} ${s + 1}`] }
+    if (r.main && (r.backup || r.thrown !== null)) { const s = r.thrown !== null && open(r.thrown) ? r.thrown : [0, 1, 2].filter(open).sort((i, j) => Math.abs(B.strips[i] - p.x) - Math.abs(B.strips[j] - p.x))[0]; if (s !== undefined) return [V(B.strips[s], B.H + 1.6, -0.5), `${T('strip')} ${s + 1}`] }
     return null
   }
   todo() {
@@ -143,7 +165,8 @@ export class Game {
     if (this.over || m === 'fall' || m === 'splat') return []
     if (m === 'rope') return [[T('s_work'), 'on']]
     if (m === 'walk' && this.pl.pos.y < this.b.H - 2) return [[T('s_lift'), 'on']]
-    const L = [[T('s_ropes'), ok(this.hasRopes)], [T('s_main'), ok(r.main)], [T('s_backup'), ok(r.backup)], [T('s_throw'), ok(r.thrown !== null)], [T('s_pad'), r.padSkipped ? 'bad' : ok(r.pad)], [T('s_clip'), r.clipSkipped ? 'bad' : ok(r.clip !== null)], [T('s_go'), '']]
+    const stale = r.thrown !== null && this.mask.stripDone(r.thrown) // the ropes still hang on a finished strip
+    const L = [[T('s_ropes'), ok(this.hasRopes)], [T('s_main'), ok(r.main)], [T('s_backup'), ok(r.backup)], [T('s_throw'), ok(r.thrown !== null && !stale)], [T('s_pad'), stale ? '' : r.padSkipped ? 'bad' : ok(r.pad)], [T('s_clip'), stale ? '' : r.clipSkipped ? 'bad' : ok(r.clip !== null)], [T('s_go'), '']]
     const i = L.findIndex((x) => !x[1]); if (i >= 0) L[i][1] = 'on'
     return L
   }
@@ -154,12 +177,12 @@ export class Game {
     const p = this.pl, t = this.t
     if (!this.demo && !this.over) this.time += dt
     if (this.demo) input = this.demoInput(dt)
-    // aim ray against the facade plane
+    // aim point on the facade, relative to the body
     if (!this.demo) {
       input.aiming = false
       if (p.mode === 'rope') {
-        const cp = this.app.camera.position; this.app.camera.getWorldDirection(a)
-        if (a.z < -0.06 && cp.z > 0.1) { const k = -cp.z / a.z; input.aimX = cp.x + a.x * k; input.aimY = cp.y + a.y * k; input.aiming = Math.abs(input.aimX - p.pos.x) < 9 }
+        input.aimX = p.pos.x + this.aimOff.x; input.aimY = p.pos.y + 0.45 + this.aimOff.y; input.aiming = this.lookAway() < 1.0
+        this.working = (input.use1 || input.use2) && input.aiming; this.free = !!input.free
       }
       this.wind(dt)
     }
@@ -179,6 +202,7 @@ export class Game {
     p.ch.coil.visible = this.hasRopes && !(this.rig.main && this.rig.backup) && this.rig.thrown === null && p.mode !== 'rope'
     if (this.demo) this.demoCam(dt); else {
       if (this.cam.targetYaw != null && p.mode === 'over') { const d = Math.atan2(Math.sin(Math.PI - this.cam.yaw), Math.cos(Math.PI - this.cam.yaw)); this.cam.yaw += d * Math.min(1, dt * 7) * clamp((p.t - 0.3) * 3); this.cam.pitch = lerp(this.cam.pitch, -0.22, dt * 3.5) }
+      if (p.mode === 'rope') this.ropeCam(dt)
       this.cam.update(dt, p, this)
     }
     this.app.post.grade.uniforms.speed.value = p.mode === 'fall' ? clamp((-p.vel.y - 8) / 22) : 0
@@ -236,7 +260,7 @@ export class Game {
     const r = this.rig, p = this.pl, B = this.b, ch = p.ch, A = this.roof.anchors
     const st = (slot, off) => {
       const k = r[slot]; if (!k) return null
-      if (p.mode === 'fall' || p.mode === 'splat') return p.attached && p.why !== 'jump' ? { stage: 'loose', chest: ch.chest(V()), vel: p.vel } : null
+      if (p.mode === 'fall' || p.mode === 'splat') if (this.fallWhy !== 'car') return p.attached && p.why !== 'jump' ? { stage: 'loose', chest: ch.chest(V()), vel: p.vel } : null
       if (slot === 'main' && this.brokeMain && r.active === 'backup') return null
       const tie = A[k.anchor].tie
       if (r.thrown === null) return { stage: 'carry', tie, hand: a.set(0, 0.05, -0.2).applyMatrix4(ch.root.matrixWorld).clone(), H: B.H }
@@ -246,7 +270,7 @@ export class Game {
     this.ropeA.update(dt, t, st('main', 0)); this.ropeB.update(dt, t, st('backup', 0.1))
     this.hose.visible = this.L.kind === 'mural' && p.mode === 'rope' && ch.tool === 'jet'
     if (this.hose.visible) {
-      const P = this.hose.pts, n = P.length; ch.arms[1].end.getWorldPosition(a); const top = b.set(p.E.x + 0.75, Math.min(B.edgeY, p.pos.y + 14), 0.3)
+      const P = this.hose.pts, n = P.length; ch.arms[ch.toolHand].end.getWorldPosition(a); const top = b.set(p.E.x + 0.75, Math.min(B.edgeY, p.pos.y + 14), 0.3)
       for (let i = 0; i < n; i++) { const u = i / (n - 1), w = 1 - u; P[i].set(w * w * a.x + 2 * u * w * (p.pos.x + 0.75) + u * u * top.x, w * w * a.y + 2 * u * w * (p.pos.y - 2.6) + u * u * top.y, w * w * a.z + 2 * u * w * (p.pos.z + 0.7) + u * u * top.z) }
       this.hose.commit(0.032)
     }

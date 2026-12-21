@@ -112,7 +112,7 @@ export class Player {
     if (k >= 1) {
       if (!this.attached) { this.vel.set(0, -1, 0.6); this.startFall('noclip'); return }
       this.mode = 'rope'; this.t = 0; this.vel.set(0, 0, 0); this.L = p.distanceTo(this.E); this.contact = true
-      for (const i of [0, 1]) { this.footW[i].set(p.x + (i ? 0.17 : -0.17), p.y - 0.42, this.g.b.bump(p.x, p.y - 0.42)); this.footStep[i] = 0 }
+      for (const i of [0, 1]) { this.footW[i].set(p.x + (i ? -0.17 : 0.17), p.y - 0.42, this.g.b.bump(p.x, p.y - 0.42)); this.footStep[i] = 0 }
       this.g.on('hang', p)
     }
   }
@@ -182,21 +182,23 @@ export class Player {
     for (const i of [0, 1]) {
       const s = i ? 1 : -1
       if (this.contact) {
-        const wx = p.x + s * 0.18 + v.x * 0.1, wy = p.y - 0.42 + (v.y * 0.09), wz = B.bump(wx, wy, 0.05) + 0.1
+        const wx = p.x - s * 0.18 + v.x * 0.1, wy = p.y - 0.42 + (v.y * 0.09), wz = B.bump(wx, wy, 0.05) + 0.1
         const f = this.footW[i]
         if (this.footStep[i] <= 0 && Math.hypot(f.x - wx, f.y - wy) > 0.3 && this.footStep[1 - i] <= 0.4) { this.footStep[i] = 1; this.footFrom[i].copy(f); this.g.on('wallstep', p) }
         if (Math.hypot(f.x - wx, f.y - wy) > 0.75) f.set(wx, wy, wz)
         if (this.footStep[i] > 0) { this.footStep[i] = Math.max(0, this.footStep[i] - dt * 6.5); const k = 1 - this.footStep[i]; f.lerpVectors(this.footFrom[i], a.set(wx, wy, wz), smooth(0, 1, k)); f.z += Math.sin(k * Math.PI) * 0.16 } else f.z = damp(f.z, wz, 20, dt)
         ch.toLocal(f, ch.footT[i]); ch.footPitchT[i] = -1.25
       } else {
-        this.footW[i].set(p.x + s * 0.18, p.y - 0.42, p.z - WALL + 0.1); this.footStep[i] = 0
+        this.footW[i].set(p.x - s * 0.18, p.y - 0.42, p.z - WALL + 0.1); this.footStep[i] = 0
         ch.footT[i].set(s * 0.2, -0.5 - 0.05 * Math.sin(t * 5 + i * 2), 0.5); ch.footPitchT[i] = -0.9
       }
     }
     ch.leanT = -0.2 + (this.contact ? 0 : 0.18); ch.twistT = 0; ch.rollT = 0; ch.bob = 0
-    // left hand on the rope, right hand works
-    ch.handT[0].set(-0.06, 0.5 + 0.04 * Math.sin(t * 9) * Math.min(1, Math.abs(this.rate || 0)), 0.36)
-    ch.handT[1].set(0.34, 0.08, 0.3)
+    // one hand on the rope, the other works: whichever is on the side of the aim
+    if (inp.aiming) { const ax = inp.aimX - p.x; if (ax < -0.25) ch.useHand(1); else if (ax > 0.25) ch.useHand(0) }
+    const W = ch.toolHand, O = 1 - W, S = W ? 1 : -1
+    ch.handT[O].set(-0.06 * S, 0.5 + 0.04 * Math.sin(t * 9) * Math.min(1, Math.abs(this.rate || 0)), 0.36)
+    ch.handT[W].set(0.34 * S, 0.08, 0.3)
     const tools = this.g.L.tools
     const want = this.busyUse || (inp.use1 ? tools[0] : inp.use2 ? tools[1] : null)
     if (want) this.held = want
@@ -213,9 +215,9 @@ export class Player {
       ch.toLocal(b.set(this.aim.x, this.aim.y, 0), c)
       const tip = ch.tip[ch.tool]
       // hand sits on the shoulder->aim line, one tool length back from the glass
-      const sh = b.set(0.2, 0.42, 0); c.sub(sh); const D = c.length(); c.divideScalar(D)
+      const sh = b.set(0.2 * S, 0.42, 0); c.sub(sh); const D = c.length(); c.divideScalar(D)
       const off = ch.tool === 'jet' ? 0.42 : clamp(D - tip - 0.02, 0.2, 0.6)
-      if (want || ch.tool === 'jet') { ch.handT[1].copy(sh).addScaledVector(c, off); if (ch.tool === 'jet') { ch.handT[1].y -= 0.16; ch.handT[1].x += 0.05 } ch.toolDirT.copy(ch.toLocal(b.set(this.aim.x, this.aim.y, 0), a)).sub(ch.handT[1]).normalize() } else ch.toolDirT.set(0.1, 0.75, 0.6)
+      if (want || ch.tool === 'jet') { ch.handT[W].copy(sh).addScaledVector(c, off); if (ch.tool === 'jet') { ch.handT[W].y -= 0.16; ch.handT[W].x += 0.05 * S } ch.toolDirT.copy(ch.toLocal(b.set(this.aim.x, this.aim.y, 0), a)).sub(ch.handT[W]).normalize() } else ch.toolDirT.set(0.1 * S, 0.75, 0.6)
       if (want && inReach) {
         const from = this.lastAim || this.aim.clone()
         const r = this.g.mask.stroke(want, from.x, from.y, this.aim.x, this.aim.y, dt)
@@ -225,12 +227,12 @@ export class Player {
       this.lastAim = (this.lastAim || V()).copy(this.aim)
       ch.look.ty = clamp((this.aim.x - p.x) * -0.45, -0.7, 0.7); ch.look.tp = clamp((p.y + 0.8 - this.aim.y) * 0.4, -0.6, 0.6)
     } else {
-      this.lastAim = null; ch.toolDirT.set(0.1, 0.8, 0.5)
+      this.lastAim = null; ch.toolDirT.set(0.1 * S, 0.8, 0.5)
       const ly = Math.atan2(Math.sin(inp.yaw - Math.PI), Math.cos(inp.yaw - Math.PI)); ch.look.ty = clamp(ly, -1.1, 1.1); ch.look.tp = -(inp.pitch || 0) * 0.8
     }
-    if (!this.contact) { ch.handT[0].y = 0.62 }
+    if (!this.contact) { ch.handT[O].y = 0.62 }
     ch.scareT = this.panic > 0 ? 1 : this.g.rig.creaked ? 0.75 : !this.contact ? 0.2 : 0
-    if (this.panic > 0) { ch.handT[0].set(-0.04, 0.62, 0.3); ch.handT[1].set(0.06, 0.5, 0.32) }
+    if (this.panic > 0) { ch.handT[O].set(-0.04 * S, 0.62, 0.3); ch.handT[W].set(0.06 * S, 0.5, 0.32) }
   }
 
   // ------------------------------------------------------------------ gravity wins
@@ -277,8 +279,8 @@ export class FollowCam {
     const m = pl.mode, rope = m === 'rope' || m === 'over', fall = m === 'fall', splat = m === 'splat'
     const target = a.copy(pl.pos); target.y += rope ? 0.62 : fall ? 0.2 : splat ? 0.5 : 0.72
     if (this.snap) { this.pivot.copy(target); this.snap = false } else { const k = fall ? 22 : rope ? 15 : 13; this.pivot.x = damp(this.pivot.x, target.x, k, dt); this.pivot.z = damp(this.pivot.z, target.z, k, dt); this.pivot.y = damp(this.pivot.y, target.y, fall ? 30 : k, dt) }
-    this.dist = damp(this.dist, rope ? 4.1 : fall ? 5.6 : splat ? 4.6 : pl.busy ? 2.6 : 4.0, 4, dt)
-    this.side = damp(this.side, rope ? 0.95 : fall || splat ? 0 : 0.55, 4, dt)
+    this.dist = damp(this.dist, rope ? 4.7 : fall ? 5.6 : splat ? 4.6 : pl.busy ? 2.6 : 4.0, 4, dt)
+    this.side = damp(this.side, rope ? this.ropeSide ?? 0.4 : fall || splat ? 0 : 0.55, 4, dt)
     this.fov = damp(this.fov, fall ? 88 : rope && !pl.contact ? 74 : rope ? 68 : 64, fall ? 2.5 : 5, dt)
     const f = this.dir(b), right = c.set(-Math.cos(this.yaw), 0, Math.sin(this.yaw))
     // walk outwards until something is in the way

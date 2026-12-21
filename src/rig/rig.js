@@ -18,6 +18,12 @@ export class Rig {
   slotAt(anchorId) { return this.main?.anchor === anchorId ? 'main' : this.backup?.anchor === anchorId ? 'backup' : null }
   untie(slot) { this[slot] = null; if (slot === 'main' && this.backup) { this.main = this.backup; this.backup = null } if (!this.main) { this.thrown = null; this.clip = null } }
 
+  /** Off the ropes in one piece: knots, ropes and pad stay where they are, only the climber unclips. A main that snapped is gone. */
+  release(unclip) {
+    if (this.active === 'backup') { this.main = null; unclip = true }
+    if (unclip) { this.clip = null; this.clipSkipped = this.padSkipped = false }
+    this.life = this.active = null; this.creaked = false
+  }
   /** Next thing to do at the edge of `strip`. */
   stage(strip) {
     if (!this.main) return 'none'

@@ -25,3 +25,11 @@ test('paint does not stick to a dirty wall', () => {
   for (let i = 0; i < 4; i++) sweep(m, 'jet'); assert.equal(m.cells[0].washed, true)
   for (let i = 0; i < 40; i++) m.update(1 / 60); for (let i = 0; i < 4; i++) sweep(m, 'roller'); assert.equal(m.cells[0].done, true)
 })
+
+test('getting down safely keeps the rig, only the clip is undone', () => {
+  const r = new Rig(() => 0.5), A = { id: 1, type: 'beam', strength: 1 }, C = { id: 2, type: 'ring', strength: 1 }
+  r.tie('main', A, 1, 1); r.tie('backup', C, 1, 1); r.thrown = 2; r.pad = true; r.clip = 1; r.start(); r.release(true)
+  assert.equal(r.stage(2), 'clip'); assert.equal(r.stage(0), 'elsewhere'); assert.ok(r.main && r.backup && !r.life)
+  r.clip = 1; r.start(); r.active = 'backup'; r.release(true)
+  assert.equal(r.main, null); assert.ok(r.backup); assert.equal(r.nextSlot(), 'main')
+})

@@ -8,7 +8,7 @@ Status: single-player demo, two jobs. Working title.
 ## Run
 - `npm run dev` -> http://localhost:5240 (no HMR, reload by hand). `npm run build && npm run serve` -> :5241 (LAN too).
 - `npm test`: rules (rig failures, wash/paint mask). `npm run e2e [names]`: a bot plays both jobs with real inputs and breaks the rig in every way; needs dev on 5240.
-- `node tools/real.mjs`: real-time DOM events, pointer lock, knots by mouse, fps.
+- `node tools/real.mjs`: real-time DOM events, pointer lock, knots by mouse, fps. `node tools/aim.mjs`: tool reach left/right/up/down and leg placement.
 - `npm run shot -- '/?manual&lang=ru&l=1' name 'app.step(60)'`: screenshot into `shots/`. `?manual` stops the loop, step it with `app.step(n)`.
 - URL: `l=0|1` job, `lang=en|ru`, `q` disables auto quality. Always launch headless with `--mute-audio`.
 
@@ -17,6 +17,8 @@ Status: single-player demo, two jobs. Working title.
 2. Knot minigame: trace, tighten, lock the carabiner. "Good enough" lets you stop early on purpose.
 3. At strip 1/2/3: throw ropes, edge pad, clip in (thread the descender), over the edge. Every safety step can be skipped.
 4. Hang: S down, W up, A/D sideways, Space push off, LMB prep tool, RMB finish tool. Ground -> lift -> next strip.
+   The mouse moves the tool over the wall 1:1 in every direction (`Game.mouse`, `aimOff`), the working hand swaps by side; hold C or push past arm's reach to look around.
+5. The rig stays on its strip after a safe descent (`Rig.release`): only the clip is undone. It is cleared by a fall, by untying, or pulled up to move to another strip (knots stay tied).
 
 Rules in `src/rig/rig.js`: weakest link >= 0.7 never fails; below that a hidden random fuse. No pad: both ropes wear through.
 Main fails -> backup catches (if good) -> otherwise fall. The game never hints at the exact fuse, only a creak shortly before.

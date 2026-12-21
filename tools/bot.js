@@ -21,11 +21,11 @@ window.bot = (() => {
   async function rig(strip, { anchors, knots = {}, pad = true, clip = true } = {}) {
     if (!g().hasRopes) { const c = g().roof.crate; await walkTo(c.x, c.z + 1.4); await press('E') }
     const x = g().b.strips[strip], as = anchors || good().sort((a, b) => Math.abs(a.tie.x - x) - Math.abs(b.tie.x - x)).slice(0, 2), q = []
-    for (const a of as) q.push(await tieAt(a, knots))
-    await walkTo(x, -2.6, 0.4); await walkTo(x, -1.3); await press('E'); await press(pad ? 'E' : 'F'); if (clip) { await press('E'); q.push(await knot(knots)) } else await press('F')
+    const r = g().rig; if (!r.main) for (const a of as) q.push(await tieAt(a, knots))
+    await walkTo(x, -2.6, 0.4); await walkTo(x, -1.3); if (r.stage(strip) === 'elsewhere') await press('E'); if (r.stage(strip) === 'throw') await press('E'); if (r.stage(strip) === 'pad') await press(pad ? 'E' : 'F'); if (clip) { await press('E'); q.push(await knot(knots)) } else await press('F')
     await press('E'); tick(90); return q
   }
-  function aim(x, y) { const c = A.camera, d = c.getWorldDirection(new THREE.Vector3()), k = -c.position.z / Math.min(-0.05, d.z), ex = x - (c.position.x + d.x * k), ey = y - (c.position.y + d.y * k), cl = (v) => Math.max(-90, Math.min(90, v)); g().cam.turn(cl(ex * 55), cl(-ey * 55)); return Math.hypot(ex, ey) }
+  function aim(x, y) { const G = g(), p = G.pl.pos, o = G.aimOff, ex = x - (p.x + o.x), ey = y - (p.y + 0.45 + o.y), cl = (v) => Math.max(-60, Math.min(60, v)); G.mouse(cl(ex / 0.0066), cl(-ey / 0.0066), 1, false); return Math.hypot(ex, ey) }
   /** Work one strip top to bottom, then ride to the ground. */
   async function strip(s) {
     const G = g(), cells = G.mask.cells.filter((c) => c.strip === s).sort((a, b) => b.y - a.y), k = G.L.kind === 'mural', R = k ? 1.25 : 0.8

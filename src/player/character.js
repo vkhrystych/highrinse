@@ -103,8 +103,10 @@ export class Character {
     add('jet', merge([stick(0.95, 0x9aa3b2, 0.1), rbox(0.06, 0.09, 0.34, 0, 0, 0.02, 0xffc53d, 0.02), rbox(0.045, 0.17, 0.06, 0, -0.1, -0.06, 0x23262f, 0.015), cyl(0.03, 0.022, 0.09, 0, 0, 0, 0x23262f, 10).rotateX(Math.PI / 2).translate(0, 0, 1.06), rbox(0.05, 0.05, 0.12, 0, 0.0, 0.42, 0x23262f, 0.015)]))
     add('roller', merge([stick(0.85, 0xffc53d, -0.1), tint(new THREE.CylinderGeometry(0.014, 0.014, 0.5, 6).rotateZ(Math.PI / 2).translate(0.25, 0, 0.73), 0x9aa3b2), tint(new THREE.CylinderGeometry(0.012, 0.012, 0.14, 6).rotateX(Math.PI / 2).translate(0.49, 0, 0.8), 0x9aa3b2), tint(new THREE.CylinderGeometry(0.1, 0.1, 0.92, 18).rotateZ(Math.PI / 2).translate(0, 0, 0.89), 0xfff4e2)]))
     this.tip = { sponge: 0.42, squeegee: 0.39, jet: 1.1, roller: 0.97 }
-    this.tool = null
+    this.tool = null; this.toolHand = 0; this.swap = 0
   }
+  /** Swap the working hand; the tool glides across instead of teleporting. */
+  useHand(i) { if (i !== this.toolHand) { this.toolHand = i; this.swap = 1 } }
   setTool(n) { if (n === this.tool) return; this.tool = n; for (const k in this.tools) this.tools[k].visible = k === n }
 
   // ---- world helpers
@@ -192,9 +194,10 @@ export class Character {
     if (this.tool) {
       const g = this.tools[this.tool]
       this.toolDir.lerp(this.toolDirT, 1 - Math.exp(-18 * dt)).normalize()
-      g.position.copy(this.hand[1]).addScaledVector(this.toolDir, 0.05)
+      const W = this.toolHand; this.swap = Math.max(0, this.swap - dt * 6)
+      g.position.lerpVectors(this.hand[W], this.hand[1 - W], smooth(0, 1, this.swap)).addScaledVector(this.toolDir, 0.05)
       g.quaternion.setFromRotationMatrix(m1.lookAt(ZERO, t1.copy(this.toolDir).negate(), UP)); if (this.toolRoll) g.rotateZ(this.toolRoll)
-      this.arms[1].end.quaternion.copy(g.quaternion)
+      this.arms[W].end.quaternion.copy(g.quaternion)
     }
 
     // face
