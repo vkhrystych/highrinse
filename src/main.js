@@ -40,7 +40,7 @@ class App {
     this.game?.dispose(); this.game = new Game(this, L, demo)
     if (!this.post) this.post = new Post(this.renderer, this.game.scene, this.camera, this.save.settings.gfx); else { this.post.ao.scene = this.game.scene }
   }
-  toMenu(keep) { this.state = 'menu'; if (!keep || !this.game?.demo) this.setGame(LEVELS[this.level], true); this.hud.show(false); this.hud.clearCard(); this.menus.main(LEVELS, this.save, this.level); document.exitPointerLock?.() }
+  toMenu(keep) { this.state = 'menu'; if (!keep || !this.game?.demo) this.setGame(LEVELS[this.level], true); this.hud.show(false); this.hud.clearCard(); this.menus.main(LEVELS, this.save, this.level); this.unlock() }
   pickLevel(i) { if (i === this.level) return; this.level = i; this.hud.fade(() => this.toMenu()) }
   start() { this.audio.resume(); this.audio.play('click'); return this.hud.fade(() => { this.menus.close(); this.setGame(LEVELS[this.level], false); this.hud.show(true); this.hud.clearCard(); this.hud.title(t('lv_' + LEVELS[this.level].id)); this.state = 'play'; this.lock() }) }
   next() { this.level = Math.min(LEVELS.length - 1, this.level + 1); this.start() }
@@ -48,13 +48,15 @@ class App {
   resume() { this.menus.close(); this.state = 'play'; this.audio.pause(false); this.lock() }
   finished(r) {
     const id = LEVELS[this.level].id, b = this.save.best[id]; if (!b || r.stars > b.stars || (r.stars === b.stars && r.time < b.time)) this.save.best[id] = r; this.store()
-    setTimeout(() => { if (!this.game.over) return; this.state = 'result'; this.audio.play('fanfare'); this.hud.show(false); document.exitPointerLock?.(); this.game.pl.ch.root.visible = true; this.menus.result(r, this.level < LEVELS.length - 1) }, 2600)
+    setTimeout(() => { if (!this.game.over) return; this.state = 'result'; this.audio.play('fanfare'); this.hud.show(false); this.unlock(); this.game.pl.ch.root.visible = true; this.menus.result(r, this.level < LEVELS.length - 1) }, 2600)
   }
   store() { try { localStorage.setItem(KEY, JSON.stringify(this.save)) } catch {} }
   applySettings() { const s = this.save.settings; this.audio.setVol(s.vol, s.music); if (this.post && this.post.q !== s.gfx) this.post.setQuality(s.gfx); this.store() }
-  async knotGame(kind, col) { this.state = 'knot'; document.exitPointerLock?.(); const r = await this.knot.start(kind, col); this.state = 'play'; this.lock(); return r }
+  async knotGame(kind, col) { this.state = 'knot'; this.unlock(); const r = await this.knot.start(kind, col); this.state = 'play'; this.lock(); return r }
 
   lock() { try { const p = this.renderer.domElement.requestPointerLock?.(); p?.catch?.(() => {}) } catch {} }
+  /** Release the mouse ourselves; only an unlock we did not ask for (Esc) means pause. */
+  unlock() { if (this.locked) { this.selfUnlock = true; document.exitPointerLock() } }
   get locked() { return document.pointerLockElement === this.renderer.domElement }
   bind() {
     const typing = (e) => e.target instanceof HTMLInputElement
@@ -64,14 +66,14 @@ class App {
       if (e.repeat) return
       this.keys.add(e.code)
       if (e.code === 'KeyM') { const s = this.save.settings; s.vol = s.vol ? 0 : 0.8; s.music = s.vol ? 0.4 : 0; this.applySettings() }
-      if (this.state === 'play') { const k = { KeyE: 'E', KeyF: 'F', KeyR: 'R' }[e.code]; if (k) this.act(k); if (e.code === 'Escape' || e.code === 'KeyP') { document.exitPointerLock?.(); this.pause() } } else if (this.state === 'pause' && e.code === 'Escape' && this.menus.kind === 'pause') this.resume()
+      if (this.state === 'play') { const k = { KeyE: 'E', KeyF: 'F', KeyR: 'R' }[e.code]; if (k) this.act(k); if (e.code === 'Escape' || e.code === 'KeyP') { this.unlock(); this.pause() } } else if (this.state === 'pause' && e.code === 'Escape' && this.menus.kind === 'pause') this.resume()
     })
     addEventListener('keyup', (e) => this.keys.delete(e.code)); addEventListener('blur', () => { this.keys.clear(); this.mouse.l = this.mouse.r = false })
     const cv = this.renderer.domElement
     cv.addEventListener('mousedown', (e) => { this.audio.resume(); if (this.state !== 'play') return; if (!this.locked) { this.lock(); if (this.sawLock) return } if (e.button === 0) this.mouse.l = true; if (e.button === 2) this.mouse.r = true })
     addEventListener('mouseup', (e) => { if (e.button === 0) this.mouse.l = false; if (e.button === 2) this.mouse.r = false }); addEventListener('contextmenu', (e) => e.preventDefault())
     addEventListener('mousemove', (e) => { if (this.state === 'play' && (this.locked || !this.sawLock) && this.game && !this.game.demo && performance.now() - (this.lockT || 0) > 120 && Math.hypot(e.movementX, e.movementY) < 400) this.game.cam.turn(e.movementX, e.movementY, this.save.settings.sens) })
-    document.addEventListener('pointerlockchange', () => { if (this.locked) { this.sawLock = true; this.lockT = performance.now() } else { this.mouse.l = this.mouse.r = false; if (this.state === 'play') this.pause() } })
+    document.addEventListener('pointerlockchange', () => { if (this.locked) { this.sawLock = true; this.lockT = performance.now() } else { this.mouse.l = this.mouse.r = false; const own = this.selfUnlock; this.selfUnlock = false; if (this.state === 'play' && !own && !params.has('manual')) this.pause() } })
     addEventListener('resize', () => { this.camera.aspect = innerWidth / innerHeight; this.camera.updateProjectionMatrix(); this.post?.resize() })
     addEventListener('pointerdown', () => this.audio.resume(), { once: false })
   }
