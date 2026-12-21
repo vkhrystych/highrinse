@@ -34,6 +34,7 @@ class App {
     this.level = Math.min(LEVELS.length - 1, +(params.get('l') || 0))
     this.toMenu(); this.applySettings(); this.last = performance.now()
     if (!params.has('manual')) this.renderer.setAnimationLoop(() => this.frame()); else this.step(3)
+    document.getElementById('load').classList.add('off'); setTimeout(() => document.getElementById('load').remove(), 700)
     window.ready = true
   }
   setGame(L, demo) {
