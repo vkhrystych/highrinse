@@ -1,0 +1,25 @@
+{
+  "name": "highrinse",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5240 --strictPort",
+    "build": "vite build",
+    "serve": "vite preview --port 5241 --strictPort --host",
+    "test": "node --test test/*.test.js",
+    "shot": "node tools/shot.mjs",
+    "e2e": "node tools/e2e.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/rubik": "^5.3.1",
+    "@fontsource-variable/unbounded": "^5.3.1",
+    "n8ao": "^2.1.2",
+    "postprocessing": "^6.39.6",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.5"
+  }
+}

@@ -1,0 +1,53 @@
+// Everything that makes a job different lives here.
+export const LEVELS = [
+  {
+    id: 'sunny', kind: 'windows', seed: 11, tools: ['sponge', 'squeegee'],
+    W: 18, D: 12.5, base: 5, floors: 13, floorH: 3.3, H: 48.4, strips: [-5.4, 0, 5.4], door: 2.72,
+    brick: '#e07a55', mortar: '#f3cfae', trim: 0xf7e8cf, parapet: 0xf2dcbc, coping: 0x5a6a80,
+    shops: ['PIEROGI', 'KAWA', 'KWIATY'],
+    roofColor: '#8d93a6', roofInk: '#3b4a6b', hutColor: '#f1d9b5', hut: [-5.6, -10.1], crate: [-1.6, -9.4],
+    ac: [[6.9, -10.6], [4.4, -10.6]], tank: null, umbrella: [2.0, -10.6], laundry: [6.0, -8.4], pigeons: 10,
+    anchors: [
+      ['ring', -6.6, -6.4], ['beam', 0.2, -6.6], ['post', 6.8, -5.6], ['ring', 3.9, -6.2], ['post', -3.2, -6.2],
+      ['pipe', -3.4, -3.5], ['antenna', 3.1, -3.4], ['gnome', 0.6, -3.3], ['vent', -6.4, -3.3], ['pipe', 6.6, -3.2, 2],
+    ],
+    wind: 0, payCell: 12, par: 600,
+    env: {
+      seed: 5, H: 48, depth: 12.5,
+      sunDir: [0.62, 0.62, 0.55], sunColor: 0xffe2b0, sunIntensity: 3.5,
+      skyTop: 0x2f86d6, skyMid: 0x7cc4ee, skyHorizon: 0xffe6c4, groundBounce: 0xb39a86,
+      hemiSky: 0xa9d4ff, hemiGround: 0xc79a7c, hemiIntensity: 0.9, envIntensity: 0.45,
+      cloudLit: 0xffffff, cloudShade: 0x9fc0e6, fog: 0xd9e2ec, fogNear: 110, fogFar: 760,
+      road: 0x565b6e, walk: 0xcdbfb0, lot: 0xb7a893, grass: 0x86b45c, hills: 0x7aa57a,
+      glassA: 0x33536e, glassB: 0x8fc3dc, litWindows: 0.03,
+      hMin: 9, hMax: 30, nearMax: 25, towers: 0.12, towerMin: 45, towerMax: 90,
+      palette: [0xf3d6a8, 0xe98f6a, 0xf0b48a, 0xf6ead2, 0x9cc7c0, 0xd97a6a, 0xc9d3e0, 0xf2c56e, 0xb58fb0, 0x8fb1cf],
+      roofs: [0xc8553d, 0xa8432f, 0x6d7a94, 0xd9774a], leaves: [0x6db04a, 0x8cc152, 0x4f9a55],
+    },
+  },
+  {
+    id: 'giraffe', kind: 'mural', seed: 23, tools: ['jet', 'roller'],
+    W: 20, D: 15, base: 10, H: 74, strips: [-5.2, 0, 5.2], door: 2.6,
+    trim: 0xf6efe2, parapet: 0xe9ddcb, coping: 0x3a4356,
+    roofColor: '#a4949c', roofInk: '#7a2f55', hutColor: '#e8c7b8', hut: [6.2, -11.6], crate: [2.6, -10.6],
+    ac: [[-7.8, -8.4], [-7.8, -10.4]], tank: [-3.6, -11.6], umbrella: null, laundry: null, pigeons: 12,
+    neon: { text: 'HOTEL', x: -2.2, z: -9.0 },
+    anchors: [
+      ['ring', -7.2, -5.4], ['beam', 5.4, -7.2], ['ring', 0.4, -6.4], ['post', 7.9, -5.2], ['post', -3.7, -6.6],
+      ['neon', -5.4, -3.6], ['chair', 0.5, -3.5, 2.6], ['vent', 5.3, -3.4], ['antenna', 2.9, -3.8], ['pipe', -2.4, -3.3], ['gnome', 7.8, -3.0],
+    ],
+    wind: 1, payCell: 40, par: 1100,
+    env: {
+      seed: 19, H: 74, depth: 15,
+      sunDir: [-0.72, 0.36, 0.6], sunColor: 0xffb066, sunIntensity: 3.9,
+      skyTop: 0x4a4fa8, skyMid: 0xd07fa8, skyHorizon: 0xffbe8a, groundBounce: 0x7a5a78,
+      hemiSky: 0xc9b4f0, hemiGround: 0xa86a72, hemiIntensity: 1.0, envIntensity: 0.5,
+      cloudLit: 0xffe0c0, cloudShade: 0xb079a8, fog: 0xf0b59a, fogNear: 100, fogFar: 700,
+      road: 0x4f4a63, walk: 0xbca4a6, lot: 0xa3908f, grass: 0x7f9a5c, hills: 0x8a6d92,
+      glassA: 0x3a3f66, glassB: 0xe0a08c, litWindows: 0.22,
+      hMin: 16, hMax: 44, nearMax: 38, towers: 0.35, towerMin: 60, towerMax: 135,
+      palette: [0xe9a98a, 0xb87f9a, 0x8f86b8, 0xf0cba8, 0xd98a78, 0xc7b6c9, 0x7f93b5, 0xe8c08a, 0xa8a0b8],
+      roofs: [0x8f4458, 0x6a5078, 0xb8604a], leaves: [0x6d9a4a, 0x9aa84a, 0x4f8a5f, 0xd98a4a],
+    },
+  },
+]
