@@ -201,6 +201,7 @@ export class Player {
     ch.handT[W].set(0.34 * S, 0.08, 0.3)
     const tools = this.g.L.tools
     const want = this.busyUse || (inp.use1 ? tools[0] : inp.use2 ? tools[1] : null)
+    ch.work = want ? 1 : 0                                 // acting only: eyes on the tool, tongue out
     if (want) this.held = want
     ch.setTool(this.held || tools[0])
     const T = TOOLS[ch.tool]
