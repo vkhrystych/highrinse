@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { canvas } from './textures.js'
+import { once } from './facade-kit.js'
 import { rng, TAU } from '../core/util.js'
 
 // "Gus", a 60 m giraffe who is also in the trade. Drawn in metres, origin bottom-left, y up.
@@ -81,11 +82,11 @@ function paint(g, sketch) {
   for (const [x, y, s, c] of [[3.0, 6.8, 1.1, '#f5436f'], [12.8, 8.6, 1.3, '#ff8f3d'], [10.4, 3.4, 1.0, '#ffd23d'], [1.2, 2.4, 0.9, '#c86ae0'], [14.6, 3.2, 0.9, '#f5436f']]) { for (let a = 0; a < 6; a++) shape(c, () => g.ellipse(x + Math.cos(a / 6 * TAU) * s * 0.75, y + Math.sin(a / 6 * TAU) * s * 0.75, s * 0.6, s * 0.42, a / 6 * TAU, 0, TAU)); shape('#fff2c8', () => g.arc(x, y, s * 0.42, 0, TAU)) }
 }
 
-function make(w, sketch) {
-  const s = w / MURAL.w, h = Math.round(MURAL.h * s)
+function make(w, h, y0, y1, sketch) {
+  const s = w / MURAL.w
   const c = canvas(w, h, (g) => {
     if (sketch) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h) }
-    g.setTransform(s, 0, 0, -s, 0, h)
+    g.setTransform(s, 0, 0, -h / (y1 - y0), 0, h * y1 / (y1 - y0))
     paint(g, sketch)
   })
   const t = new THREE.CanvasTexture(c)
@@ -93,4 +94,8 @@ function make(w, sketch) {
   if (!sketch) t.colorSpace = THREE.SRGBColorSpace
   return t
 }
-export const muralTextures = () => ({ color: make(1064, false), sketch: make(680, true) })
+export const muralTextures = () => once('mural', () => {
+  const color = [make(2048, 3938, 0, 30, false), make(2048, 3938, 30, 60, false)], sketch = make(1024, 3938, 0, 60, true)
+  const w = 78, h = 300, data = canvas(w, h, (g) => { g.drawImage(color[1].image, 0, 0, w, h / 2); g.drawImage(color[0].image, 0, h / 2, w, h / 2) }).getContext('2d').getImageData(0, 0, w, h).data
+  return { color, sketch, small: { data, w, h } }
+})
