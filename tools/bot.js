@@ -39,7 +39,7 @@ window.bot = (() => {
             const x = c.x + dir * (c.w / 2 - 0.2) * (f * 2 - 1), p = G.pl.pos, wantY = y - 0.35, keys = []
             if (p.y > wantY + 0.55) keys.push('KeyS'); else if (p.y < wantY - 1.1) keys.push('KeyW')
             const tx = c.x + (x - c.x) * 0.5; if (tx > p.x + 0.25) keys.push('KeyD'); else if (tx < p.x - 0.25) keys.push('KeyA')
-            if (G.pl.blocked && keys.includes('KeyS')) keys.push('Space')
+            if (G.pl.blocked) keys.push('Space')
             hold(...keys); const e = aim(x, y); A.mouse.l = btn === 'l'; A.mouse.r = btn === 'r'; if (e > 1.2 || Math.hypot(x - p.x, y - p.y - 0.45) > (k ? 3 : 2.2)) f -= (k ? 0.022 : 0.032); tick()
             if (++G.guard > 90000) throw Error('strip stuck ' + JSON.stringify({ s, y, py: p.y, px: p.x, mode: G.pl.mode, done: cells.filter((q) => q.done).length }))
             if (G.pl.mode !== 'rope') return G.pl.mode

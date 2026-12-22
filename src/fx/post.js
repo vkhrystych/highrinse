@@ -24,8 +24,8 @@ const GradeShader = {
       else if (speed > .001) { c = vec3(0.); for (int i = 0; i < 12; i++) c += texture2D(tDiffuse, .5 + q * (1. - speed * .11 * float(i) / 12. * smoothstep(.05, .5, length(q)))).rgb; c /= 12.; }
       else if (dof > .001) {
         here = coc(m); c = texture2D(tDiffuse, vUv).rgb; float w = 1.;
-        for (int i = 1; i < 40; i++) { float a = float(i) * 2.39996, r = sqrt(float(i) / 40.); vec2 o = vUv + vec2(cos(a), sin(a)) * r * px * 13.; float mm = iz(o), k = coc(mm); k = mm < m ? min(k, here) : k;   // sharp foreground never bleeds, far blur never leaks over it
-          float s = smoothstep(r - .12, r + .12, k); vec3 t = min(texture2D(tDiffuse, o).rgb, vec3(5.)); s *= 1. + dot(t, vec3(.33)) * .8; c += t * s; w += s; } c /= w; }
+        for (int i = 1; i < 120; i++) { float a = float(i) * 2.39996, r = sqrt(float(i) / 120.); vec2 o = vUv + vec2(cos(a), sin(a)) * r * px * 13.; float mm = iz(o), k = coc(mm); k = mm < m ? min(k, here) : k;   // sharp foreground never bleeds, far blur never leaks over it
+          float s = smoothstep(r - .12, r + .12, k); vec3 t = min(texture2D(tDiffuse, o).rgb, vec3(1.8)); s *= 1. + dot(t, vec3(.33)) * .8; c += t * s; w += s; } c /= w; }
       else c = texture2D(tDiffuse, vUv).rgb;
       // ink: second difference of 1/z is zero on planes, spikes on silhouettes and creases
       vec2 o = px * 1.05;
