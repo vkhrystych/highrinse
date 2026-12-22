@@ -263,10 +263,10 @@ export class Game {
       const k = r[slot]; if (!k) return null
       if (p.mode === 'fall' || p.mode === 'splat') if (this.fallWhy !== 'car') return p.attached && p.why !== 'jump' ? { stage: 'loose', chest: ch.chest(V()), vel: p.vel } : null
       if (slot === 'main' && this.brokeMain && r.active === 'backup') return null
-      const tie = A[k.anchor].tie
-      if (r.thrown === null) return { stage: 'carry', tie, hand: a.set(0, 0.05, -0.2).applyMatrix4(ch.root.matrixWorld).clone(), H: B.H }
+      const tie = A[k.anchor].tie, open = k.lock < 0.5
+      if (r.thrown === null) return { stage: 'carry', tie, open, hand: a.set(0, 0.05, -0.2).applyMatrix4(ch.root.matrixWorld).clone(), H: B.H }
       const edge = c.set(B.strips[r.thrown], B.edgeY, B.edgeZ).clone(), on = p.mode === 'rope' && p.attached
-      return { stage: on ? 'climb' : 'hang', tie, edge, pad: r.pad, chest: ch.chest(V()).add(a.set(off, off > 0 ? 0.2 : 0, 0)), vel: p.vel, taut: on && (slot === 'main') !== (r.active === 'backup'), vib: r.creaked ? 2 : Math.abs(p.rate || 0) * 0.4 }
+      return { stage: on ? 'climb' : 'hang', tie, open, edge, pad: r.pad, chest: ch.chest(V()).add(a.set(off, off > 0 ? 0.2 : 0, 0)), vel: p.vel, taut: on && (slot === 'main') !== (r.active === 'backup'), vib: r.creaked ? 2 : Math.abs(p.rate || 0) * 0.4 }
     }
     this.ropeA.update(dt, t, st('main', 0)); this.ropeB.update(dt, t, st('backup', 0.1))
     this.hose.visible = this.L.kind === 'mural' && p.mode === 'rope' && ch.tool === 'jet'

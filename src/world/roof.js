@@ -16,7 +16,9 @@ export const ANCHORS = {
   pipe: { strength: 0.35, wobble: 0.05 }, antenna: { strength: 0.12, wobble: 0.14 }, vent: { strength: 0.2, wobble: 0.09 },
   gnome: { strength: 0.03, wobble: 0.2 }, neon: { strength: 0.3, wobble: 0.06 }, chair: { strength: 0.05, wobble: 0.2 },
 }
-const TIE = { beam: 0.82, ring: 0.98, post: 0.72, pipe: 0.7, antenna: 0.62, vent: 0.55, gnome: 0.45, neon: 0.78, chair: 0.45 }
+/** Where a carabiner sits: height, and how far it stands off the middle of the thing. */
+const TIE_Z = { beam: 0.16, post: 0.27 }
+const TIE = { beam: 0.82, ring: 1.1, post: 0.72, pipe: 0.7, antenna: 0.62, vent: 0.55, gnome: 0.45, neon: 0.78, chair: 0.45 }
 const LOOSE = ['antenna', 'pipe', 'gnome', 'chair', 'vent'], cache = {}
 let atlas = null
 
@@ -60,7 +62,7 @@ export class Roof {
       const geo = (() => { const q = new Kit(at, 14000); q.seed = 11 + id * 131; BUILD[type](q); return q.geometry() })()
       const o = add(geo); o.position.set(x, H, z); o.rotation.y = rot
       if (!LOOSE.includes(type)) solid(x, z, type === 'beam' ? 3 : 0.8, 1, 0.6)
-      return { id, type, ...ANCHORS[type], obj: o, tie: new THREE.Vector3(x, H + TIE[type], z), shake: 0, uses: 0, gone: false }
+      return { id, type, ...ANCHORS[type], obj: o, tie: new THREE.Vector3(x, H + TIE[type], z + (TIE_Z[type] || 0)), shake: 0, uses: 0, gone: false }
     })
 
     // edge protectors, shown once placed
