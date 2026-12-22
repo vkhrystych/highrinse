@@ -26,7 +26,9 @@ const RIG = `
     vec2 k = h + l1 * vec2(-cos(a1), sin(a1)), e = h + normalize(d) * L - k; a2 = atan(e.y, -e.x); return k;
   }
   void kHead(inout vec3 p, inout vec3 n, int id){
-    vec4 h = D(7); vec3 o = vec3(0., ${NECK}, 0.); p -= o; RX(p, h.x); RX(n, h.x); RZ(p, h.z); RZ(n, h.z); RY(p, h.y); RY(n, h.y); p += o; p.z += h.x * -.03; kTorso(p, n, 1., id);
+    vec4 h = D(7); vec3 o = vec3(0., ${NECK}, 0.); p -= o;
+    if (h.x > 0.) h.x *= 1. - .85 * smoothstep(.16, -.02, p.y) * smoothstep(.07, -.07, p.z);   // long hair keeps hanging when the head tilts back
+    RX(p, h.x); RX(n, h.x); RZ(p, h.z); RZ(n, h.z); RY(p, h.y); RY(n, h.y); p += o; p.z += h.x * -.03; kTorso(p, n, 1., id);
   }
   void rig(inout vec3 p, inout vec3 n, int id){
     float b = aK.y; vec4 m8 = D(8), m9 = D(9);
@@ -74,7 +76,7 @@ const RIG = `
 const S = (n) => [-1, 1].map(n)
 /** One character. See CAST below for the options. */
 function person(o, q) {
-  const g = new Geo(q), shX = o.shX ?? 0.215, by = o.belly ?? 0.165, ch = o.chest ?? 0.178, hp = o.hip ?? 0.158, D = o.depth ?? 0.82, top = o.top ?? 'tee', bare = top === 'tank' || top === 'dress', short = o.sleeves === 'short' || bare
+  const g = new Geo(q), shX = (o.shX ?? 0.215) - 0.018, by = o.belly ?? 0.165, ch = o.chest ?? 0.178, hp = o.hip ?? 0.158, D = o.depth ?? 0.82, top = o.top ?? 'tee', bare = top === 'tank' || top === 'dress', short = o.sleeves === 'short' || bare
   // ---- head
   const H = { bone: B.HEAD, rough: 0.62 }, h = (x, y, z) => [x * HR, HY + y * HR, z * HR]
   g.ball(HR, [0, HY, 0], SKIN, { ...H, seg: 20, sc: [1, 1.03, 0.97] })
@@ -85,19 +87,19 @@ function person(o, q) {
     g.ball(0.045, h(s * 1.0, -0.06, -0.04), SKIN, { ...H, seg: 7, sc: [0.55, 1.15, 0.9], k: [1, 0.88, 0.84] })
     if (o.glasses !== 'sun') {
       const e = h(s * 0.36, 0.1, 0.84), pv = [...e, 0]
-      g.ball(0.056, e, 0xfffaf2, { ...H, bone: B.EYE, piv: pv, seg: 12, sc: [0.92, 1.16, 0.62], rough: 0.25 })
-      g.ball(0.03, [e[0] - s * 0.005, e[1], e[2] + 0.024], 0x1f1826, { ...H, bone: B.PUP, piv: pv, seg: 9, sc: [0.9, 1.18, 0.55], rough: 0.2 })
-      if (!o.fineOff) g.ball(0.009, [e[0] + 0.006, e[1] + 0.014, e[2] + 0.041], 0xffffff, { ...H, bone: B.PUP, piv: pv, seg: 5, fine: 1 })
-      g.ball(0.061, e, SKIN, { ...H, seg: 10, sc: [0.95, 1.12, 0.66], th: [0, o.lid ?? 0.95], rot: [0.3, 0, 0], k: [0.94, 0.84, 0.8] })
-      if (o.lash) g.tube([[e[0] - s * 0.05, e[1] + 0.03, e[2] + 0.012], [e[0], e[1] + 0.056, e[2] + 0.03], [e[0] + s * 0.066, e[1] + 0.05, e[2] - 0.002]], 0.0085, 0x2b1d28, { ...H, len: 5, seg: 5, fine: 1 })
+      g.ball(0.06, e, 0xf6f0e6, { ...H, bone: B.EYE, piv: pv, seg: 14, sc: [0.9, 1.2, 0.6], rough: 0.25 })
+      g.ball(0.036, [e[0] - s * 0.007, e[1] - 0.003, e[2] + 0.021], 0x1f1826, { ...H, bone: B.PUP, piv: pv, seg: 11, sc: [0.9, 1.2, 0.55], rough: 0.2 })
+      if (!o.fineOff) g.ball(0.0115, [e[0] + 0.008, e[1] + 0.017, e[2] + 0.0385], 0xffffff, { ...H, bone: B.PUP, piv: pv, seg: 5, fine: 1 })
+      g.ball(0.0645, e, SKIN, { ...H, seg: 12, sc: [0.95, 1.2, 0.66], th: [0, o.lid ?? 0.72], rot: [0.12, 0, s * -0.12], k: [0.96, 0.88, 0.84] })
+      if (o.lash) g.tube([[e[0] - s * 0.04, e[1] + 0.058, e[2] + 0.012], [e[0] + s * 0.004, e[1] + 0.071, e[2] + 0.024], [e[0] + s * 0.046, e[1] + 0.05, e[2] + 0.008], [e[0] + s * 0.066, e[1] + 0.026, e[2] - 0.004], [e[0] + s * 0.08, e[1] + 0.034, e[2] - 0.014]], 0.0085, 0x2b1d28, { ...H, len: 5, seg: 5, fine: 1 })
     }
-    const br = o.brow ?? 0, by2 = 0.44 + (o.browUp ?? 0), k = o.gray ? 1 : 0.8
+    const br = o.brow ?? (o.lash ? -0.6 : -0.2), by2 = (o.hat === 'hard' ? 0.36 : 0.53) + (o.browUp ?? 0), k = o.gray ? 1 : 0.8
     g.tube([h(s * 0.17, by2 - br * 0.1, 0.93), h(s * 0.36, by2 + 0.06, 0.9), h(s * 0.56, by2 + br * 0.1 - 0.05, 0.79)], (t) => (o.browR ?? 0.016) * (1 - 0.35 * Math.abs(t - 0.4)), HAIR, { ...H, k, len: 5, seg: 6 })
-    if (!o.beard) g.ball(0.05, h(s * 0.62, -0.24, 0.69), SKIN, { ...H, seg: 8, sc: [1, 0.72, 0.42], rot: [0, s * 0.72, 0], k: [1.08, 0.68, 0.64], fine: 1 })
+    if (!o.beard) g.ball(0.05, h(s * 0.62, -0.24, 0.69), SKIN, { ...H, seg: 8, sc: [1, 0.72, 0.42], rot: [0, s * 0.72, 0], k: [1.04, 0.8, 0.75], fine: 1 })
   }
   // ---- mouth: a smile, and an O that opens in awe
   const mo = h(0, -0.47, 0.86), wm = o.smile ?? 1
-  if (o.beard !== 'full') g.tube([h(-0.2 * wm, -0.42 + (o.sad ? -0.07 : 0.02), 0.85), h(0, -0.48 + (o.sad ? 0.05 : -0.02), 0.9), h(0.2 * wm, -0.42 + (o.sad ? -0.07 : 0.02), 0.85)], 0.0095, 0x8a3038, { ...H, bone: B.SMILE, piv: [...mo, 0], len: 6, seg: 5 })
+  if (o.beard !== 'full') g.tube([h(-0.2 * wm, -0.42 + (o.sad ? -0.07 : 0.02), 0.85), h(0, -0.48 + (o.sad ? 0.05 : -0.02), 0.9), h(0.2 * wm, -0.42 + (o.sad ? -0.07 : 0.02), 0.85)], 0.0085, 0x9c4640, { ...H, bone: B.SMILE, piv: [...mo, 0], len: 6, seg: 5 })
   g.ball(0.06, mo, 0x5a1622, { ...H, bone: B.MOUTH, piv: [...mo, 0], seg: 10, sc: [0.82, 1.05, 0.42] }); g.ball(0.034, [mo[0], mo[1] - 0.026, mo[2] + 0.012], 0xe0606a, { ...H, bone: B.MOUTH, piv: [...mo, 0], seg: 7, sc: [1, 0.7, 0.4], fine: 1 })
   // ---- facial hair, glasses
   if (o.stache) for (const s of [-1, 1]) g.tube([h(s * 0.03, -0.3, 0.98), h(s * 0.24, -0.3, 0.93), h(s * 0.46, o.stache === 2 ? -0.14 : -0.42, 0.78)], (t) => 0.03 * (1 - 0.72 * t), HAIR, { ...H, len: 6, seg: 7 })
@@ -115,13 +117,13 @@ function person(o, q) {
 
   // ---- torso
   const T = { bone: B.TORSO, rough: 0.86 }, coat = top === 'coat' || top === 'dress'
-  const c0 = top === 'suit' || top === 'cardigan' ? TOP : TOP, prof = [[0.0, 0.655], [hp * 0.8, 0.66], [hp, 0.7], [(hp + by) / 2 + 0.004, 0.79], [by, 0.86], [(by + ch) / 2 + 0.002, 0.95], [ch, 1.03], [ch * 0.93, 1.085], [ch * 0.72, 1.14], [0.085, 1.175], [0.066, 1.19]], cols = []
+  const c0 = top === 'suit' || top === 'cardigan' ? TOP : TOP, prof = [[0.0, 0.635], [hp * 0.97, 0.642], [hp * 1.05, 0.69], [(hp + by) / 2 + 0.004, 0.79], [by, 0.86], [(by + ch) / 2 + 0.002, 0.95], [ch, 1.02], [ch * 0.98, 1.075], [ch * 0.82, 1.13], [0.085, 1.175], [0.066, 1.19]], cols = []
   if (top === 'stripes') for (let i = 0; i < 10; i++) cols[i] = i % 2 ? TOP : ACC
   if (top === 'hivis') { cols[3] = 0xf4f1c8; cols[5] = 0xf4f1c8 }
   if (o.wide) for (const p of prof) if (p[1] > 0.7 && p[1] < 1.0) p[0] += 0
   const tz = (y) => { for (let i = 1; i < prof.length; i++) if (prof[i][1] >= y) { const k = (y - prof[i - 1][1]) / (prof[i][1] - prof[i - 1][1]); return lerp(prof[i - 1][0], prof[i][0], k) * D } return 0.05 }
   g.rev(prof, 18, c0, { ...T, sc: [1, 1, D], cols: top === 'stripes' || top === 'hivis' ? cols : undefined, dark: 0.12 })
-  if (!coat && top !== 'hoodie') { g.torus(hp + 0.004, 0.016, [0, 0.705, 0], o.legs === 'skirt' ? BOT : 0x33262a, { ...T, bone: B.PELVIS, seg: 18, rot: [Math.PI / 2, 0, 0], sc: [1, D, 1.2], rough: 0.5 }); g.box(0.045, 0.038, 0.02, [0, 0.705, hp * D + 0.014], 0xe0b84a, { ...T, bone: B.PELVIS, r: 0.008, metal: 1, rough: 0.35, fine: 1 }) }
+  if (!coat && top !== 'hoodie') { g.torus(hp * 1.05 + 0.004, 0.016, [0, 0.69, 0], o.legs === 'skirt' ? BOT : 0x33262a, { ...T, bone: B.PELVIS, seg: 18, rot: [Math.PI / 2, 0, 0], sc: [1, D, 1.2], rough: 0.5 }); g.box(0.045, 0.038, 0.02, [0, 0.69, hp * 1.05 * D + 0.016], 0xe0b84a, { ...T, bone: B.PELVIS, r: 0.008, metal: 1, rough: 0.35, fine: 1 }) }
   if (o.belly > 0.21) g.ball(0.02, [0, 0.8, tz(0.8)], SKIN, { ...T, seg: 6, k: 0.8, fine: 1, sc: [1, 1, 0.3] })
   const front = (y, w, hh, c, x = 0, ex = 0.006, e = {}) => g.box(w, hh, 0.014, [x, y, tz(y) + ex - Math.abs(x) * 0.18], c, { ...T, r: 0.006, ...e })
   if (top === 'suit') {
@@ -168,7 +170,7 @@ function person(o, q) {
     const F = { bone: L.bone, piv: [1, 1, 0, 0], rough: 0.5 }, bt = o.shoe === 'boot', he = o.shoe === 'heel'
     g.ball(0.066, [x, 0.062, 0.045], SHOE, { ...F, seg: 11, sc: [0.94, 0.72, 1.62] }); g.ball(0.055, [x, 0.08, -0.01], SHOE, { ...F, seg: 9, sc: [0.98, 0.95, 1.05] })
     if (bt) g.can(0.062, 0.066, 0.14, [x, 0.15, -0.004], SHOE, { ...F, seg: 10 })
-    g.box(0.118, he ? 0.02 : 0.034, 0.235, [x, he ? 0.012 : 0.018, 0.034], o.sole ?? 0xf3ece0, { ...F, r: 0.016 }); if (!bt && !he) for (const z of [0.05, 0.08]) g.box(0.06, 0.008, 0.01, [x, 0.108 - (z - 0.05) * 0.5, z], 0xfaf4e8, { ...F, r: 0, fine: 1 })
+    g.can(0.062, 0.064, he ? 0.02 : 0.032, [x, he ? 0.012 : 0.018, 0.035], o.sole ?? 0xe6dccb, { ...F, seg: 14, b: 0.008, sc: [0.98, 1, 1.82] }); if (!bt && !he) for (const z of [0.05, 0.08]) g.box(0.06, 0.008, 0.01, [x, 0.108 - (z - 0.05) * 0.5, z], 0xfaf4e8, { ...F, r: 0, fine: 1 })
   }
   if (!skirt) g.ball(hp * 1.02, [0, 0.69, 0], BOT, { bone: B.PELVIS, seg: 14, sc: [1, 0.62, D], rough: 0.88 })
   if (skirt) {
@@ -248,7 +250,7 @@ function extras(g, o, tz) {
   if (o.back === 'box') { const t = { bone: B.TORSO, rough: 0.6 }; g.box(0.44, 0.44, 0.4, [0, 1.06, -0.33], ACC2, { ...t, r: 0.04, bev: 2 }); g.box(0.45, 0.03, 0.41, [0, 1.17, -0.33], 0xfff6e4, { ...t, r: 0.01 }); g.decal('snail', 0.4, 0.2, [0, 1.03, -0.536], { ...t, rot: [0, Math.PI, 0] }) }
   if (o.back === 'side') { const t = { bone: B.TORSO, rough: 0.8 }; g.tube([[-0.13, 1.14, 0.03], [0.02, 0.95, tz(0.95) + 0.008], [0.2, 0.72, 0.06], [0.2, 0.72, -0.06], [0.02, 0.95, -tz(0.95) - 0.008], [-0.13, 1.14, -0.03]], 0.013, ACC2, { ...t, k: 0.8, len: 18, seg: 5 }); g.box(0.09, 0.21, 0.27, [0.225, 0.66, 0], ACC2, { ...t, bone: B.PELVIS, r: 0.03 }); g.box(0.1, 0.1, 0.28, [0.23, 0.72, 0], ACC2, { ...t, bone: B.PELVIS, r: 0.03, k: 0.82 }) }
 
-  if (o.guitar) { const t = { bone: B.TORSO, rough: 0.4 }, a = 0.42; const p = (x, y, z = 0.235) => [0.02 + x * Math.cos(a) - y * Math.sin(a), 0.85 + x * Math.sin(a) + y * Math.cos(a), z]; g.can(0.15, 0.15, 0.09, p(0.13, 0), 0xe0913a, { ...t, seg: 18, rot: [Math.PI / 2, 0, 0], b: 0.012 }); g.can(0.115, 0.115, 0.09, p(-0.07, 0), 0xe0913a, { ...t, seg: 18, rot: [Math.PI / 2, 0, 0], b: 0.012 }); g.cyl(0.045, 0.045, 0.004, p(-0.0, 0, 0.282), 0x3a2018, { ...t, seg: 14, rot: [Math.PI / 2, 0, 0] }); g.box(0.52, 0.045, 0.03, p(-0.4, 0, 0.27), 0x5a3422, { ...t, r: 0.008, rot: [0, 0, a] }); g.box(0.12, 0.07, 0.026, p(-0.7, 0, 0.262), 0x3a2018, { ...t, r: 0.012, rot: [0, 0, a] }); g.box(0.7, 0.02, 0.004, p(-0.25, 0, 0.289), 0xf6ead2, { ...t, r: 0, rot: [0, 0, a] }) }
+  if (o.guitar) { const t = { bone: B.TORSO, rough: 0.4 }, a = 0.42; const p = (x, y, z = 0.235) => [0.02 + x * Math.cos(a) - y * Math.sin(a), 0.85 + x * Math.sin(a) + y * Math.cos(a), z]; g.can(0.15, 0.15, 0.09, p(-0.17, 0), 0xe0913a, { ...t, seg: 18, rot: [Math.PI / 2, 0, 0], b: 0.012 }); g.can(0.115, 0.115, 0.09, p(0.03, 0), 0xe0913a, { ...t, seg: 18, rot: [Math.PI / 2, 0, 0], b: 0.012 }); g.cyl(0.045, 0.045, 0.004, p(-0.05, 0, 0.282), 0x3a2018, { ...t, seg: 14, rot: [Math.PI / 2, 0, 0] }); g.box(0.52, 0.045, 0.03, p(0.36, 0, 0.27), 0x5a3422, { ...t, r: 0.008, rot: [0, 0, a] }); g.box(0.12, 0.07, 0.026, p(0.66, 0, 0.262), 0x3a2018, { ...t, r: 0.012, rot: [0, 0, a] }); g.box(0.7, 0.02, 0.004, p(0.2, 0, 0.289), 0xf6ead2, { ...t, r: 0, rot: [0, 0, a] }) }
   if (o.dog) dog(g, o.dog)
   if (o.trolley) { const w = { rough: 0.8 }, z = -0.4; g.box(0.34, 0.5, 0.27, [-0.3, 0.44, z - 0.12], ACC2, { ...RG, ...w, r: 0.05, bev: 2, rot: [-0.32, 0, 0] }); g.box(0.36, 0.13, 0.29, [-0.3, 0.68, z - 0.21], ACC2, { ...RG, ...w, r: 0.04, k: 0.8, rot: [-0.32, 0, 0] }); for (const i of [0, 1, 2, 3, 4, 5]) g.ball(0.026, [-0.4 + (i % 3) * 0.1, 0.34 + (i > 2 ? 0.14 : 0), z + 0.055 - (i > 2 ? 0.046 : 0)], 0xfff0d8, { ...RG, seg: 6, fine: 1 }); g.tube([[-0.3, 0.7, z - 0.1], [-0.27, 0.74, z + 0.14], [-0.24, 0.66, z + 0.3]], 0.015, 0x8a93a0, { ...RG, len: 6, seg: 5 }); for (const s of [-1, 1]) g.can(0.085, 0.085, 0.045, [-0.3 + s * 0.19, 0.085, z - 0.02], 0x2b2330, { bone: B.WHEEL, piv: [0.085, z - 0.02, 0.085, 0], seg: 12, rot: [0, 0, Math.PI / 2] }); g.tube([[-0.42, 0.62, z - 0.2], [-0.44, 0.86, z - 0.22]], 0.02, 0x4f9a55, { ...RG, seg: 5 }); for (const k of [0, 1, 2]) g.ball(0.05, [-0.44 + (k - 1) * 0.045, 0.88 + (k % 2) * 0.05, z - 0.22], 0x6db04a, { ...RG, seg: 6, sc: [0.6, 1.4, 0.6] }) }
   if (o.pram) pram(g)
@@ -311,20 +313,20 @@ const CAST = {
   boss: { o: { top: 'suit', hair: 'bald', stache: 1, hold: 'brief', brow: -0.5, sad: 1, belly: 0.185, watch: 1, shoe: 0, sole: 0x2b2330 }, pal: { 2: hairs, 3: darks, 4: darks, 5: [0xe23b32, 0xf0b840, 0x3f9fc4], 6: [0x33262a], 7: [0x7a4a2c, 0x5a2e22] }, v: 1.55, w: 3, same: [3, 4] },
   coat: { o: { top: 'coat', hair: 'bun', lash: 1, scarf: 1, hold: 'bag', legs: 'trousers', hip: 0.15, belly: 0.145, chest: 0.162, shX: 0.195, armR: 0.056, hem: 0.34, belt: 1, shoe: 'boot', nose: 0.8 }, pal: { 2: hairs, 3: [0xf0b840, 0xe8604a, 0x3fae9f, 0xf2c4a0, 0xb84a5a], 4: darks, 5: [0xfff0d8, 0x7a68c0, 0xe8604a], 6: [0x6a3f2c, 0x33262a], 7: [0x8a3a3a, 0x3a4a6a, 0xd9a05a] }, v: 1.3, w: 4 },
   jogger: { o: { top: 'tank', hair: 'pony', hat: 'band', legs: 'shorts', phones: 1, lash: 1, hip: 0.145, belly: 0.14, chest: 0.16, shX: 0.19, armR: 0.052, print: 1, nose: 0.8, hatC: ACC }, pal: { 2: hairs, 3: brights, 4: [0x3a3f52, 0x35507a], 5: brights, 6: [0xf27a4a, 0x7ae0c8, 0xf0508a], 7: brights }, v: 2.7, w: 2, run: 1 },
-  granny: { o: { top: 'cardigan', hair: 'bun', gray: 1, glasses: 'round', legs: 'skirt', hem: 0.27, trolley: 1, belly: 0.19, hip: 0.19, chest: 0.182, armR: 0.06, scarf: 0, tights: 0xc9a08a, nose: 1.15, lid: 1.25, glassC: 0xb84a5a }, pal: { 2: greys, 3: [0xc8609a, 0x7a68c0, 0x5fae7a, 0xd88a6a], 4: [0x6a4a72, 0x4a5a7a, 0x7a4a4a], 5: softs, 6: [0x5a3a34], 7: [0xb83a4a, 0x3a7a8a, 0x7a5aa0] }, v: 0.7, w: 3, s: 0.87, lean: 0.24, arm: 'pull' },
+  granny: { o: { top: 'cardigan', hair: 'bun', gray: 1, glasses: 'round', legs: 'skirt', hem: 0.27, trolley: 1, belly: 0.19, hip: 0.19, chest: 0.182, armR: 0.06, scarf: 0, tights: 0xc9a08a, nose: 1.15, lid: 1.0, glassC: 0xb84a5a }, pal: { 2: greys, 3: [0xc8609a, 0x7a68c0, 0x5fae7a, 0xd88a6a], 4: [0x6a4a72, 0x4a5a7a, 0x7a4a4a], 5: softs, 6: [0x5a3a34], 7: [0xb83a4a, 0x3a7a8a, 0x7a5aa0] }, v: 0.7, w: 3, s: 0.87, lean: 0.24, arm: 'pull' },
   kid: { o: { top: 'stripes', hair: 'spiky', hat: 'cap', back: 'pack', legs: 'shorts', hold: 'balloon', smile: 1.4, nose: 0.75, hip: 0.15, belly: 0.155, chest: 0.16, shX: 0.19 }, pal: { 2: hairs, 3: brights, 4: denim, 5: [0xfff6e4, 0xffe27a], 6: brights, 7: [0xe23b32, 0x3f8fe0, 0xffd23d, 0xf08bb0] }, v: 1.25, w: 3, s: 0.66, head: 1, arm: 'balloon' },
   girl: { o: { top: 'dress', hair: 'pigtails', legs: 'skirt', hem: 0.42, flareS: 0.13, dots: 1, lash: 1, smile: 1.4, nose: 0.7, hip: 0.135, belly: 0.135, chest: 0.145, shX: 0.17, armR: 0.052, socks: 0xfff6e4, hold: 'cone' }, pal: { 2: hairs, 3: [0xe8604a, 0xf0b840, 0x3f9fc4, 0xf08bb0], 4: denim, 5: [0xfff6e4], 6: [0xe23b32, 0x4a3f52], 7: [0xf7a8c4, 0x9adcc0, 0x8a5a3c] }, v: 1.15, w: 3, s: 0.64, arm: 'cup' },
   round: { o: { top: 'tee', sleeves: 'short', hair: 'short', stache: 2, legs: 'shorts', belly: 0.262, chest: 0.215, hip: 0.215, shX: 0.255, hx: 0.115, armR: 0.074, legR: 0.105, depth: 0.95, nose: 1.35, hold: 'cone', calf: 1.25, socks: 0xf6f0e4, browR: 0.021 }, pal: { 2: hairs, 3: brights, 4: denim, 5: brights, 6: [0x7a4a2c, 0x3a3f52], 7: [0xf7a8c4, 0x9adcc0, 0x8a5a3c] }, v: 0.95, w: 3, s: 1.0, arm: 'cup', waddle: 1 },
   hipster: { o: { top: 'jacket', hair: 'short', hat: 'beanie', beard: 'full', glasses: 'round', hold: 'cup', back: 'side', shoe: 'boot', brow: 0.2, legR: 0.072, sole: 0x4a3226 }, pal: { 2: [0x8a4a26, 0x4a2a1e, 0xb8602c], 3: [0x5a7a5a, 0xb8683a, 0x4a5a7a], 4: denim, 5: [0xe8a04a, 0xc84a4a, 0x3f8f9a], 6: [0x8a5a34], 7: [0x7a4a2c, 0x5a5a4a] }, v: 1.15, w: 4, arm: 'cup' },
-  scroller: { o: { top: 'hoodie', hair: 'quiff', hold: 'phone', phones: 1, lid: 1.3, legR: 0.078, smile: 0.7, hatC: ACC }, pal: { 2: hairs, 3: [0x7a68c0, 0xe8604a, 0x3fae9f, 0xf0b840, 0x5a5a6a], 4: denim, 5: brights, 6: [0xf6f0e4, 0xe23b32], 7: [0x2b2330, 0xe8604a, 0xf6f0e4] }, v: 0.95, w: 4, arm: 'phone' },
+  scroller: { o: { top: 'hoodie', hair: 'quiff', hold: 'phone', phones: 1, lid: 1.05, legR: 0.078, smile: 0.7, hatC: ACC }, pal: { 2: hairs, 3: [0x7a68c0, 0xe8604a, 0x3fae9f, 0xf0b840, 0x5a5a6a], 4: denim, 5: brights, 6: [0xf6f0e4, 0xe23b32], 7: [0x2b2330, 0xe8604a, 0xf6f0e4] }, v: 0.95, w: 4, arm: 'phone' },
   dogwoman: { o: { top: 'jacket', hair: 'bob', lash: 1, dog: 'sausage', hip: 0.158, belly: 0.15, chest: 0.165, shX: 0.198, armR: 0.056, shoe: 'boot', scarf: 1, legR: 0.076, nose: 0.85, hat: 'beret' }, pal: { 2: hairs, 3: [0x4a7a9a, 0xe88a5a, 0x6a8a5a, 0xc85a6a], 4: denim, 5: [0xe23b32, 0xf0b840, 0x2f5a5e], 6: [0x5a3a2c], 7: brights }, v: 1.05, w: 2, arm: 'leash' },
-  dogman: { o: { top: 'cardigan', hair: 'bald', gray: 1, dog: 'poodle', hat: 'flat', stache: 1, nose: 1.25, belly: 0.19, lid: 1.2 }, pal: { 2: greys, 3: [0x8a6a4a, 0x5a7a6a, 0x7a4a4a], 4: [0x6a5a4a, 0x4a4a5a], 5: [0x8a7a6a, 0x5a6a5a, 0x7a5a4a], 6: [0x4a3226], 7: brights }, v: 0.85, w: 2, s: 0.95, arm: 'leash', lean: 0.1 },
+  dogman: { o: { top: 'cardigan', hair: 'bald', gray: 1, dog: 'poodle', hat: 'flat', stache: 1, nose: 1.25, belly: 0.19, lid: 0.95 }, pal: { 2: greys, 3: [0x8a6a4a, 0x5a7a6a, 0x7a4a4a], 4: [0x6a5a4a, 0x4a4a5a], 5: [0x8a7a6a, 0x5a6a5a, 0x7a5a4a], 6: [0x4a3226], 7: brights }, v: 0.85, w: 2, s: 0.95, arm: 'leash', lean: 0.1 },
   parasol: { o: { top: 'dress', hair: 'long', lash: 1, legs: 'skirt', hem: 0.3, hold: 'umbrella', hip: 0.142, belly: 0.134, chest: 0.158, shX: 0.186, armR: 0.05, shoe: 'heel', nose: 0.75, dots: 0, belt: 1 }, pal: { 2: hairs, 3: [0xf4efe0, 0xe8604a, 0x3f9fc4, 0x5fae7a], 4: denim, 5: [0xe8504a, 0x3fae9f, 0xf0b840, 0x7a68c0], 6: [0xe23b32, 0x33262a], 7: [0xfff0d8] }, v: 1.05, w: 5, arm: 'cup' },
   tourist: { o: { top: 'tee', sleeves: 'short', hair: 'short', hat: 'sunhat', glasses: 'sun', flowers: 1, camera: 1, legs: 'shorts', socks: 0xfff6e4, belly: 0.2, hip: 0.18, sole: 0x7a4a2c, nose: 1.15, smile: 1.3 }, pal: { 2: hairs, 3: [0x3fae9f, 0xe8604a, 0x3f7fc4], 4: [0xd8c49a, 0xb8a07a], 5: [0xf6e2b0, 0xe8d09a], 6: [0x9a6a44], 7: brights }, v: 0.9, w: 3 },
   afro: { o: { top: 'dress', hair: 'afro', lash: 1, glasses: 'sun', legs: 'skirt', hem: 0.36, flareS: 0.12, hip: 0.156, belly: 0.142, chest: 0.166, shX: 0.19, armR: 0.052, shoe: 'heel', hold: 'shop', smile: 1.3, nose: 0.9 }, skin: [0x8a5636, 0x6a3f2a, 0xa86a44], pal: { 2: [0x2b1d20, 0x4a2a1e], 3: [0xf0b840, 0xe8504a, 0xf07a3a, 0x3fae9f], 4: denim, 5: brights, 6: [0xf0b840, 0xe23b32], 7: brights }, v: 1.25, w: 3 },
   thin: { o: { top: 'suit', hair: 'curly', glasses: 'round', hold: 'baguette', belly: 0.128, chest: 0.15, hip: 0.13, shX: 0.186, armR: 0.05, legR: 0.066, nose: 1.4, noseW: 0.8, browUp: 0.1 }, pal: { 2: hairs, 3: [0x8a7a5a, 0x5a7a8a, 0x9a5a4a], 4: darks, 5: brights, 6: [0x5a3a2c], 7: brights }, v: 1.3, w: 3, s: 1.14, arm: 'under' },
-  grandpa: { o: { top: 'cardigan', hair: 'bald', gray: 1, hat: 'fedora', beard: 'full', glasses: 'round', hold: 'cane', nose: 1.3, belly: 0.18, lid: 1.25 }, pal: { 2: greys, 3: [0x7a5a4a, 0x4a6a5a, 0x5a5a7a], 4: [0x6a5f52, 0x4a4a52], 5: [0x6a5a4a, 0x4a4a5a], 6: [0x4a3226], 7: [0xe23b32, 0x2b2330] }, v: 0.62, w: 2, s: 0.93, lean: 0.2, arm: 'cane' },
-  mum: { o: { top: 'stripes', hair: 'pony', lash: 1, pram: 1, hip: 0.16, belly: 0.15, chest: 0.165, shX: 0.198, armR: 0.055, legR: 0.076, nose: 0.8, lid: 1.35 }, pal: { 2: hairs, 3: [0xe8604a, 0x3f7fc4, 0x3a4a6a], 4: denim, 5: [0xfff6e4], 6: [0xf6f0e4], 7: [0x3f8f9a, 0x7a68c0, 0xe88a5a] }, v: 1.0, w: 2, arm: 'pram' },
+  grandpa: { o: { top: 'cardigan', hair: 'bald', gray: 1, hat: 'fedora', beard: 'full', glasses: 'round', hold: 'cane', nose: 1.3, belly: 0.18, lid: 1.0 }, pal: { 2: greys, 3: [0x7a5a4a, 0x4a6a5a, 0x5a5a7a], 4: [0x6a5f52, 0x4a4a52], 5: [0x6a5a4a, 0x4a4a5a], 6: [0x4a3226], 7: [0xe23b32, 0x2b2330] }, v: 0.62, w: 2, s: 0.93, lean: 0.2, arm: 'cane' },
+  mum: { o: { top: 'stripes', hair: 'pony', lash: 1, pram: 1, hip: 0.16, belly: 0.15, chest: 0.165, shX: 0.198, armR: 0.055, legR: 0.076, nose: 0.8, lid: 0.95 }, pal: { 2: hairs, 3: [0xe8604a, 0x3f7fc4, 0x3a4a6a], 4: denim, 5: [0xfff6e4], 6: [0xf6f0e4], 7: [0x3f8f9a, 0x7a68c0, 0xe88a5a] }, v: 1.0, w: 2, arm: 'pram' },
   punk: { o: { top: 'jacket', hair: 'mohawk', board: 1, back: 'side', legR: 0.07, brow: -0.6, shoe: 'boot', smile: 0.8 }, pal: { 2: [0x2b1d20], 3: [0x3a3440, 0x5a3a4a], 4: [0xa83a4a, 0x35507a], 5: [0x5fe08a, 0xf0508a, 0x3fc4e8], 6: [0x33262a], 7: [0xf0b840, 0xe8504a] }, v: 2.4, w: 2, skate: 1 },
   courier: { o: { top: 'jacket', hair: 'short', hat: 'helmet', back: 'box', bike: 1, legs: 'shorts', socks: 0xfff6e4, shoe: 0 }, pal: { 2: hairs, 3: [0x3fae9f, 0xf27a4a], 4: [0x3a3f52], 5: [0xf27a4a, 0xf0b840], 6: [0xf6f0e4], 7: [0xe8503a] }, v: 4.6, w: 0, ride: 'bike' },
   lady: { o: { top: 'dress', hair: 'long', lash: 1, hat: 'sunhat', bike: 1, basket: 1, legs: 'skirt', hem: 0.45, hip: 0.142, belly: 0.134, chest: 0.158, shX: 0.186, armR: 0.05, nose: 0.75 }, pal: { 2: hairs, 3: [0xf2e6d0, 0xf0b840, 0xe88aa0], 4: denim, 5: [0x4aa8a0, 0xe8604a], 6: [0xe23b32], 7: [0xe8504a] }, v: 3.4, w: 0, ride: 'bike' },
@@ -341,17 +343,17 @@ const KINDS = Object.keys(CAST)
 // arm poses: [pitch forward, roll out, twist in, elbow]
 const POSE = {
   hang: [0.04, 0.1, 0, 0.16], cup: [0.42, 0.14, -0.35, 1.62], phone: [0.62, 0.06, -0.5, 1.62], balloon: [0.75, 0.25, 0, 1.35], pull: [-0.62, 0.14, 0, 0.1], leash: [0.45, 0.1, 0, 0.55], under: [0.1, 0.24, -0.6, 1.25], cane: [0.32, 0.08, 0, 0.2],
-  pram: [0.62, 0.02, -0.12, 0.42], bike: [1.02, 0.12, -0.06, 0.12], scooter: [0.92, 0.18, -0.1, 0.42], tray: [0.35, 0.3, 0.2, 1.95], paper: [0.85, 0.12, -0.25, 1.05], dig: [0.7, 0.1, -0.35, 0.7], guitar: [0.35, 0.42, -0.4, 1.7],
+  pram: [0.62, 0.02, -0.12, 0.42], bike: [1.02, 0.12, -0.06, 0.12], scooter: [0.92, 0.18, -0.1, 0.42], tray: [0.35, 0.3, 0.2, 1.95], paper: [0.85, 0.12, -0.25, 1.05], dig: [0.7, 0.1, -0.35, 0.7], guitar: [0.62, 0.42, 0.1, 1.35],
   point: [2.62, 0.18, 0, 0.12], film: [1.28, 0.05, -0.3, 1.0], shade: [1.9, 0.7, -1.1, 2.05], wave: [2.75, 0.45, 0, 0.5], hips: [-0.35, 0.72, -1.1, 1.5], knee: [0.72, 0.1, -0.12, 0.72], scratch: [2.0, 0.8, -1.2, 2.3], strum: [0.45, 0.3, -0.85, 1.35], drink: [1.0, 0.2, -0.75, 2.0], clap: [0.9, 0.0, -0.45, 1.1], bench: [0.3, 1.1, 0, 0.35],
 }
 
-let geosHi, geosLo
+let geosHi, geosLo, geosSh
 export class People {
   constructor(parent, max) {
-    geosHi ??= KINDS.map((k) => person(CAST[k].o, 1)); geosLo ??= KINDS.map((k) => person(CAST[k].o, 0.5))
+    geosHi ??= KINDS.map((k) => person(CAST[k].o, 1)); geosLo ??= KINDS.map((k) => person(CAST[k].o, 0.5)); geosSh ??= KINDS.map((k) => person(CAST[k].o, 0.3))
     this.data = dataTex(W, max); this.pal = dataTex(8, max); this.max = max
     const n = KINDS.length
-    this.mesh = batch(parent, [...geosHi, ...geosLo], max, kitMaterial({ key: 'people', data: this.data, palette: this.pal, rig: RIG })); this.n = n
+    this.mesh = batch(parent, [...geosHi, ...geosLo, ...geosSh], max, kitMaterial({ key: 'people', data: this.data, palette: this.pal, rig: RIG })); this.n = n; this.mesh.shade = (g) => g % n + 2 * n
     this.list = []
   }
   /** p: x, z, yaw, act: walk | stand | sit | ride..., colours picked with r. */
@@ -361,7 +363,7 @@ export class People {
     const set = (k, v) => setPal(this.pal, id, k, v)
     set(0, [0, 0, 0, 0]); set(1, r.pick(c.skin ?? skins))
     for (const k of [2, 3, 4, 5, 6, 7]) set(k, r.pick(c.pal[k])); if (c.same) { const o = (id * 8 + c.same[0]) * 4, a = this.pal.image.data; a.copyWithin(o + 4, o, o + 4) }
-    const a = this.data.image.data, o = (id * W + 5) * 4; a[o + 4] = c.o.shX ?? 0.215; a[o + 5] = SHY; a[o + 6] = UP; a[o + 7] = NECK
+    const a = this.data.image.data, o = (id * W + 5) * 4; a[o + 4] = (c.o.shX ?? 0.215) - 0.018; a[o + 5] = SHY; a[o + 6] = UP; a[o + 7] = NECK
     this.list.push(q); return q
   }
   /** Turn somebody into a living statue. */
@@ -400,7 +402,7 @@ export class People {
     if (q.act !== 'ride' && !L) { hy = Math.sin(t * 0.37 + q.seed * 30) * 0.35 * (1 - 0.6 * w) + (q.glance ?? 0); hp = c.arm === 'phone' ? -0.42 : c.arm === 'paper' ? -0.25 : Math.sin(t * 0.53 + q.seed * 11) * 0.08; if (c.arm === 'phone') gy = -0.7 }
     if (L > 0 && target) {
       const dx = target.x - q.x, dz = target.z - q.z, dist = Math.hypot(dx, dz), el = Math.atan2(target.y + 0.3 - 1.45 * s, dist); let rel = Math.atan2(dx, dz) - q.yaw; rel = Math.atan2(Math.sin(rel), Math.cos(rel))
-      hp = lerp(hp, clamp(el, -0.6, 1.02), L); hy = lerp(hy, clamp(rel, -1.1, 1.1), L); lean = lerp(lean, lean - clamp(el - 0.7, 0, 0.5) * 0.5, L); gy = clamp(el - 0.6, -0.5, 0.8) * L; mouth = L * (el > 0.35 && q.react > 0.25 ? 0.55 + 0.45 * Math.sin(t * 0.8 + q.seed * 20) ** 2 : 0)
+      hp = lerp(hp, clamp(el, -0.6, 0.8), L); hy = lerp(hy, clamp(rel, -1.1, 1.1), L); lean = lerp(lean, lean - clamp(el - 0.7, 0, 0.5) * 0.5, L); gy = clamp(el - 0.45, -0.5, 0.9) * L; mouth = L * (el > 0.35 && q.react > 0.25 ? 0.55 + 0.45 * Math.sin(t * 0.8 + q.seed * 20) ** 2 : 0)
     }
     if (q.talk) { mouth = Math.max(0, Math.sin(t * 9 + q.seed * 7)) * Math.max(0, Math.sin(t * 1.3 + q.seed * 5)) * 0.6; hp += Math.sin(t * 3.1 + q.seed) * 0.05 }
     if (q.nod) { hp += Math.sin(t * q.nod) * 0.12; roll += Math.sin(t * q.nod * 0.5) * 0.04 }

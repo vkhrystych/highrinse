@@ -84,7 +84,8 @@ export class Trees {
     const near = all.filter((t) => t.d < 150), far = all.filter((t) => t.d >= 150)
     this.pal = dataTex(2, near.length + 1)
     const base = { rig: RIG, light: LIGHT, side: THREE.DoubleSide }, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), mtx = (t) => M.compose(P.set(t.x, t.y, t.z), Q.setFromAxisAngle(UP, t.a), S.set(t.s, t.s * t.sy, t.s))
-    this.mesh = batch(parent, [...cache[0], ...cache[1]], near.length, kitMaterial({ key: 'trees', palette: this.pal, ...base }))
+    this.mesh = batch(parent, [...cache[0], ...cache[1], ...cache[2]], near.length, kitMaterial({ key: 'trees', palette: this.pal, ...base }))
+    const K = KEYS.length; this.mesh.shade = (g, far) => g % K + (far ? 2 : 1) * K
     near.forEach((t) => { const id = this.mesh.addInstance(this.mesh.ids[t.k + (t.d < 62 ? 0 : KEYS.length)]); this.mesh.setMatrixAt(id, mtx(t)); setPal(this.pal, id, 0, [0, 0, 0, 0]); setPal(this.pal, id, 1, [t.col.r, t.col.g, t.col.b]) })
     // far: six pie slices per species, each culled as a whole
     const [fm, fd] = this.farM = kitMaterial({ key: 'treesF', ...base }), NS = 6, bins = new Map()

@@ -9,7 +9,8 @@ import { Props, Pigeons, steam, pools, petals } from './street-props.js'
 
 // Everything alive or movable at street level. This file is the director: it lays the street out, runs the traffic lights,
 // drives the cars, walks the people. Models live in street-*.js, the shared shader in street-kit.js.
-const LX = GRID.px * 8, LZ = GRID.pz * 10, GREEN = 15, AMBER = 2, CLEAR = 2.5, CYC = 2 * (GREEN + AMBER + CLEAR), SX = 38   // SX: half length of the hand-made home street
+let LX, LZ                 // lane length, set later: city.js and this file import each other
+const GREEN = 15, AMBER = 2, CLEAR = 2.5, CYC = 2 * (GREEN + AMBER + CLEAR), SX = 38   // SX: half length of the hand-made home street
 const wrap = (x, l) => ((x % l) + l) % l
 const near = (v, o, p) => o + Math.round((v - o) / p) * p         // closest road axis
 /** 0 red, 1 amber, 2 green and seconds left, for traffic along x or z. */
@@ -18,6 +19,7 @@ const light = (t, x) => { const k = wrap(t + (x ? 0 : CYC / 2), CYC); return k <
 export class Street {
   /** trees: [x, z, scale][]; city.add(geometry, material, count) makes an InstancedMesh in the city group. */
   constructor(city, p, r0, trees) {
+    LX = GRID.px * 8; LZ = GRID.pz * 10
     const r = rng(p.seed * 131 + 7), g = this.group = new THREE.Group(); city.group.add(g)
     this.night = (p.litWindows ?? 0) > 0.1; U.uNight.value = this.night ? 1 : 0; U.uWind.value = this.night ? 1 : 0.65; U.uSunC.value.set(p.sunColor); U.uSun.value.set(...p.sunDir).normalize()
     this.solid = (x, z, hx, hz, h) => city.colliders.push({ min: [x - hx, 0, z - hz], max: [x + hx, h, z + hz] })
@@ -30,8 +32,10 @@ export class Street {
     this.steam = steam(g, [[-16.5, 11.2], [27, 12.9], [40.4, 26], [-40, -8]])
     petals(g, 70, this.night ? [0xd98a3a, 0xc8583a, 0xe8b04a] : [0xf6c0d0, 0xf0a0b8, 0xb8d070], r)
     if (this.night) this.buildPools(g)
-    // free what this street owns when the city leaves the scene
-    city.group.addEventListener('removed', () => { for (const m of [pr.mesh, this.trees.mesh, this.people.mesh, this.veh.mesh]) m.dispose(); for (const x of [pr.pal, this.trees.pal, this.people.pal, this.people.data, this.veh.pal, this.veh.data, this.pigeons.data]) x.dispose() })
+    // the game disposes geometries when a job ends; textures and batch data go with them
+    const tex = [pr.pal, this.trees.pal, this.people.pal, this.people.data, this.veh.pal, this.veh.data, this.pigeons.data]
+    for (const m of [pr.mesh, this.trees.mesh, this.people.mesh, this.veh.mesh]) tex.push(m._matricesTexture, m._indirectTexture)
+    pr.mesh.geometry.addEventListener('dispose', () => tex.forEach((x) => x.dispose()))
   }
 
   // ------------------------------------------------------------------ layout
@@ -150,7 +154,7 @@ export class Street {
 
   // ------------------------------------------------------------------ people
   buildPeople(g, r) {
-    const W = this.people = new People(g, 170), PI = Math.PI, crowd = KINDS.flatMap((k) => Array(CAST[k].w).fill(k)); this.walkers = []; this.lines = []
+    const W = this.people = new People(g, 200), PI = Math.PI, crowd = KINDS.flatMap((k) => Array(CAST[k].w).fill(k)); this.walkers = []; this.lines = []
     const line = (ax, at, n, half) => { const l = { ax, at, half, list: [] }; this.lines.push(l); for (let k = 0; k < n; k++) { const dir = r.chance(0.5) ? 1 : -1, d = dir * Math.sign(at.side) > 0 ? r.range(8.05, 8.6) : r.range(8.85, 9.5), kind = r.pick(crowd), q = W.add(kind, r, { dir, d, lat: d, s1: ((k + r.range(0.1, 0.9)) / n * 2 - 1) * half, line: l, patience: r.range(14, 40), cool: 0 }); l.list.push(q); this.walkers.push(q) } }
     line(true, { road: GRID.rz, side: -1 }, 21, 100); line(true, { road: GRID.rz, side: 1 }, 23, 100)
     line(false, { road: 40, side: -1 }, 12, 78); line(false, { road: 40, side: 1 }, 8, 78); line(false, { road: -40, side: 1 }, 12, 78); line(false, { road: -40, side: -1 }, 8, 78)

@@ -105,6 +105,8 @@ export class Props {
   constructor(parent, max) {
     hi ??= KEYS.map((k) => { const g = new Geo(1); PROPS[k](g); return g }); lo ??= KEYS.map((k) => { const g = new Geo(0.45); PROPS[k](g); return g })
     this.pal = dataTex(4, max); this.mesh = batch(parent, [...hi, ...lo], max, kitMaterial({ key: 'props', palette: this.pal })); this.items = []
+    const n = KEYS.length, big = KEYS.map((k, i) => { const g = lo[i].build ? this.mesh.getBoundingBoxAt(this.mesh.ids[i + n], new THREE.Box3()) : null; return g.max.y - g.min.y }) // flat things cast nothing, small ones only close by
+    this.mesh.shade = (g, far) => (big[g % n] < (far ? 1.2 : 0.06) ? -1 : g % n + n)
   }
   add(name, x, z, a = 0, o = {}) {
     const k = KEYS.indexOf(name), id = this.mesh.addInstance(this.mesh.ids[k + (Math.hypot(x, z - 8) > (o.lod ?? 58) ? KEYS.length : 0)]), s = o.s ?? 1
@@ -169,5 +171,5 @@ export function pools(parent, n) {
 export function petals(parent, n, colors, r) {
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.07, 0.045, 0.012, 0, 0, 0, 0.07, -0.045, 0.012, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const a = new Float32Array(n * 4), c = new Float32Array(n * 3), C = new THREE.Color(); for (let i = 0; i < n; i++) { a.set([r.range(-34, 34), r.range(0.4, 1), r.range(2, 24), r()], i * 4); C.set(r.pick(colors)); c.set([C.r, C.g, C.b], i * 3) } g.setAttribute('aS', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('aC', new THREE.InstancedBufferAttribute(c, 3)); g.instanceCount = n
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uTime: G.uTime, uL: U.uSunC }, vertexShader: `attribute vec4 aS; attribute vec3 aC; uniform float uTime; varying vec3 vC; void main(){ float t = uTime * (.05 + aS.w * .03) + aS.w * 9., k = fract(t), f = min(k / .7, 1.); vec3 p = position; float r = uTime * (1.4 + aS.w * 2.) * step(k, .7) + aS.w * 20., q = f < 1. ? sin(r) * 1.1 : .12; float cs = cos(q), sn = sin(q); p.yz = vec2(p.y * cs - p.z * sn, p.z * cs + p.y * sn); cs = cos(r * .6); sn = sin(r * .6); p.xz = vec2(p.x * cs + p.z * sn, p.z * cs - p.x * sn);
-      vec3 o = vec3(aS.x + f * 7. + sin(t * 40.) * .5 * (1. - f), .03 + (1. - f) * (4.5 * aS.y + 1.), aS.z + sin(t * 27. + aS.w * 5.) * .7); p *= smoothstep(0., .04, k) * smoothstep(1., .93, k) * 1.25; vC = aC * (.75 + .4 * abs(sin(r))); gl_Position = projectionMatrix * viewMatrix * vec4(p + o, 1.); }`, fragmentShader: 'varying vec3 vC; void main(){ gl_FragColor = vec4(vC * .95, 1.); }' })); m.frustumCulled = false; parent.add(m); return m
+      vec3 o = vec3(aS.x + f * 7. + sin(t * 40.) * .5 * (1. - f), .03 + (1. - f) * (4.5 * aS.y + 1.), aS.z + sin(t * 27. + aS.w * 5.) * .7); p *= smoothstep(0., .04, k) * smoothstep(1., .93, k) * .8; vC = aC * (.75 + .4 * abs(sin(r))); gl_Position = projectionMatrix * viewMatrix * vec4(p + o, 1.); }`, fragmentShader: 'varying vec3 vC; void main(){ gl_FragColor = vec4(vC * .95, 1.); }' })); m.frustumCulled = false; parent.add(m); return m
 }

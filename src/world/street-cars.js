@@ -36,32 +36,32 @@ function auto(q, c) {
   const by = (z) => { let y = base + rnd(z, 0.14); for (const w of wz) { const d = Math.abs(z - w); if (d < ra + 0.001) y = Math.max(y, wr + Math.sqrt(Math.max(0, ra * ra - d * d))) } return y }
   const prof = hi ? SIDE : [SIDE[0], SIDE[2], SIDE[4], SIDE[6], SIDE[7], SIDE[9]], n = prof.length - 1
   const pt = (z, j) => { const k = j <= n ? j : 2 * n - j, s = j <= n ? -1 : 1, [x, v] = prof[k], b = by(z), t = Math.max(ty(z) - rnd(z, 0.2), b + 0.05); return [s * x * (W - rnd(z, rc) - (c.tuck?.(z) ?? 0)), lerp(b, t, Math.min(v, 1)) + (v > 1 ? (v - 1) * 0.9 : 0), z] }
-  g.grid(Z.length + 1, 2 * n, (i, j) => { if (i === 0) return [0, (by(-H) + ty(-H)) / 2, -H - 0.012]; if (i === Z.length + 1) return [0, (by(H) + ty(H)) / 2, H + 0.012]; return pt(Z[i - 1], j) }, paint, { keep: () => true, dark: 0.1 })
-  if (low !== paint) g.grid(Z.length - 1, 4, (i, j) => { const z = Z[i], p = pt(z, 0), y = Math.min(Math.max(p[1], base), base + 0.16); return [[-1.012, 0], [-1.02, 1], [0, 1], [1.02, 1], [1.012, 0]][j][0] * (W - rnd(z, rc)) * (j === 2 ? 0 : 1), y + (j === 0 || j === 4 ? -0.02 : 0.14), z] }, low, { keep: (i, j) => (j === 0 || j === 3) })
+  g.grid(Z.length + 1, 2 * n, (i, j) => { if (i === 0) return [0, pt(-H, 0)[1], -H - 0.004]; if (i === Z.length + 1) return [0, pt(H, 0)[1], H + 0.004]; return pt(Z[i - 1], j) }, paint, { keep: () => true, dark: 0.1 })
+  if (low !== paint) g.grid(Z.length - 1, 4, (i, j) => { const z = Z[i], y = clamp(pt(z, 0)[1], base, base + 0.16); return [[-1.012, -1.02, 0, 1.02, 1.012][j] * (W - rnd(z, rc)), y + (j === 0 || j === 4 ? -0.02 : 0.14), z] }, low, { keep: (i, j) => (j === 0 || j === 3) && Math.max(by(Z[i]), by(Z[i + 1])) < base + 0.15 && Math.abs(Z[i] + Z[i + 1]) / 2 < H - 0.3 })
   g.box(W * 2 - 0.36, 0.3, L - 0.3, [0, base + 0.16, 0], 0x1c1a22, { r: 0.02, rough: 0.9 }); for (const z of wz) g.box(W * 2 - 0.3, 0.42, ra * 2.05, [0, wr + 0.24, z], 0x1c1a22, { r: 0, rough: 0.95 })
   const sx = (y, z = 0) => { const b = by(z), t = ty(z), v = (y - b) / (t - b); let x = 1; for (let i = 1; i < SIDE.length; i++) if (v <= SIDE[i][1]) { x = lerp(SIDE[i - 1][0], SIDE[i][0], (v - SIDE[i - 1][1]) / (SIDE[i][1] - SIDE[i - 1][1])); break } return x * (W - rnd(z, rc)) }
-  for (const z of wz) for (const s of [-1, 1]) { g.torus(ra + 0.008, 0.032, [s * (W - 0.012), wr, z], c.flare ?? paint, { seg: 16, tube: 5, arc: [-0.12, Math.PI + 0.12], rot: [0, Math.PI / 2, 0] }); wheel(g, s * (W - 0.125), z, wr, 0.22, z > 0, c.wheel) }
+  for (const z of wz) for (const s of [-1, 1]) { g.torus(ra + 0.008, 0.032, [s * (W - 0.012), wr, z], c.flare ?? paint, { seg: 16, tube: 5, arc: [0.16, Math.PI - 0.16], rot: [0, Math.PI / 2, 0] }); wheel(g, s * (W - 0.125), z, wr, 0.22, z > 0, c.wheel) }
   // ---- glasshouse: z0 tail base, z1 roof start, z2 roof end, z3 windscreen base
   if (cab) {
     const [z0, z1, z2, z3] = cab, h = roof - belt, F = hi ? [0, 0.09, 0.76, 0.87, 0.95, 0.992, 1, 1, 1] : [0, 0.09, 0.76, 0.93, 1, 1], I = hi ? [0, 0, 0, 0.004, 0.03, 0.085, 0.2, 0.45, 1] : [0, 0, 0, 0.02, 0.12, 1], m = F.length - 1, wb = c.wb ?? W * 0.955, dome = c.dome ?? 0.035
     const bars = c.bars ?? [], zz = [z0, z1, z2, z3]; for (const b of bars) zz.push(b - 0.045, b + 0.045); for (const [a, b] of c.panels ?? []) zz.push(a, b); for (const k of hi ? [0.2, 0.45, 0.72, 0.92] : [0.5]) zz.push(lerp(z0, z1, k), lerp(z3, z2, k)); const ZZ = [...new Set(zz)].sort((a, b) => a - b)
     const prof2 = (z) => (z < z1 ? h * Math.sin(clamp((z - z0) / (z1 - z0)) * Math.PI / 2) ** (c.er ?? 0.9) : z > z2 ? h * Math.sin(clamp((z3 - z) / (z3 - z2)) * Math.PI / 2) ** (c.ef ?? 0.9) : h)
-    const P = (off) => (i, j) => { const z = ZZ[i], k = j <= m ? j : 2 * m - j, s = j <= m ? -1 : 1, t = prof2(z), y = Math.min(F[k] * h, t), w = lerp(wb, W * tw, y / h) - (z < z1 ? rnd2(z - z0, 0.2) : rnd2(z3 - z, 0.2)); const bulge = k === m ? 1 : k === m - 1 ? 0.75 : k === m - 2 && hi ? 0.4 : 0; return [s * (w * (1 - I[k]) + (I[k] < 0.3 ? off : 0)), belt + y + dome * bulge * (t / h) + (k > 3 || t < h ? off : 0) * (t > 0.02 ? 1 : 0), z + (z > z2 ? off : z < z1 ? -off : 0)] }
+    const P = (off) => (i, j) => { const z = ZZ[i], k = j <= m ? j : 2 * m - j, s = j <= m ? -1 : 1, t = prof2(z), y = Math.min(F[k] * h, t), w = lerp(wb, W * tw, y / h) - (z < z1 ? rnd2(z - z0, 0.2) : rnd2(z3 - z, 0.2)); const bulge = k === m ? 1 : k === m - 1 ? 0.75 : k === m - 2 && hi ? 0.4 : 0; return [s * (w * (1 - I[k]) + (I[k] < 0.3 ? off : 0)), belt + y - (k ? 0 : 0.11 * clamp(Math.min(z3 - z, z - z0) / 0.3)) + dome * bulge * (t / h) + (k > 3 || t < h ? off : 0) * (t > 0.02 ? 1 : 0), z + (z > z2 ? off : z < z1 ? -off : 0)] }
     const rnd2 = (d, r) => { const e = Math.max(0, r - d); return (r - Math.sqrt(Math.max(0, r * r - e * e))) * 0.7 }
     g.grid(ZZ.length - 1, 2 * m, P(0), GLASS_C, { lamp: GLASS })
     const inP = (z) => (c.panels ?? []).some(([a, b]) => z > a && z < b), roofC = c.roofC ?? paint
-    g.grid(ZZ.length - 1, 2 * m, P(0.014), roofC, { keep: (i, j) => { const z = (ZZ[i] + ZZ[i + 1]) / 2, k = Math.min(j, 2 * m - 1 - j); return z > z1 && z < z2 && k >= 2 } })
-    g.grid(ZZ.length - 1, 2 * m, P(0.014), paint, { keep: (i, j) => { const z = (ZZ[i] + ZZ[i + 1]) / 2, k = Math.min(j, 2 * m - 1 - j); return (k === 0) || (k < 2 && (inP(z) || bars.some((b) => Math.abs(z - b) < 0.046))) || (c.solidTail && z < z1 && k < 99 && (k < 2 || hi ? true : true)) } })
+    g.grid(ZZ.length - 1, 2 * m, P(0.014), roofC, { keep: (i, j) => { const z = (ZZ[i] + ZZ[i + 1]) / 2, k = Math.min(j, 2 * m - 1 - j); return z > z1 && z < z2 && k >= (hi ? 4 : 2) } })
+    g.grid(ZZ.length - 1, 2 * m, P(0.014), paint, { keep: (i, j) => { const z = (ZZ[i] + ZZ[i + 1]) / 2, k = Math.min(j, 2 * m - 1 - j); return (k === 0) || (k < (hi ? 4 : 2) && (inP(z) || bars.some((b) => Math.abs(z - b) < 0.046))) || (c.solidTail && z < z1 && k < 99 && (k < 2 || hi ? true : true)) } })
     for (const s of [-1, 1]) {   // pillars
       const e = (z, off = 0) => { const y = Math.min(prof2(z), h * 0.985), w = lerp(wb, W * tw, y / h) - (z < z1 ? rnd2(z - z0, 0.2) : rnd2(z3 - z, 0.2)); return [s * (w - 0.012), belt + y + 0.004, z + off] }
-      g.tube([e(z3 - 0.01), e(lerp(z3, z2, 0.3)), e(lerp(z3, z2, 0.65)), e(z2)], 0.034, paint, { len: 8, seg: 6 }); if (!c.solidTail) g.tube([e(z0 + 0.01), e(lerp(z0, z1, 0.3)), e(lerp(z0, z1, 0.65)), e(z1)], c.cp ?? 0.042, paint, { len: 8, seg: 6 })
+      const a = [0.01, 0.25, 0.5, 0.75, 0.92], arc = c.solidTail ? [e(z1 + 0.05)] : [...a.map((k) => e(lerp(z0, z1, k))), e(z1)]; g.tube([...arc, e((z1 + z2) / 2), e(z2), ...a.map((k) => e(lerp(z3, z2, k))).reverse()], c.pillar ?? 0.038, paint, { len: hi ? 26 : 9, seg: 7 })
       // mirror
       const mz = z3 - (c.mz ?? 0.32), mx = s * (wb + 0.05); g.tube([[mx - s * 0.06, belt + 0.03, mz], [mx + s * 0.05, belt + 0.08, mz]], 0.014, DARK, { seg: 5, fine: 1 }); g.ball(0.085, [mx + s * 0.08, belt + 0.11, mz], c.mirror ?? paint, { seg: 9, sc: [0.85, 0.72, 0.55] }); g.ball(0.066, [mx + s * 0.08, belt + 0.11, mz - 0.022], GLASS_C, { seg: 8, sc: [0.95, 0.78, 0.5], lamp: GLASS, fine: 1 })
       // wiper, seams, handles
       if (s > 0 && !c.noWiper) for (const x of [-0.42, 0.12]) { const y1 = prof2(lerp(z3, z2, 0.42)); g.tube([[x, belt + 0.035, z3 + 0.004], [x + 0.36, belt + y1 * 0.75, lerp(z3, z2, 0.3) + 0.035]], 0.009, DARK, { seg: 4, fine: 1 }) }
     }
   }
-  for (const z of c.seams ?? []) for (const s of [-1, 1]) { const y0 = Math.max(by(z), base) + 0.06, y1 = belt - 0.03; g.grid(5, 1, (i, j) => { const y = lerp(y0, y1, i / 5); return [s * (sx(y, z) + 0.004), y, z + (j ? 0.008 : -0.008) * s] }, paint, { k: 0.42, fine: 1 }) }
+  for (const z of c.seams ?? []) for (const s of [-1, 1]) { const y0 = Math.max(by(z), base) + 0.06, y1 = belt - 0.03; g.grid(10, 1, (i, j) => { const y = lerp(y0, y1, i / 10); return [s * (sx(y, z) + 0.008), y, z + (j ? 0.008 : -0.008) * s] }, paint, { k: 0.42, fine: 1 }) }
   for (const z of c.handles ?? []) for (const s of [-1, 1]) g.box(0.03, 0.03, 0.15, [s * (sx(belt - 0.12, z) + 0.012), belt - 0.12, z], chrome, { r: 0.01, ...CHROME, fine: 1 })
   // ---- face: lights, grille, bumpers, plates
   const f = c.face ?? {}, ly = f.y ?? 0.62, lx = f.x ?? W * 0.7, lr = f.r ?? 0.12, zf = (x, y) => { for (let d = 0; d < 0.5; d += 0.012) { const z = H - d; if (sx(Math.min(y, ty(z) - 0.02), z) > x && ty(z) - rnd(z, 0.2) > y) return z } return H - 0.5 }
@@ -70,7 +70,7 @@ function auto(q, c) {
     if (f.square) { g.box(lr * 2.1, lr * 1.35, 0.1, [s * lx, ly, z - 0.01], chrome, { r: 0.03, ...CHROME }); g.box(lr * 1.8, lr * 1.05, 0.05, [s * lx, ly, z + 0.032], 0xfff3cf, { r: 0.022, lamp: LAMP.HEAD, rough: 0.2 }) }
     else { g.ball(lr * 1.16, [s * lx, ly, z - 0.03], c.ring ?? chrome, { seg: 14, sc: [1, 1, 0.62], ...(c.ring ? {} : CHROME) }); g.ball(lr * 0.98, [s * lx, ly, z + 0.006], 0xfff3cf, { seg: 14, sc: [1, 1, 0.6], lamp: LAMP.HEAD, rough: 0.2 }) }
     g.ball(0.045, [s * (f.bx ?? lx), f.by ?? ly - lr - 0.07, zf(f.bx ?? lx, f.by ?? ly - lr - 0.07) + 0.002], 0xff9a2e, { seg: 8, sc: [1.4, 0.8, 0.6], lamp: LAMP.BLINK, rough: 0.25 })
-    const ty0 = f.ty ?? ly + 0.02; g.box(f.tw ?? 0.12, f.th ?? 0.22, 0.08, [s * (f.tx ?? W * 0.8), ty0, -zf(f.tx ?? W * 0.8, ty0) - 0.004], 0xe0342c, { r: 0.03, lamp: LAMP.TAIL, rough: 0.25 }); g.box(f.tw ?? 0.12, 0.05, 0.08, [s * (f.tx ?? W * 0.8), ty0 - (f.th ?? 0.22) / 2 - 0.036, -zf(f.tx ?? W * 0.8, ty0) - 0.002], 0xff9a2e, { r: 0.02, lamp: LAMP.BLINK, fine: 1 })
+    const ty0 = f.ty ?? ly + 0.02; const tx = f.tx ?? W * 0.8, tw2 = (f.tw ?? 0.12) / 2, th2 = (f.th ?? 0.22) / 2, zr = -zf(tx, ty0), rr = [0, s * -0.45, 0]; if (!f.noTail) { g.ball(1, [s * tx, ty0, zr - 0.022], c.ring ?? chrome, { seg: 14, sc: [tw2 + 0.018, th2 + 0.018, 0.045], rot: rr, ...(c.ring ? {} : CHROME) }); g.ball(1, [s * tx, ty0, zr - 0.045], 0xe0342c, { seg: 14, sc: [tw2, th2, 0.05], rot: rr, lamp: LAMP.TAIL, rough: 0.25 }); g.ball(0.04, [s * tx, ty0 - th2 - 0.055, -zf(tx, ty0 - th2 - 0.055) - 0.002], 0xff9a2e, { seg: 9, sc: [1.1, 0.8, 0.6], lamp: LAMP.BLINK, fine: 1 }) }
   }
   if (f.grille) { const [w, h, y] = f.grille; g.box(w, h, 0.05, [0, y, H + 0.002], f.gc ?? DARK, { r: 0.03, rough: 0.5 }); const k = Math.round(h / 0.05); for (let i = 1; i < k; i++) g.box(w * 0.92, 0.014, 0.02, [0, y - h / 2 + i * h / k, H + 0.03], chrome, { r: 0.005, ...CHROME, fine: 1 }) }
   if (f.badge) g.ball(0.05, [0, f.badge, H + 0.03], chrome, { seg: 9, sc: [1, 1, 0.4], ...CHROME })
@@ -109,11 +109,11 @@ const TYPES = {
     cone(g, [0, 2.75, -0.7], 0.95); const s = -1, x = 0.925                                      // hatch on the kerb side
     g.box(0.05, 0.78, 1.5, [s * x, 1.5, -0.95], 0x3a2a38, { r: 0.02 }); g.box(0.3, 0.05, 1.6, [s * (x + 0.12), 1.1, -0.95], 0xf4f0e8, { r: 0.02 }); for (let i = 0; i < 8; i++) g.box(0.6, 0.03, 0.2, [s * (x + 0.28), 1.93, -0.95 - 0.7 + i * 0.2], i % 2 ? 0xfff4e4 : 0xf0607a, { r: 0.01, rot: [0, 0, -s * 0.3] }); for (let i = 0; i < 8; i++) g.box(0.03, 0.12, 0.2, [s * (x + 0.565), 1.79, -0.95 - 0.7 + i * 0.2], i % 2 ? 0xfff4e4 : 0xf0607a, { r: 0.01 })
     for (let i = 0; i < 6; i++) { g.rev([[0, 0], [0.05, 0.12], [0, 0.12]], 8, 0xe0a052, { at: [s * (x + 0.06), 1.13, -1.5 + i * 0.2] }); g.ball(0.06, [s * (x + 0.06), 1.29, -1.5 + i * 0.2], [0xf7a8c4, 0x9adcc0, 0x8a5a3c, 0xfff0d8, 0xf0c04a, 0xc8609a][i], { seg: 8 }) }
-    for (const t of [-1, 1]) g.decal('lody', 1.0, 0.5, [t * 0.926, 0.8, t > 0 ? -0.95 : -0.9], { rot: [0, t * Math.PI / 2, 0] }); g.decal('lody', 1.1, 0.55, [0, 1.35, -2.228], { rot: [0, Math.PI, 0] }); for (const t of [-1, 1]) for (let i = 0; i < 9; i++) g.ball(0.05, [t * 0.78, 2.17, -1.95 + i * 0.36], [0xffd23d, 0xf0607a, 0x5fc4b8][i % 3], { seg: 7, lamp: LAMP.SIGN })
+    g.decal('lody', 1.0, 0.5, [-0.94, 0.8, -0.2], { rot: [0, -Math.PI / 2, 0] }); g.decal('lody', 1.9, 0.95, [0.934, 1.38, -0.98], { rot: [0, Math.PI / 2, 0] }); g.decal('lody', 1.1, 0.55, [0, 1.35, -2.228], { rot: [0, Math.PI, 0] }); for (const t of [-1, 1]) for (let i = 0; i < 9; i++) g.ball(0.05, [t * 0.78, 2.17, -1.95 + i * 0.36], [0xffd23d, 0xf0607a, 0x5fc4b8][i % 3], { seg: 7, lamp: LAMP.SIGN })
   } }) },
   // box truck: careful removals
   truck: { len: 6.2, make: (q) => {
-    const g = auto(q, { L: 1.95, W: 0.94, wr: 0.4, wz: [0.05], base: 0.42, top: [[-0.97, 1.12], [0.5, 1.12], [0.97, 1.02]], belt: 1.1, roof: 1.98, cab: [-0.93, -0.86, 0.3, 0.8], tw: 0.86, seams: [0.62, -0.5], handles: [-0.36], solidTail: 1, bumper: 0x3a3640, bumpY: 0.52, bumpR: 0.085, flare: 0x3a3640, noPipe: 1, mz: 0.2, face: { y: 0.82, x: 0.66, r: 0.13, grille: [0.86, 0.26, 0.86], by: 0.66, th: 0.02, tw: 0.02 }, wheel: { hub: 0xf4efe0 } })
+    const g = auto(q, { L: 1.95, W: 0.94, wr: 0.4, wz: [0.05], base: 0.42, top: [[-0.97, 1.12], [0.5, 1.12], [0.97, 1.02]], belt: 1.1, roof: 1.98, cab: [-0.93, -0.86, 0.3, 0.8], tw: 0.86, seams: [0.62, -0.5], handles: [-0.36], solidTail: 1, bumper: 0x3a3640, bumpY: 0.52, bumpR: 0.085, flare: 0x3a3640, noPipe: 1, mz: 0.2, face: { y: 0.82, x: 0.66, r: 0.13, grille: [0.86, 0.26, 0.86], by: 0.66, noTail: 1 }, wheel: { hub: 0xf4efe0 } })
     const G2 = new Geo(q); G2.base = { bone: B.BODY, rough: 0.5 }; g.at = null
     const out = new Geo(q); out.put(g, [0, 0, 2.05]); for (let i = 0; i < out.K.length / 4; i++) if (out.K[i * 4 + 1] === B.FRONT || out.K[i * 4 + 1] === B.REAR) out.V[i * 4 + 2] += 2.05
     out.base = { bone: B.BODY, rough: 0.5 }; out.box(0.86, 0.2, 4.6, [0, 0.62, -0.7], 0x2f2b35, { r: 0.02 }); out.box(2.0, 1.98, 4.0, [0, 1.79, -1.1], 0xfff3df, { r: 0.05, bev: 1 }); for (const s of [-1, 1]) { out.box(0.04, 0.16, 4.02, [s * 1.0, 0.92, -1.1], PAINT, { r: 0.01 }); out.decal('movers', 3.1, 1.55, [s * 1.008, 1.82, -1.1], { rot: [0, s * Math.PI / 2, 0] }); out.box(0.03, 0.03, 4.0, [s * 1.0, 2.76, -1.1], chrome, { r: 0.01, ...CHROME }); wheelsTruck(out, s) ; out.box(0.16, 0.12, 0.06, [s * 0.82, 0.66, -3.08], 0xe0342c, { r: 0.02, lamp: LAMP.TAIL }); out.box(0.1, 0.12, 0.06, [s * 0.66, 0.66, -3.08], 0xff9a2e, { r: 0.02, lamp: LAMP.BLINK }) }
@@ -131,16 +131,17 @@ const TYPES = {
 }
 function wheelsTruck(g, s) { for (const z of [-2.05, -2.85 + 0.0]) wheel(g, s * 0.82, z + 0.35, 0.4, 0.26, false, { hub: 0xf4efe0 }); g.box(0.3, 0.05, 1.9, [s * 0.84, 0.88, -2.08], 0x3a3640, { r: 0.02 }) }
 const SEDAN = { L: 4.05, W: 0.87, wr: 0.32, wz: [-1.22, 1.26], top: [[-2.02, 0.84], [-1.4, 0.92], [-0.9, 0.93], [0.8, 0.92], [1.5, 0.86], [2.02, 0.7]], belt: 0.91, roof: 1.45, cab: [-1.42, -0.82, 0.22, 0.9], tw: 0.76, bars: [-0.32], seams: [0.72, -0.28, -1.0], handles: [-0.12, -0.84], stripe: null, face: { y: 0.66, x: 0.62, r: 0.115, grille: [0.66, 0.15, 0.64], badge: 0.78, ty: 0.72, tx: 0.7, tw: 0.22, th: 0.13 }, more: (g, { sx }) => { for (const s of [-1, 1]) g.box(0.02, 0.028, 1.7, [s * (sx(0.56, 0) + 0.004), 0.56, 0.02], chrome, { r: 0.008, ...CHROME, fine: 1 }) } }
-const VAN = { L: 4.4, W: 0.92, wr: 0.34, wz: [-1.38, 1.42], base: 0.32, top: [[-2.2, 1.08], [1.0, 1.08], [1.6, 1.0], [2.2, 0.8]], belt: 1.07, roof: 2.12, cab: [-2.18, -2.1, 0.75, 1.62], tw: 0.87, wb: 0.905, rc: 0.24, dome: 0.05, ef: 0.95, panels: [[-2.1, 0.0]], bars: [0.02], solidTail: 1, seams: [1.2, 0.06], handles: [0.24, -0.2], low: TWO, flare: TWO, bumper: 0x3a3640, bumpY: 0.46, face: { y: 0.74, x: 0.66, r: 0.13, badge: 0.86, ty: 1.0, tx: 0.82, tw: 0.09, th: 0.4 } }
+const VAN = { L: 4.4, W: 0.92, wr: 0.34, wz: [-1.38, 1.42], base: 0.32, top: [[-2.2, 1.08], [1.0, 1.08], [1.6, 1.0], [2.2, 0.8]], belt: 1.07, roof: 2.12, cab: [-2.18, -2.1, 0.75, 1.62], tw: 0.87, wb: 0.905, rc: 0.24, dome: 0.05, ef: 0.95, panels: [[-2.1, 0.0]], bars: [0.02], solidTail: 1, seams: [1.2, 0.06], handles: [0.24, -0.2], low: TWO, flare: TWO, bumper: 0x3a3640, bumpY: 0.46, face: { y: 0.74, x: 0.66, r: 0.13, badge: 0.86, ty: 0.8, tx: 0.72, tw: 0.13, th: 0.2 } }
 
 const paints = [0xe0503c, 0xf0b23a, 0x3f86c0, 0xf0ead8, 0x3aa892, 0x7a64bc, 0xe88aa6, 0x33425c, 0x7fb0a0, 0xc8d4d8, 0xd98a4a], NAMES = Object.keys(TYPES)
-let hi, lo
+let hi, lo, sh
 
 export class Cars {
   constructor(parent, max) {
-    hi ??= NAMES.map((k) => TYPES[k].make(1)); lo ??= NAMES.map((k) => TYPES[k].make(0.45))
+    hi ??= NAMES.map((k) => TYPES[k].make(1)); lo ??= NAMES.map((k) => TYPES[k].make(0.45)); sh ??= NAMES.map((k) => TYPES[k].make(0.25))
     this.data = dataTex(2, max); this.pal = dataTex(4, max)
-    this.mesh = batch(parent, [...hi, ...lo], max, kitMaterial({ key: 'cars', data: this.data, palette: this.pal, rig: RIG })); this.list = []
+    this.mesh = batch(parent, [...hi, ...lo, ...sh], max, kitMaterial({ key: 'cars', data: this.data, palette: this.pal, rig: RIG })); this.list = []
+    const n = NAMES.length; this.mesh.shade = (g) => g % n + 2 * n
   }
   add(type, r, o = {}) {
     const ti = NAMES.indexOf(type), id = this.mesh.addInstance(this.mesh.ids[ti]), c = { id, ti, type, len: TYPES[type].len, x: 0, z: 0, yaw: 0, sc: 1, dist: r() * 9, vel: 0, acc: 0, pit: 0, pv: 0, by: 0, steer: 0, brake: 0, blink: 0, ph: r() * 9, lod: 0, scale: r.range(0.97, 1.03), roll: 0, ...o }

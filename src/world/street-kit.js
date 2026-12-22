@@ -250,8 +250,8 @@ export function kitMaterial({ key, data, palette, rig = 'void rig(inout vec3 p, 
           kGlass = 1.; vec3 vd = normalize(vViewPosition), rd = inverseTransformDirection(reflect(-vd, normalize(vNormal)), viewMatrix);
           float up = smoothstep(-.15, .75, rd.y), st = fract((vR.x * .6 + vR.y + vR.z * .62) * .85); st = smoothstep(.0, .02, st) * smoothstep(.26, .24, st) + .6 * smoothstep(.33, .35, st) * smoothstep(.41, .39, st);
           diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, fogColor, .62), up * .85) * (1. + st * .22);
-        } else if (kL < -1.5) { vec4 tx = texture2D(uAtlas, vPp.xy); diffuseColor.rgb = mix(diffuseColor.rgb, tx.rgb * .92, tx.a); }
-        else { float gn = texture2D(uNoise, (abs(vRn.y) > .7 ? vR.xz : vec2(vR.x + vR.z, vR.y)) * 1.3).r; diffuseColor.rgb *= .93 + .14 * gn; }
+        } else if (kL < -1.5) { vec4 tx = texture2D(uAtlas, vPp.xy); if (tx.a < .45) discard; diffuseColor.rgb = tx.rgb * .9 * diffuseColor.rgb; }
+        else { float gn = texture2D(uNoise, (abs(vRn.y) > .7 ? vR.xz : vec2(vR.x + vR.z, vR.y)) * 1.3).r; diffuseColor.rgb *= mix(1., .93 + .14 * gn, smoothstep(.3, .6, fract(vK.z))); }
         ${frag}`)
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
         ${side === THREE.DoubleSide ? 'if (vK.x > .5) normal = normalize(vNormal);' : ''}`)
@@ -282,6 +282,13 @@ export function batch(parent, geos, n, [m, d], { cast = true, sort = false } = {
   const b = new THREE.BatchedMesh(n, v, i, m); b.ids = G_.map((g) => b.addGeometry(g))
   b.customDepthMaterial = d; b.castShadow = cast; b.receiveShadow = true; b.frustumCulled = false; b.sortObjects = sort
   const base = b.onBeforeRender; b.onBeforeRender = function (r, s, cam, ...a) { if (cam.isPerspectiveCamera) eye.setFromMatrixPosition(cam.matrixWorld); base.call(this, r, s, cam, ...a) }
+  // shadows are drawn from simpler models: b.shade(geometry id, far cascade?) -> geometry id, or -1 to leave it out
+  b.onBeforeShadow = function (r, o, cam, sc, geo, mat) {
+    const L = this._instanceInfo, far = (sc.right - sc.left) / (sc.zoom || 1) > 90, keep = this.keep ??= [], vis = this.kvis ??= []
+    if (this.shade) for (let i = 0; i < L.length; i++) { const e = L[i]; keep[i] = e.geometryIndex; vis[i] = e.visible; if (e.visible) { const k = this.shade(e.geometryIndex, far); if (k < 0) e.visible = false; else e.geometryIndex = k } }
+    base.call(this, r, null, sc, geo, mat)
+    if (this.shade) for (let i = 0; i < L.length; i++) { L[i].geometryIndex = keep[i]; L[i].visible = vis[i] }
+  }
   parent.add(b); return b
 }
 export function dataTex(w, h) { const t = new THREE.DataTexture(new Float32Array(w * h * 4), w, h, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t }
