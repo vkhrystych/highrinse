@@ -9,9 +9,9 @@ Status: single-player demo, two jobs. Working title.
 - `npm run dev` -> http://localhost:5240 (no HMR, reload by hand). `npm run build && npm run serve` -> :5241 (LAN too).
 - `npm test`: rules (rig failures, wash/paint mask). `npm run e2e [names]`: a bot plays both jobs with real inputs and breaks the rig in every way; needs dev on 5240.
 - `node tools/real.mjs`: real-time DOM events, pointer lock, knots by mouse, fps. `node tools/aim.mjs`: tool reach left/right/up/down and leg placement.
-- `npm run shot -- '/?manual&lang=ru&l=1' name 'app.step(60)'`: screenshot into `shots/`. `?manual` stops the loop, step it with `app.step(n)`.
+- `npm run shot -- '/?manual&l=1' name 'app.step(60)'`: screenshot into `shots/`. `?manual` stops the loop, step it with `app.step(n)`.
 - `node tools/looks.mjs <prefix> [names]`: beauty shots of both jobs into `shots/`. `node tools/perf.mjs`: calls, triangles, ms per frame. Both take `BASE=`.
-- URL: `l=0|1` job, `lang=en|ru`, `q` disables auto quality. Always launch headless with `--mute-audio`.
+- URL: `l=0|1` job, `q` disables auto quality. Always launch headless with `--mute-audio`.
 
 ## Core loop (from the brief, keep it)
 1. Crate -> ropes. Two ropes: working (orange) and backup (blue), each on its own anchor. Tug (F) tells how solid an anchor is.
@@ -34,7 +34,7 @@ Main fails -> backup catches (if good) -> otherwise fall. The game never hints a
 - `src/fx/post.js` N8AO + ink outline from depth + bloom + grade. No CSS `backdrop-filter` over the canvas (Chrome on macOS flickers); blur is in the post chain.
 - `src/core/audio.js` all sound is synthesised.
 
-A new job = an entry in `levels.js` (+ i18n `lv_<id>`, `lv_<id>_d`). `kind: 'windows'` or `'mural'` picks the facade builder. UI strings live in `src/core/i18n.js`, EN and RU both.
+A new job = an entry in `levels.js` (+ i18n `lv_<id>`, `lv_<id>_d`). `kind: 'windows'` or `'mural'` picks the facade builder. UI strings live in `src/core/i18n.js` (English only).
 
 ## Multiplayer plan (not built)
 Goal: 1 to 4 friends, solo stays fully playable. Join by link / room code.

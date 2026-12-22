@@ -9,18 +9,16 @@ import { Game } from './game.js'
 import { Hud, Menus } from './ui/hud.js'
 import { KnotGame } from './rig/knot.js'
 import { Audio } from './core/audio.js'
-import { setLang, t } from './core/i18n.js'
+import { t } from './core/i18n.js'
 import { emptyInput } from './player/player.js'
 import { damp } from './core/util.js'
 
 const KEY = 'highrinse.v1', params = new URLSearchParams(location.search)
 class App {
   constructor() {
-    const nav = (navigator.language || 'en').slice(0, 2)
     let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) || {} } catch {}
-    this.save = { best: s.best || {}, settings: { sens: 1, vol: 0.8, music: 0.4, gfx: 'high', lang: ['ru', 'uk', 'be'].includes(nav) ? 'ru' : 'en', ...s.settings, ...(s.look === 2 ? {} : { gfx: 'high' }) }, look: 2 }   // look 2: the art overhaul starts everyone on high, autoQuality steps down if needed
-    if (params.get('lang')) this.save.settings.lang = params.get('lang')
-    setLang(this.save.settings.lang)
+    this.save = { best: s.best || {}, settings: { sens: 1, vol: 0.8, music: 0.4, gfx: 'high', ...s.settings, ...(s.look === 2 ? {} : { gfx: 'high' }) }, look: 2 }   // look 2: the art overhaul starts everyone on high, autoQuality steps down if needed
+    delete this.save.settings.lang                       // left over from the time there were two languages
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), powerPreference: 'high-performance' })
     r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap
     this.camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.12, 2000)
@@ -30,7 +28,7 @@ class App {
     this.bind()
   }
   async boot() {
-    await Promise.all([document.fonts.load('800 40px "Unbounded Variable"', 'AБ'), document.fonts.load('500 16px "Rubik Variable"', 'AБ')])
+    await Promise.all([document.fonts.load('800 40px "Unbounded Variable"', 'AB'), document.fonts.load('500 16px "Rubik Variable"', 'AB')])
     this.level = Math.min(LEVELS.length - 1, +(params.get('l') || 0))
     this.toMenu(); this.applySettings(); this.last = performance.now()
     if (!params.has('manual')) this.renderer.setAnimationLoop(() => this.frame()); else this.step(3)

@@ -23,7 +23,7 @@ const names = Object.keys(S).filter((k) => !only || only.split(',').includes(k))
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] })
 await Promise.all([0, 1, 2].map(async () => { while (names.length) {
   const n = names.shift(), [l, js] = S[n], p = await b.newPage({ viewport: { width: 1600, height: 900 } }); p.on('pageerror', (e) => console.log(n, 'ERR', e.message)); p.on('console', (m) => (m.type() === 'error' || /THREE|shader/i.test(m.text())) && console.log(n, m.text().slice(0, 400)))
-  await p.goto(`${base}/?manual&lang=en&l=${l}&q=1`); await p.waitForFunction('window.ready'); await p.evaluate('app.save.settings.gfx="high";app.applySettings();app.start()'); await p.waitForTimeout(700)
+  await p.goto(`${base}/?manual&l=${l}&q=1`); await p.waitForFunction('window.ready'); await p.evaluate('app.save.settings.gfx="high";app.applySettings();app.start()'); await p.waitForTimeout(700)
   await p.evaluate(`(()=>{${js}})()`).catch((e) => console.log(n, e.message.split('\n')[0])); await p.addStyleTag({ content: '#ui,.hud,.toasts{opacity:0!important}' }); await p.screenshot({ path: `shots/${prefix}-${n}.png` }); await p.close()
 } }))
 await b.close()

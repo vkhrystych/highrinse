@@ -6,7 +6,7 @@ const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--m
 let fail = 0
 const run = async (name, js) => {
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); p.setDefaultTimeout(280000); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()))
-  await p.goto((process.env.BASE || 'http://localhost:5240') + '/?manual&lang=en'); await p.waitForFunction('window.ready'); await p.evaluate(readFileSync('tools/bot.js', 'utf8'))
+  await p.goto((process.env.BASE || 'http://localhost:5240') + '/?manual'); await p.waitForFunction('window.ready'); await p.evaluate(readFileSync('tools/bot.js', 'utf8'))
   try { const r = await p.evaluate(`(async()=>{const B=bot,ok=(v,m)=>{if(!v)throw Error('expected '+m)};${js}})()`); if (errs.length) throw Error(errs.join('|')); console.log('PASS', name, JSON.stringify(r ?? '')) } catch (e) { fail++; console.log('FAIL', name, e.message.split('\n')[0]) }
   await p.evaluate('app.step(2)').catch(() => {}); await p.screenshot({ path: `shots/e2e-${name}.png` }); await p.close()
 }

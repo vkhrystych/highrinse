@@ -1,4 +1,4 @@
-import { t, getLang, setLang, langs } from '../core/i18n.js'
+import { t } from '../core/i18n.js'
 import { clamp } from '../core/util.js'
 
 const h = (tag, cls = '', html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e }
@@ -61,9 +61,9 @@ export class Menus {
   }
   settings(back) {
     const s = this.app.save.settings, seg = (k, opts) => `<div class="seg" data-k="${k}">${opts.map(([v, l]) => `<button data-v="${v}" class="${s[k] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`
-    const e = h('div', 'veil', `<div class="card"><h2>${t('settings')}</h2><div class="col"><label class="set">${t('sens')}<input type="range" min=".3" max="2.5" step=".05" data-k="sens" value="${s.sens}"></label><label class="set">${t('vol')}<input type="range" min="0" max="1" step=".05" data-k="vol" value="${s.vol}"></label><label class="set">${t('music')}<input type="range" min="0" max="1" step=".05" data-k="music" value="${s.music}"></label><div class="set">${t('gfx')}${seg('gfx', [['low', t('low')], ['mid', t('mid')], ['high', t('high')]])}</div><div class="set">${t('lang')}${seg('lang', langs.map((l) => [l, { en: 'English', ru: 'Русский' }[l]]))}</div><button class="a" style="margin-top:8px">OK</button></div></div>`)
+    const e = h('div', 'veil', `<div class="card"><h2>${t('settings')}</h2><div class="col"><label class="set">${t('sens')}<input type="range" min=".3" max="2.5" step=".05" data-k="sens" value="${s.sens}"></label><label class="set">${t('vol')}<input type="range" min="0" max="1" step=".05" data-k="vol" value="${s.vol}"></label><label class="set">${t('music')}<input type="range" min="0" max="1" step=".05" data-k="music" value="${s.music}"></label><div class="set">${t('gfx')}${seg('gfx', [['low', t('low')], ['mid', t('mid')], ['high', t('high')]])}</div><button class="a" style="margin-top:8px">OK</button></div></div>`)
     e.querySelectorAll('input').forEach((i) => { i.oninput = () => { s[i.dataset.k] = +i.value; this.app.applySettings() } })
-    e.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => { s[b.parentNode.dataset.k] = b.dataset.v; setLang(s.lang || getLang()); this.app.applySettings(); this.settings(back) } })
+    e.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => { s[b.parentNode.dataset.k] = b.dataset.v; this.app.applySettings(); this.settings(back) } })
     e.querySelector('.a').onclick = () => back(); this.put(e, 'settings')
   }
   result(r, hasNext) {

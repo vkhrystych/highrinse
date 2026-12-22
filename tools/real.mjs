@@ -2,7 +2,7 @@
 import { chromium } from 'playwright-core'
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] })
 const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()))
-await p.goto((process.env.BASE || 'http://localhost:5240') + '/?lang=ru'); await p.waitForFunction('window.ready'); await p.waitForTimeout(800)
+await p.goto((process.env.BASE || 'http://localhost:5240') + '/'); await p.waitForFunction('window.ready'); await p.waitForTimeout(800)
 await p.click('.go'); await p.waitForFunction('app.state==="play"'); await p.waitForTimeout(700)
 const S = () => p.evaluate(() => ({ st: app.state, lock: app.locked, x: +app.game.pl.pos.x.toFixed(2), z: +app.game.pl.pos.z.toFixed(2), yaw: +app.game.cam.yaw.toFixed(2), audio: app.audio.ctx.state }))
 console.log('start', await S())
