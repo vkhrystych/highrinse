@@ -11,6 +11,7 @@ Status: single-player demo, two jobs. Working title.
 - `node tools/real.mjs`: real-time DOM events, pointer lock, knots by mouse, fps. `node tools/aim.mjs`: tool reach left/right/up/down and leg placement.
 - `npm run shot -- '/?manual&l=1' name 'app.step(60)'`: screenshot into `shots/`. `?manual` stops the loop, step it with `app.step(n)`.
 - `node tools/looks.mjs <prefix> [names]`: beauty shots of both jobs into `shots/`. `node tools/perf.mjs`: calls, triangles, ms per frame. Both take `BASE=`.
+- The trailer (capture, score, edit) lives in its own local project, `../highrinse-trailer`. Screenshots in `README.md` come from it.
 - URL: `l=0|1` job, `q` disables auto quality. Always launch headless with `--mute-audio`.
 
 ## Core loop (from the brief, keep it)
