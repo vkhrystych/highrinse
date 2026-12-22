@@ -38,7 +38,7 @@ function tree(blobs, lod, o) {
   }
   if (lod === 2) return g
   // ---- leaves
-  const size = (o.leaf ?? 0.36) * (lod ? 1.75 : 1), dens = (o.dens ?? 26) / (lod ? 3.4 : 1), wide = o.wide ?? 0.62, p = [], n = [], ix = [], cs = [], pv = []
+  const size = (o.leaf ?? 0.36) * (lod ? 1.75 : 0.78), dens = (o.dens ?? 26) * (lod ? 1 / 3.4 : 1.45), wide = o.wide ?? 0.62, p = [], n = [], ix = [], cs = [], pv = []
   for (const [bx, by, bz, br, fl = 0.92] of blobs) {
     const cnt = Math.round(4 * Math.PI * br * br * dens)
     for (let i = 0; i < cnt; i++) {
@@ -86,7 +86,7 @@ export class Trees {
     const base = { rig: RIG, light: LIGHT, side: THREE.DoubleSide }, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), mtx = (t) => M.compose(P.set(t.x, t.y, t.z), Q.setFromAxisAngle(UP, t.a), S.set(t.s, t.s * t.sy, t.s))
     this.mesh = batch(parent, [...cache[0], ...cache[1], ...cache[2]], near.length, kitMaterial({ key: 'trees', palette: this.pal, ...base }))
     const K = KEYS.length; this.mesh.shade = (g, far) => g % K + (far ? 2 : 1) * K
-    near.forEach((t) => { const id = this.mesh.addInstance(this.mesh.ids[t.k + (t.d < 62 ? 0 : KEYS.length)]); this.mesh.setMatrixAt(id, mtx(t)); setPal(this.pal, id, 0, [0, 0, 0, 0]); setPal(this.pal, id, 1, [t.col.r, t.col.g, t.col.b]) })
+    near.forEach((t) => { const id = this.mesh.addInstance(this.mesh.ids[t.k + (t.d < 46 ? 0 : KEYS.length)]); this.mesh.setMatrixAt(id, mtx(t)); setPal(this.pal, id, 0, [0, 0, 0, 0]); setPal(this.pal, id, 1, [t.col.r, t.col.g, t.col.b]) })
     // far: six pie slices per species, each culled as a whole
     const [fm, fd] = this.farM = kitMaterial({ key: 'treesF', ...base }), NS = 6, bins = new Map()
     for (const t of far) { const key = t.k * NS + Math.floor((Math.atan2(t.z, t.x) / TAU + 0.5) * NS * 0.9999); if (!bins.has(key)) bins.set(key, []); bins.get(key).push(t) }

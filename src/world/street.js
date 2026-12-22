@@ -79,11 +79,11 @@ export class Street {
     // home side, kerb line z ~ 4.9; people pass between it and the houses
     tree(-28.2, 4.85, 1.0, 'linden', l1); tree(-18.3, 4.85, 0.98, 'plane', pink); tree(18.6, 4.85, 1.02, 'plane', l0); tree(28.4, 4.85, 0.95, 'birch', l1)
     put('stop', -13.9, 5.1, 0, { h: 2.4, hx: 0.01, hz: 0.01 }); solid(-14.2, 4.6, 0.95, 0.2, 0.48); solid(-12.25, 5.05, 0.1, 0.55, 2.2)
-    put('bench', -21.6, 4.85, PI, { h: 0.47, hx: 0.85, hz: 0.25 }); put('bin', -23.0, 4.95, 0.4, { c: 0x3a7a6a, h: 0.9, hx: 0.24, hz: 0.24 }); put('post', -25.4, 4.9, PI, { h: 1.6, hx: 0.28, hz: 0.24 }); put('hydrant', 11.6, 5.35, -0.3, { h: 0.8, hx: 0.18, hz: 0.18 }); put('falling', -10.6, 5.45, PI / 2 + 0.15)
+    put('bench', -21.6, 4.85, PI, { h: 0.47, hx: 0.85, hz: 0.25 }); put('bin', -23.0, 4.95, 0.4, { c: 0x3a7a6a, h: 0.9, hx: 0.24, hz: 0.24 }); put('post', -25.4, 4.9, PI, { h: 1.6, hx: 0.28, hz: 0.24 }); put('hydrant', 11.0, 5.35, -0.3, { h: 0.8, hx: 0.18, hz: 0.18 }); put('falling', -10.6, 5.45, PI / 2 + 0.15)
     put('kiosk', 14.2, 4.75, PI, { h: 2.6, hx: 1.2, hz: 0.8 }); put('bikes', 21.7, 4.9, 0.05, { h: 0.7, hx: 1.2, hz: 0.5 }); put('planter', 25.8, 4.8, 0, { h: 0.6, hx: 0.85, hz: 0.26 }); put('column', 31.0, 3.6, 2.2, { h: 3.4, hx: 0.75, hz: 0.75 }); put('booth', -31.2, 3.4, PI / 2, { h: 2.6, hx: 0.5, hz: 0.5 }); put('hopscotch', 22.6, 3.0, PI / 2 + 0.06)
     for (const x of [-26, -22, -14.6, 14.8, 21.4, 25.4]) put('hedge', x, 1.45, 0, { h: 0.72, hx: 1.5, hz: 0.27 }); for (const x of [-18.3, 18.2, -11.6]) put('potTree', x, 1.45, 0, { h: 1.5, hx: 0.3, hz: 0.3 })
     // far side, kerb line z ~ 19.1
-    tree(-29.2, 19.15, 1.02, 'plane', l0); tree(-18.8, 19.15, 1.05, 'birch', l1); tree(-9.4, 19.15, 1.0, 'linden', l0); tree(9.3, 19.15, 1.0, 'plane', pink); tree(29.0, 19.15, 1.04, 'linden', l2); tree(0.2, 19.15, 0.92, 'birch', l1)
+    tree(-29.2, 19.15, 1.02, 'plane', l0); tree(-18.8, 19.15, 1.05, 'birch', l1); tree(-9.4, 19.15, 1.0, 'linden', l0); tree(17.3, 19.15, 1.0, 'plane', pink); tree(29.0, 19.15, 1.04, 'linden', l2); tree(0.2, 19.15, 0.92, 'birch', l1)
     for (let i = 0; i < 4; i++) { const x = -13.2 + i * 2.9; put('cafe', x, 22.85, (i % 2) * 0.2 - 0.1, { c: i % 2 ? 0x3f9f8f : 0xe8604a, h: 0.75, hx: 0.38, hz: 0.38 }); if (i % 2 === 0) put('parasol', x + 1.45, 23.0, i, { c: 0xe8604a }) }
     put('aframe', -15.2, 22.1, 0.35); put('planter', -16.8, 22.9, 0); put('planter', -2.4, 23.0, 0); put('stall', 4.9, 22.75, PI, { h: 2.2, hx: 1.1, hz: 0.6 }); put('clock', -23.8, 19.3, 0, { h: 3.8, hx: 0.24, hz: 0.24 }); put('bench', -13.9, 19.1, 0, { h: 0.47, hx: 0.85, hz: 0.25 }); put('bench', 4.4, 19.0, 0, { h: 0.47, hx: 0.85, hz: 0.25 }); put('bin', 6.1, 19.1, 0, { c: 0xc8553d, h: 0.9, hx: 0.24, hz: 0.24 }); put('bin', -7.4, 19.2, 1, { c: 0x4a5a72 })
     put('busk', 13.2, 22.6, PI); put('plinth', 21.4, 22.4, PI, { h: 0.6, hx: 0.4, hz: 0.4 }); put('bikes', -4.8, 19.15, 0.03, { h: 0.7, hx: 1.2, hz: 0.5 }); put('planter', 17.0, 23.1, 0); put('parkS', 13.6, 18.7, 0); put('noentry', 34.6, 18.6, -PI / 2); put('column', 31.2, 21.6, 0.6, { h: 3.4, hx: 0.75, hz: 0.75 }); put('booth', -31.4, 21.2, 0, { h: 2.6, hx: 0.5, hz: 0.5 }); put('post', -26.6, 19.1, 0, { h: 1.6, hx: 0.28, hz: 0.24 }); put('shopTrolley', 26.6, 19.4, 0.8)
@@ -155,8 +155,8 @@ export class Street {
   // ------------------------------------------------------------------ people
   buildPeople(g, r) {
     const W = this.people = new People(g, 200), PI = Math.PI, crowd = KINDS.flatMap((k) => Array(CAST[k].w).fill(k)); this.walkers = []; this.lines = []
-    const line = (ax, at, n, half) => { const l = { ax, at, half, list: [] }; this.lines.push(l); for (let k = 0; k < n; k++) { const dir = r.chance(0.5) ? 1 : -1, d = dir * Math.sign(at.side) > 0 ? r.range(8.05, 8.6) : r.range(8.85, 9.5), kind = r.pick(crowd), q = W.add(kind, r, { dir, d, lat: d, s1: ((k + r.range(0.1, 0.9)) / n * 2 - 1) * half, line: l, patience: r.range(14, 40), cool: 0 }); l.list.push(q); this.walkers.push(q) } }
-    line(true, { road: GRID.rz, side: -1 }, 21, 100); line(true, { road: GRID.rz, side: 1 }, 23, 100)
+    const line = (ax, at, n, half) => { const l = { ax, at, half, list: [] }; this.lines.push(l); for (let k = 0; k < n; k++) { const dir = r.chance(0.5) ? 1 : -1, d = dir * Math.sign(at.side) > 0 ? r.range(8.05, 8.6) : r.range(8.85, 9.5), kind = r.pick(crowd), q = W.add(kind, r, { dir, d, lat: d, s1: ((k + r.range(0.1, 0.9)) / n * 2 - 1) * half, line: l, patience: r.range(25, 70), cool: 0 }); l.list.push(q); this.walkers.push(q) } }
+    line(true, { road: GRID.rz, side: -1 }, 27, 100); line(true, { road: GRID.rz, side: 1 }, 26, 100)
     line(false, { road: 40, side: -1 }, 12, 78); line(false, { road: 40, side: 1 }, 8, 78); line(false, { road: -40, side: 1 }, 12, 78); line(false, { road: -40, side: -1 }, 8, 78)
     line(true, { road: GRID.rz - GRID.pz, side: 1 }, 6, 100); line(true, { road: GRID.rz + GRID.pz, side: -1 }, 7, 100)
     // ---- people with a place to be
@@ -166,10 +166,10 @@ export class Street {
     q = seats(2, -1); add('reader', q[0], q[1], q[2], 'sit', { cross: 1 }); q = seats(3, 1); add('scroller', q[0], q[1], q[2], 'sit', { cross: 1 }); q = seats(3, -1); add('afro', q[0], q[1], q[2], 'sit', { poseL: 'knee', poseR: 'knee', talk: 1 })
     add('waiter', -11.8, 21.9, 2.6, 'stand')
     add('busker', 13.2, 22.45, PI, 'stand', { nod: 6.3, talk: 1, step: 1 }); for (const [k, x, z, o] of [['girl', 12.2, 20.6, { nod: 6.3 }], ['tourist', 13.9, 20.15, { poseL: 'clap', poseR: 'clap' }], ['round', 15.0, 20.7, { nod: 6.3 }]]) add(k, x, z, Math.atan2(13.2 - x, 22.5 - z), 'stand', o)
-    this.statue = add('boss', 21.4, 22.4, PI, 'stand', { y: 0.6, poseR: 'shade', statue: 1 }); W.gild(this.statue, 0xb8863a); add('kid', 20.7, 20.9, 0.45, 'stand'); add('mum', 22.6, 20.7, -0.55, 'stand')
+    this.statue = add('boss', 21.4, 22.4, PI, 'stand', { y: 0.6, poseR: 'shade', statue: 1 }); W.gild(this.statue, 0xe0a840); add('kid', 20.7, 20.9, 0.45, 'stand'); add('mum', 22.6, 20.7, -0.55, 'stand')
     add('digger', 23.0, 16.6, 0.9, 'stand', { y: -0.52, still: 2 }); add('worker', 24.6, 17.35, -1.9, 'stand', { still: 2 }); add('worker', 21.7, 17.3, 1.7, 'stand', { still: 2, poseL: 'hips', poseR: 'hips', hideCup: 1 }); add('worker', 22.8, 17.75, PI, 'stand', { still: 2, poseR: 'scratch', talk: 1 })
     add('granny', -21.9, 4.72, PI + 0.0, 'sit', { poseL: 'knee', poseR: 'cup', still: 1, lone: 1 }); add('coat', -13.6, 4.82, 0, 'sit', { poseL: 'knee', poseR: 'knee' }); add('scroller', -15.7, 5.2, 0.3); add('grandpa', -12.7, 5.6, -0.4)
-    add('dogman', 11.9, 4.6, -0.6); add('thin', 13.6, 3.55, 0.05); add('thin', 14.3, 19.1, PI, 'sit', { hidden: 1 }); add('parasol', 4.9, 21.5, 0.1, 'stand', {}); add('chef', -17.4, 18.75, PI, 'stand', { poseL: 'hips', poseR: 'wave' })
+    add('dogman', 12.1, 4.35, -0.75); add('thin', 13.6, 3.55, 0.05); add('thin', 14.3, 19.1, PI, 'sit', { hidden: 1 }); add('parasol', 4.9, 21.5, 0.1, 'stand', {}); add('chef', -17.4, 18.75, PI, 'stand', { poseL: 'hips', poseR: 'wave' })
     add('girl', -16.6, 18.9, PI + 0.4); add('kid', -18.6, 19.0, PI - 0.3); add('tourist', 4.1, 18.93, PI * 0 + 0, 'sit', { hidden: 1 }); add('afro', -13.5, 19.0, 0, 'sit', { poseL: 'bench', poseR: 'bench', cross: 1 })
     // ---- on wheels
     for (const c of this.riders) c.q = add('rider', 0, 0, 0, 'ride', { wheels: 1 })
@@ -186,18 +186,18 @@ export class Street {
       // ---- kerb: wait for green, then hurry if it is getting late
       const c = near(s + q.dir * 7, o, P), into = (s - c) * q.dir          // < 0 before the middle of the road
       q.wait = 0
-      if (into > -7.6 && into < -6.5) { if (!(col === 2 && k < 7)) { v = 0; q.wait = 1 } } else if (Math.abs(into) < 6.6) v = Math.max(v * 1.25, col === 2 ? Math.min(2.6, (6.6 - into) / Math.max(left + 1.2, 0.5)) : 2.6)
+      if (into > -7.6 - q.seed * 1.8 && into < -6.5) { if (!(col === 2 && k < 7)) { v = 0; q.wait = 1 } } else if (Math.abs(into) < 6.6) v = Math.max(v * 1.25, col === 2 ? Math.min(2.6, (6.6 - into) / Math.max(left + 1.2, 0.5)) : 2.6)
       // ---- look up: people near the climber stop and stare for a while
-      const px = q.x - (player?.x ?? 0), pz = q.z - (player?.z ?? 0), here = Math.abs(ax ? px : pz) < 7.5 && pz > -1 && Math.abs(px) < 9 && pz < 24
+      const px = q.x - (player?.x ?? 0), pz = q.z - (player?.z ?? 0), here = Math.abs(ax ? px : pz) < (q.staring ? 9 : 0.6 + q.seed * (ax && side < 0 ? 5.6 : 7)) && pz > -1 && Math.abs(px) < 9 && pz < 24
       if (q.cool > 0) q.cool -= dt
       let stare = up && here && q.react > 0.12 && q.cool <= 0 && !q.wait && Math.abs(into) > 7
-      if (stare && !q.staring) for (const e of l.list) if (e !== q && e.staring && Math.abs(e.s1 - s) < 0.85 && Math.abs(e.lat - q.lat) < 0.7) { stare = false; break }
-      if (stare) { q.staring = (q.staring || 0) + dt; if (q.staring > q.patience) { q.staring = 0; q.cool = 25 + q.seed * 40; stare = false } } else q.staring = 0
-      if (stare || q.look > 0.5) v = 0
+      if (stare && !q.staring) for (const e of l.list) if (e !== q && e.staring && Math.abs(e.s1 - s) < 1.15 && Math.abs(e.lat - q.lat) < 0.8) { stare = false; break }
+      if (stare) { q.staring = (q.staring || 0) + dt; if (q.staring > q.patience) { q.staring = 0; q.cool = 12 + q.seed * 25; stare = false } } else q.staring = 0
+      if (stare || (q.look > 0.5 && up)) v = 0
       // ---- keep out of furniture in front of the job and of each other
       if (ax && road === GRID.rz && side < 0) { const w1 = smooth(-13, -10.6, s) * smooth(-4.8, -7.1, s), w2 = smooth(5.4, 7.7, s) * smooth(14, 11.8, s); lat = lerp(lat, Math.max(lat, 8.95), w1); lat = lerp(lat, Math.min(lat, 7.95) - 0.05 + (q.seed - 0.5) * 0.12, w2) }
       if (ax && road === GRID.rz && side > 0) { const w = smooth(10, 11.4, s) * smooth(17, 15.6, s); lat = lerp(lat, 7.35 + q.seed * 0.4, w * (q.seed > 0.4 ? 1 : 1)); const w3 = smooth(18.8, 20, s) * smooth(24.5, 23.4, s); lat = lerp(lat, 7.5 + q.seed * 0.5, w3) }
-      if (v > 0) for (const e of l.list) if (e !== q) { const ds = (e.s1 - s) * q.dir; if (ds > -0.2 && ds < 1.6 && Math.abs(e.lat - q.lat) < 0.55) { const away = q.lat >= e.lat ? 1 : -1; lat += away * 0.55 * (1 - ds / 1.8); if (ds < 0.7 && e.dir === q.dir && e.vel < v) v = Math.min(v, Math.max(e.vel * 0.9, 0.35)) } }
+      if (v > 0) for (const e of l.list) if (e !== q) { const ds = (e.s1 - s) * q.dir; if (ds > -0.2 && ds < 1.6 && Math.abs(e.lat - q.lat) < 0.55) { const away = q.lat >= e.lat ? 1 : -1; lat += away * 0.55 * (1 - ds / 1.8); if (ds > 0.12 && ds < 0.7 && e.dir === q.dir && e.vel < v) v = Math.min(v, Math.max(e.vel * 0.95, v * 0.55)) } }
       if (player && player.y < 2.6 && Math.abs(px) < 1.3 && Math.abs(pz) < 1.3) { const dl = ax ? pz * side : px * side; lat += (dl >= 0 ? 1 : -1) * 0.7; if (Math.hypot(px, pz) < 0.75) v = Math.min(v, 0.3) }
       q.lat += clamp(lat - q.lat, -0.9 * dt, 0.9 * dt); q.vel = damp(q.vel, v, 7, dt)
       s += q.vel * q.dir * dt; if (Math.abs(s) > l.half) s -= Math.sign(s) * l.half * 2; q.s1 = s

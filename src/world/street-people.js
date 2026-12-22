@@ -27,7 +27,7 @@ const RIG = `
   }
   void kHead(inout vec3 p, inout vec3 n, int id){
     vec4 h = D(7); vec3 o = vec3(0., ${NECK}, 0.); p -= o;
-    if (h.x > 0.) h.x *= 1. - .85 * smoothstep(.16, -.02, p.y) * smoothstep(.07, -.07, p.z);   // long hair keeps hanging when the head tilts back
+    if (h.x > 0.) h.x *= 1. - .85 * max(smoothstep(.16, -.02, p.y) * smoothstep(.07, -.07, p.z), smoothstep(.1, -.1, p.y) * smoothstep(.2, .1, p.z));   // long hair keeps hanging when the head tilts back
     RX(p, h.x); RX(n, h.x); RZ(p, h.z); RZ(n, h.z); RY(p, h.y); RY(n, h.y); p += o; p.z += h.x * -.03; kTorso(p, n, 1., id);
   }
   void rig(inout vec3 p, inout vec3 n, int id){
@@ -166,7 +166,7 @@ function person(o, q) {
     const legC = o.tights ?? SKIN
     if (kind !== 'trousers' || skirt) g.tube([[x, HIP, 0], [x, 0.42, 0], [x, 0.24, -0.008], [x, 0.1, 0]], (t) => lerp(0.07, 0.044, t) * (o.calf ?? 1), kind === 'trousers' && coat && top === 'coat' ? BOT : legC, { ...L, len: 10, seg: 8, rough: 0.65 })
     if (!skirt) { g.tube([[x * 0.92, HIP + 0.015, 0], [x, (HIP + hem) / 2 + 0.04, 0], [x, hem, 0]], (t) => lr * lerp(1.12, kind === 'shorts' ? 1.02 : o.flare ?? 0.82, t), BOT, { ...L, len: kind === 'shorts' ? 6 : 12, seg: 10, cap: 0.3 }); if (kind === 'trousers') g.torus(lr * (o.flare ?? 0.82) * 0.97, 0.011, [x, hem + 0.008, 0], BOT, { ...L, k: 0.78, seg: 10, tube: 4, rot: [Math.PI / 2, 0, 0], fine: 1 }) }
-    if (kind === 'shorts' || o.socks) g.cyl(0.05, 0.053, 0.1, [x, 0.15, 0], o.socks ?? 0xf6f0e4, { ...L, seg: 9, open: 1 })
+    if (kind === 'shorts' || o.socks) g.cyl(0.058 * (o.calf ?? 1), 0.056, 0.1, [x, 0.15, -0.004], o.socks ?? 0xf6f0e4, { ...L, seg: 9, open: 1 })
     const F = { bone: L.bone, piv: [1, 1, 0, 0], rough: 0.5 }, bt = o.shoe === 'boot', he = o.shoe === 'heel'
     g.ball(0.066, [x, 0.062, 0.045], SHOE, { ...F, seg: 11, sc: [0.94, 0.72, 1.62] }); g.ball(0.055, [x, 0.08, -0.01], SHOE, { ...F, seg: 9, sc: [0.98, 0.95, 1.05] })
     if (bt) g.can(0.062, 0.066, 0.14, [x, 0.15, -0.004], SHOE, { ...F, seg: 10 })
@@ -314,7 +314,7 @@ const CAST = {
   coat: { o: { top: 'coat', hair: 'bun', lash: 1, scarf: 1, hold: 'bag', legs: 'trousers', hip: 0.15, belly: 0.145, chest: 0.162, shX: 0.195, armR: 0.056, hem: 0.34, belt: 1, shoe: 'boot', nose: 0.8 }, pal: { 2: hairs, 3: [0xf0b840, 0xe8604a, 0x3fae9f, 0xf2c4a0, 0xb84a5a], 4: darks, 5: [0xfff0d8, 0x7a68c0, 0xe8604a], 6: [0x6a3f2c, 0x33262a], 7: [0x8a3a3a, 0x3a4a6a, 0xd9a05a] }, v: 1.3, w: 4 },
   jogger: { o: { top: 'tank', hair: 'pony', hat: 'band', legs: 'shorts', phones: 1, lash: 1, hip: 0.145, belly: 0.14, chest: 0.16, shX: 0.19, armR: 0.052, print: 1, nose: 0.8, hatC: ACC }, pal: { 2: hairs, 3: brights, 4: [0x3a3f52, 0x35507a], 5: brights, 6: [0xf27a4a, 0x7ae0c8, 0xf0508a], 7: brights }, v: 2.7, w: 2, run: 1 },
   granny: { o: { top: 'cardigan', hair: 'bun', gray: 1, glasses: 'round', legs: 'skirt', hem: 0.27, trolley: 1, belly: 0.19, hip: 0.19, chest: 0.182, armR: 0.06, scarf: 0, tights: 0xc9a08a, nose: 1.15, lid: 1.0, glassC: 0xb84a5a }, pal: { 2: greys, 3: [0xc8609a, 0x7a68c0, 0x5fae7a, 0xd88a6a], 4: [0x6a4a72, 0x4a5a7a, 0x7a4a4a], 5: softs, 6: [0x5a3a34], 7: [0xb83a4a, 0x3a7a8a, 0x7a5aa0] }, v: 0.7, w: 3, s: 0.87, lean: 0.24, arm: 'pull' },
-  kid: { o: { top: 'stripes', hair: 'spiky', hat: 'cap', back: 'pack', legs: 'shorts', hold: 'balloon', smile: 1.4, nose: 0.75, hip: 0.15, belly: 0.155, chest: 0.16, shX: 0.19 }, pal: { 2: hairs, 3: brights, 4: denim, 5: [0xfff6e4, 0xffe27a], 6: brights, 7: [0xe23b32, 0x3f8fe0, 0xffd23d, 0xf08bb0] }, v: 1.25, w: 3, s: 0.66, head: 1, arm: 'balloon' },
+  kid: { o: { top: 'stripes', hair: 'spiky', back: 'pack', legs: 'shorts', hold: 'balloon', smile: 1.4, nose: 0.75, hip: 0.15, belly: 0.155, chest: 0.16, shX: 0.19 }, pal: { 2: hairs, 3: brights, 4: denim, 5: [0xfff6e4, 0xffe27a], 6: brights, 7: [0xe23b32, 0x3f8fe0, 0xffd23d, 0xf08bb0] }, v: 1.25, w: 3, s: 0.66, head: 1, arm: 'balloon' },
   girl: { o: { top: 'dress', hair: 'pigtails', legs: 'skirt', hem: 0.42, flareS: 0.13, dots: 1, lash: 1, smile: 1.4, nose: 0.7, hip: 0.135, belly: 0.135, chest: 0.145, shX: 0.17, armR: 0.052, socks: 0xfff6e4, hold: 'cone' }, pal: { 2: hairs, 3: [0xe8604a, 0xf0b840, 0x3f9fc4, 0xf08bb0], 4: denim, 5: [0xfff6e4], 6: [0xe23b32, 0x4a3f52], 7: [0xf7a8c4, 0x9adcc0, 0x8a5a3c] }, v: 1.15, w: 3, s: 0.64, arm: 'cup' },
   round: { o: { top: 'tee', sleeves: 'short', hair: 'short', stache: 2, legs: 'shorts', belly: 0.262, chest: 0.215, hip: 0.215, shX: 0.255, hx: 0.115, armR: 0.074, legR: 0.105, depth: 0.95, nose: 1.35, hold: 'cone', calf: 1.25, socks: 0xf6f0e4, browR: 0.021 }, pal: { 2: hairs, 3: brights, 4: denim, 5: brights, 6: [0x7a4a2c, 0x3a3f52], 7: [0xf7a8c4, 0x9adcc0, 0x8a5a3c] }, v: 0.95, w: 3, s: 1.0, arm: 'cup', waddle: 1 },
   hipster: { o: { top: 'jacket', hair: 'short', hat: 'beanie', beard: 'full', glasses: 'round', hold: 'cup', back: 'side', shoe: 'boot', brow: 0.2, legR: 0.072, sole: 0x4a3226 }, pal: { 2: [0x8a4a26, 0x4a2a1e, 0xb8602c], 3: [0x5a7a5a, 0xb8683a, 0x4a5a7a], 4: denim, 5: [0xe8a04a, 0xc84a4a, 0x3f8f9a], 6: [0x8a5a34], 7: [0x7a4a2c, 0x5a5a4a] }, v: 1.15, w: 4, arm: 'cup' },
