@@ -75,7 +75,7 @@ export function groundMaterial(p, G, lots) {
 /** The river: slow ripples, glitter from the sun, darker by the walls. */
 export function waterMesh(p) {
   const g = new THREE.PlaneGeometry(2400, RIVER.half * 2 + 160).rotateX(-Math.PI / 2).translate(0, RIVER.y, RIVER.z)
-  const m = patch(new THREE.MeshStandardMaterial({ roughness: 0.12, metalness: 0.0 }), {
+  const m = patch(new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.0 }), {
     key: 'cityriver' + (p.style || ''), uniforms: { cW: { value: new THREE.Color(p.river ?? 0x3f8a8f) }, uHorC: { value: new THREE.Color(p.skyHorizon) }, uSkyC: { value: new THREE.Color(p.skyMid) } }, fragHead: `uniform vec3 cW, uHorC, uSkyC; vec3 gNw; float gF; ${HASH}`,
     color: `vec2 g = vW.xz; float di = length(vViewPosition), k = 1. - smoothstep(120., 420., di);
       vec4 a = texture2D(uNoise, g * vec2(.030, .055) + vec2(uTime * .010, uTime * .004)), b = texture2D(uNoise, g * vec2(.021, .041) - vec2(uTime * .006, -uTime * .005)), e = texture2D(uNoise, g * vec2(.11, .19) + vec2(uTime * .02, 0.)), h = texture2D(uNoise, g * vec2(.008, .012) + uTime * .001);
