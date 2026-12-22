@@ -6,7 +6,7 @@ Industrial climbing for people with bad judgement.
 
 A cartoon third-person game that runs in the browser. Tie your ropes on the roof, go over the edge, and wash, pressure-wash or paint a very tall building one strip at a time. A bad knot or a bad anchor lets go at a random moment. Falling never hurts.
 
-Two jobs so far: 39 windows on Sunny Street 9, and a 60 m giraffe on the side of a hotel. It is a solo demo; co-op for up to 4 is planned.
+Two jobs so far: 39 windows on Sunny Street 9, and a 60 m giraffe on the side of a hotel. It is a solo demo. It would be great in co-op, but I am not developing it any further, so that part is up to you.
 
 ## Run
 
@@ -29,3 +29,7 @@ Then open http://localhost:5240.
 Three.js and Vite, plain JavaScript. Every model, texture and sound is generated in code; there are no asset files. `CLAUDE.md` has the code map, `ART.md` the art direction.
 
 ![The finished mural](docs/giraffe.jpg)
+
+## License
+
+[MIT](LICENSE). Take the code, take the idea, change it, sell it, make money on it. Do whatever you want.
