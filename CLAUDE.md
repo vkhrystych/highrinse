@@ -10,6 +10,7 @@ Status: single-player demo, two jobs. Working title.
 - `npm test`: rules (rig failures, wash/paint mask). `npm run e2e [names]`: a bot plays both jobs with real inputs and breaks the rig in every way; needs dev on 5240.
 - `node tools/real.mjs`: real-time DOM events, pointer lock, knots by mouse, fps. `node tools/aim.mjs`: tool reach left/right/up/down and leg placement.
 - `npm run shot -- '/?manual&lang=ru&l=1' name 'app.step(60)'`: screenshot into `shots/`. `?manual` stops the loop, step it with `app.step(n)`.
+- `node tools/looks.mjs <prefix> [names]`: beauty shots of both jobs into `shots/`. `node tools/perf.mjs`: calls, triangles, ms per frame. Both take `BASE=`.
 - URL: `l=0|1` job, `lang=en|ru`, `q` disables auto quality. Always launch headless with `--mute-audio`.
 
 ## Core loop (from the brief, keep it)
@@ -27,7 +28,9 @@ Main fails -> backup catches (if good) -> otherwise fall. The game never hints a
 - `src/main.js` App: state machine, input, settings, save (`localStorage highrinse.v1`). `src/game.js` Game: one job, interactions, events, effects.
 - `src/player/player.js` walk / over / rope (pendulum with feet) / fall / splat, and FollowCam. `character.js` procedural climber (noodle limbs, IK, 4 outfits). `ropes.js` rope drawing.
 - `src/rig/` rules and knot minigame (centreline + over/under order per crossing).
-- `src/world/workmask.js` facade state (RGBA8: dirt, foam, paint, wetness), tools, scoring cells; no three.js inside. `facade.js` glass with fake rooms, mural wall. `mural.js` the giraffe. `levels.js` all per-job data. `city.js`, `roof.js`, `building.js`, `sky.js`.
+- `src/world/workmask.js` facade state (RGBA8: dirt, foam, paint, wetness), tools, scoring cells; no three.js inside. `facade.js` glass with fake rooms, mural wall. `mural.js` the giraffe. `levels.js` all per-job data.
+- World art, all procedural: `sky.js` + `clouds.js` (cloud panorama ray-marched once at load), `air.js` (birds, airliner), `materials.js` (shared look: haze, cloud shadows, shadow kernel, `patch()`),
+  `city.js` + `skyline-*.js` (town, landmarks, river), `street.js` + `street-*.js` (people, traffic, trees, furniture), `building.js` + `facade-*.js` (hero building, shops, hotel), `roof.js` + `roof-*.js` (anchors, props), `src/player/character-*.js` (climber).
 - `src/fx/post.js` N8AO + ink outline from depth + bloom + grade. No CSS `backdrop-filter` over the canvas (Chrome on macOS flickers); blur is in the post chain.
 - `src/core/audio.js` all sound is synthesised.
 
@@ -42,4 +45,5 @@ Goal: 1 to 4 friends, solo stays fully playable. Join by link / room code.
 - Co-op ideas: buddy check of a friend's knots, two people on one anchor, holding a friend's rope, pulling them up, pranks (opening someone's carabiner), one washes while the other paints.
 
 ## Style
+Binding art direction: `ART.md`. Light, haze and grade are tuned per job in `levels.js`; judge every visual change on `looks.mjs` shots of both jobs.
 Cartoon realism: chunky shapes, warm light, cool shadows, thin ink outlines, dry humour. Height must feel scary: keep the street visible, keep it tall.
