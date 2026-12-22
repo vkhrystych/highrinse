@@ -46,8 +46,8 @@ export function hotel(B, P, T, lights) {
   for (const [x, y] of lights) {
     P.add(cbox(0.3, 0.36, 0.05, 0.02), 0x3a4048, rust, [x, y, 0.02]); for (const [a, b] of [[-0.1, -0.12], [0.1, -0.12], [-0.1, 0.12], [0.1, 0.12]]) P.add(cyl(0.022, 0.022, 0.03, 6), 0x8a8f96, metal, [x + a, y + b, 0.05, Math.PI / 2])
     P.add(tube([[x, y + 0.02, 0.03], [x, y + 0.1, 0.2], [x, y + 0.08, 0.36]], 0.04, 10, 8), 0x3a4048, rust); P.add(torus(0.3, 0.022, 6, 18, Math.PI), 0x3a4048, rust, [x, y - 0.03, 0.42, 0.25, 0, 0]); for (const s of [-1, 1]) P.add(cyl(0.05, 0.05, 0.05, 10), 0x9aa0a6, metal, [x + s * 0.3, y - 0.03, 0.42, 0, 0, Math.PI / 2])
-    const tilt = 1.05; P.add(lathe([[0, 0.24], [0.10, 0.24], [0.13, 0.2], [0.2, 0.08], [0.26, -0.12], [0.285, -0.14], [0.285, -0.18], [0.25, -0.18]], 22), 0xc98a2f, paint, [x, y - 0.02, 0.44, -tilt + Math.PI, 0, 0]); P.add(cyl(0.245, 0.245, 0.02, 22), 0xffe2a0, [0.2, 0, 0.55, 0], [x, y - 0.02 + 0.165 * Math.cos(tilt), 0.44 + 0.165 * Math.sin(tilt), -tilt + Math.PI, 0, 0]); for (let i = 0; i < 4; i++) P.add(cyl(0.155 - i * 0.008, 0.155 - i * 0.008, 0.012, 16), 0x9a6a24, paint, [x, y - 0.02 - (0.10 + i * 0.03) * Math.cos(tilt), 0.44 - (0.10 + i * 0.03) * Math.sin(tilt), -tilt + Math.PI, 0, 0])
-    P.add(tube([[x, y + 0.12, 0.3], [x + 0.12, y - 0.3, 0.14], [x + 0.06, y - 0.5, 0.02], [x + 0.06, y - 2.2, 0.018]], 0.011, 18, 5), 0x26282f, plastic)
+    const tilt = 1.05; P.add(lathe([[0, 0.24], [0.10, 0.24], [0.13, 0.2], [0.2, 0.08], [0.26, -0.12], [0.285, -0.14], [0.285, -0.18], [0.25, -0.18]], 22), 0xc98a2f, paint, [x, y - 0.02, 0.44, -tilt + Math.PI, 0, 0]); P.add(cyl(0.245, 0.245, 0.02, 22), 0xffe2a0, [0.2, 0, 0.55, 0], [x, y - 0.02 + 0.165 * Math.cos(tilt), 0.44 + 0.165 * Math.sin(tilt), -tilt + Math.PI, 0, 0]); P.add(torus(0.262, 0.024, 7, 24), 0x9a6a24, paint, [x, y - 0.02 + 0.175 * Math.cos(tilt), 0.44 + 0.175 * Math.sin(tilt), -tilt + Math.PI / 2, 0, 0]); for (let i = 0; i < 4; i++) P.add(cyl(0.155 - i * 0.008, 0.155 - i * 0.008, 0.012, 16), 0x9a6a24, paint, [x, y - 0.02 - (0.10 + i * 0.03) * Math.cos(tilt), 0.44 - (0.10 + i * 0.03) * Math.sin(tilt), -tilt + Math.PI, 0, 0])
+    P.add(tube([[x, y + 0.12, 0.3], [x + 0.12, y - 0.3, 0.14], [x + 0.06, y - 0.5, 0.04], [x + 0.06, y - 0.8, 0.026], [x + 0.06, y - 2.2, 0.024]], 0.011, 24, 5), 0x26282f, plastic)
   }
 
   lobby(B, P, T, r, LB)
@@ -67,9 +67,9 @@ export function hotel(B, P, T, lights) {
 
 // ------------------------------------------------------------------ lobby: 9 m tall, because of one regular guest
 function lobby(B, P, T, r, LB) {
-  const { L, group } = B, m2 = MURAL.w / 2, x0 = -m2 + 0.3, x1 = m2 - 0.3, zb = -4.36, dx = L.door
+  const { L, group } = B, m2 = MURAL.w / 2, x0 = -m2 + 0.35, x1 = m2 - 0.35, zb = -4.34, dx = L.door
   const q = (a, b, c, d, n, col, sf = IN(0.24, 0.8)) => P.add(geom([...a, ...b, ...c, ...d], [...n, ...n, ...n, ...n], [0, 1, 2, 0, 2, 3]), col, sf)
-  q([x0, 0, zb], [x1, 0, zb], [x1, LB, zb], [x0, LB, zb], [0, 0, 1], 0x1f5550); q([x0, 0, 0], [x0, 0, zb], [x0, LB, zb], [x0, LB, 0], [1, 0, 0], 0x7a3d3a); q([x1, 0, zb], [x1, 0, 0], [x1, LB, 0], [x1, LB, zb], [-1, 0, 0], 0x7a3d3a); q([x0, LB, zb], [x1, LB, zb], [x1, LB, 0], [x0, LB, 0], [0, -1, 0], 0xb89a78)
+  q([x0, 0, zb], [x1, 0, zb], [x1, LB, zb], [x0, LB, zb], [0, 0, 1], 0x1f5550); q([x0, 0, 0], [x0, 0, zb], [x0, LB, zb], [x0, LB, 0], [1, 0, 0], 0x7a3d3a); q([x1, 0, zb], [x1, 0, 0], [x1, LB, 0], [x1, LB, zb], [-1, 0, 0], 0x7a3d3a); q([x0, LB - 0.06, zb], [x1, LB - 0.06, zb], [x1, LB - 0.06, 0], [x0, LB - 0.06, 0], [0, -1, 0], 0xb89a78)
   for (let i = 0; i < 15; i++) for (let k = 0; k < 4; k++) { const a = x0 + i * (x1 - x0) / 15, w = (x1 - x0) / 15; q([a, 0.04, -0.25 - k * 1.03], [a + w, 0.04, -0.25 - k * 1.03], [a + w, 0.04, -1.28 - k * 1.03], [a, 0.04, -1.28 - k * 1.03], [0, 1, 0], (i + k) % 2 ? 0x2f2a30 : 0xcfc0a8, [0.16, 0, 0.16, 0.1]) }
   // panelled back wall with a sunburst, mezzanine rail, keys, clocks
   for (let i = 0; i < 12; i++) { const x = x0 + (i + 0.5) * (x1 - x0) / 12; P.add(cbox(0.08, LB, 0.1, 0.02), 0xa8803f, IN(0.2, 0.4), [x + (x1 - x0) / 24, LB / 2, zb + 0.04]); P.add(cbox(0.9, 2.5, 0.05, 0.02), 0x2a6a62, IN(0.24, 0.6), [x, 1.6, zb + 0.03]) }
