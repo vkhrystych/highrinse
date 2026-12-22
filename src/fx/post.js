@@ -40,7 +40,7 @@ const GradeShader = {
       }
       float l = dot(c, vec3(.2126, .7152, .0722)); c = max(mix(vec3(l), c, sat), 0.);
       c = c * gain + lift * (1. - smoothstep(0., .5, l));
-      vec3 x = clamp(c, 0., 1.); c = mix(c, c * mix(vec3(1.), .55 + 1.1 * smoothstep(-.12, .75, sqrt(x)), step(c, vec3(1.))), contrast);
+      vec3 x = sqrt(clamp(c, 0., 1.)), y = 1. - x; c *= 1. + contrast * (x * y * 2.4 - y * y * 1.5);   // soft S-curve, exactly neutral at white
       c *= 1. - vig * smoothstep(.35, 1., length(q * vec2(1.05, 1.15)) * 1.25);
       c += (fract(sin(dot(gl_FragCoord.xy + time, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .004;
       gl_FragColor = vec4(max(c, 0.), 1.);
