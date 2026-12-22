@@ -82,9 +82,9 @@ export function brickMaterial(L) {
         float fd = 1. - smoothstep(.30, .95, length(fwidth(vW)) / ${RH}), r1 = bh(id + 300.), r2 = bh(id.yx + 77.), r3 = bh(id + 911.);
         vec4 n0 = texture2D(uNoise, vW.xy * .045 + vW.z * .06), n1 = texture2D(uNoise, (fr ? vW.xy : vW.zy) * .31), n2 = texture2D(uNoise, (fr ? vW.xy : vW.zy) * 1.3);
         // the brick itself: fired clay in a handful of moods
-        vec3 b = cB * .56, m = mix(vec3(1.), vec3(1.42, 1.62, 1.55), step(.70, r1)); m = mix(m, vec3(.60, .52, .74), step(.84, r2)); m = mix(m, vec3(1.55, 2.25, 2.6), step(.965, r3)); m *= .80 + .42 * bh(id + 13.); m = mix(m, vec3(.74, .66, .78), hd * step(.35, r3) * .55);
+        vec3 b = cB * .68, m = mix(vec3(1.), vec3(1.42, 1.62, 1.55), step(.70, r1)); m = mix(m, vec3(.60, .52, .74), step(.84, r2)); m = mix(m, vec3(1.55, 2.25, 2.6), step(.965, r3)); m *= .80 + .42 * bh(id + 13.); m = mix(m, vec3(.74, .66, .78), hd * step(.35, r3) * .55);
         b *= mix(vec3(1.03, 1.06, 1.08), m, fd); b = mix(b, vec3(dot(b, vec3(.3, .5, .2))), .13); b *= .62 + .76 * k.a; b *= .84 + .34 * n0.r; b = mix(b, b * vec3(1.12, 1.25, 1.2), smoothstep(.55, .8, n1.r) * .5);
-        vec3 mo = cM * .40 * (.72 + .5 * n1.r) * (.8 + .4 * k.a); float fc = smoothstep(.34, .60, k.b);
+        vec3 mo = cM * .50 * (.72 + .5 * n1.r) * (.8 + .4 * k.a); float fc = smoothstep(.34, .60, k.b);
         vec3 col = mix(mo, b, mix(.82, fc, clamp(1. - length(fwidth(vW)) * 9., 0., 1.)));
         col *= mix(1., .62, (1. - fc) * near * .8);
         // relief: sun side of each brick lights up, plus a faint painted highlight on the upper arris

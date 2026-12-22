@@ -215,7 +215,7 @@ export function muralWallMaterial(mask, tex) {
       pc *= .93 + .12 * lap * near + .05 * (n1.r - .5) * 2.; pc *= mix(1., .90 + .13 * k.a, .8); pc *= 1. - .10 * smoothstep(.45, 0., k.b) * near;
       // grime over board-marked concrete: soot, moss, rust and rain
       float runs = texture2D(uNoise, vec2(vW.x * .085, vW.y * .010)).b * .65 + texture2D(uNoise, vec2(vW.x * .21 + .3, vW.y * .02)).r * .4, fine = texture2D(uNoise, vec2(vW.x * .30, vW.y * .018 + .4)).b;
-      float mott = texture2D(uNoise, vW.xy * .27 + .6).r; vec3 gr = mix(vec3(.050, .062, .075), vec3(.225, .245, .245), clamp(n0.r * .75 + mott * .5 - .12 + (k.a - .5) * .16 + (n1.r - .5) * .35, 0., 1.));
+      float mott = texture2D(uNoise, vW.xy * .27 + .6).r; vec3 gr = mix(vec3(.095, .112, .130), vec3(.330, .355, .352), clamp(n0.r * .75 + mott * .5 - .12 + (k.a - .5) * .16 + (n1.r - .5) * .35, 0., 1.));
       gr *= .50 + .80 * smoothstep(.2, .8, runs); gr = mix(gr, vec3(.36, .355, .32), smoothstep(.66, .9, fine) * smoothstep(.45, .7, n0.r) * .38);       // lime tears
       gr *= 1. - .42 * smoothstep(.5, .0, k.b);
       vec4 n3 = texture2D(uNoise, vW.xy * .23 + .4); float ms = smoothstep(.60, .74, texture2D(uNoise, vW.xy * vec2(.055, .035) + .2).r * .62 + n3.r * .28 + n1.r * .22), mossT = ms * smoothstep(.18, .5, n2.r * .7 + n1.g * .5);
