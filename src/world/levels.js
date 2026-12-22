@@ -53,7 +53,7 @@ export const LEVELS = [
       cloudLit: 0xffd9b0, cloudShade: 0xa886bc, cloudCover: 0.56, fog: 0xe9b3a0, fogSun: 0xffb066, fogNear: 110, fogFar: 820, groundHaze: 0.32, scatter: 0.9,
       lift: [0.010, 0.003, 0.018], gain: [1.05, 0.99, 0.95], sat: 1.04, contrast: 0.2,
       // city: a golden-hour metropolis, stone, brick and teal; the sunset does the colouring
-      style: 'metro', road: 0x665d54, walk: 0xb8a78c, lot: 0xad9d82, grass: 0x7f9148, hills: 0x8a8458, forest: 0x5c6a3c, crop: 0xc9a04c, rock: 0xa08c78, snow: 0xe6dcd0, mount: 0.55, river: 0x3f7f86, pond: 0x3f8a8c,
+      style: 'metro', road: 0x665d54, walk: 0xb8a78c, lot: 0xad9d82, grass: 0x7f9148, hills: 0x8a8458, forest: 0x5c6a3c, crop: 0xc9a04c, rock: 0xa08c78, snow: 0xe6dcd0, mount: 0.55, river: 0x2f8a86, pond: 0x3f8a8c,
       glassA: 0x24363c, glassB: 0x7f9c9c, litWindows: 0.24,
       hMin: 17, hMax: 38, nearMax: 37, towers: 0.34, towerMin: 56, towerMax: 118, wheelR: 27, castle: [-300, 520],
       marks: { '0,1': 'park', '-1,3': 'spire', '-2,3': 'fair', '1,3': 'opera', '0,4': 'twins', '-3,1': 'crane74', '3,3': 'crane80', '2,4': 'crane92', '-4,4': 'tvtower', '-1,-3': 'twins' },

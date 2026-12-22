@@ -50,13 +50,13 @@ export class Air {
     this.bd.forEach((_, i) => this.boats.setColorAt(i, C.set([0xffffff, 0xf0b0a0, 0xa8d8d8, 0xf0d890, 0xffffff][i])))
     // birds
     const wing = (s) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.22, s * 0.55, 0.2, 0.05, 0, 0, -0.2, s * 0.55, 0.2, 0.05, s * 1.15, 0.08, -0.22, 0, 0, -0.2], 3)); g.computeVertexNormals(); return paint(g, 0xf0ece2) }
-    this.birds = city.add(mergeGeometries([wing(1), wing(-1), paint(new THREE.OctahedronGeometry(0.2).scale(0.7, 0.6, 2.2).deleteAttribute('uv'), 0xf4f0e8)].map((g) => { g.deleteAttribute('uv'); return g })), new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.9 }), 26, false)
-    this.bi = Array.from({ length: 26 }, (_, i) => ({ f: i % 2, r: r.range(16, 44), h: p.H + r.range(-16, 5), a: r() * TAU, v: r.range(0.16, 0.24), ph: r() * 9, s: r.range(0.8, 1.2) }))
+    this.birds = city.add(mergeGeometries([wing(1), wing(-1), paint(new THREE.OctahedronGeometry(0.2).scale(0.7, 0.6, 2.2).deleteAttribute('uv'), 0xf4f0e8)].map((g) => { g.deleteAttribute('uv'); return g })), new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.9 }), 12, false)
+    this.bi = Array.from({ length: 12 }, (_, i) => ({ f: i % 2, r: r.range(8, 17), h: r.range(9, 24), a: r() * TAU, v: r.range(0.16, 0.24), ph: r() * 9, s: r.range(0.8, 1.2) }))
   }
   tick(dt, t, balloons) {
     for (const b of balloons) { const k = b.userData.k; b.position.y = b.userData.y + Math.sin(t * 0.25 + k * 2) * 3; b.position.x += dt * 0.35 * (k % 2 ? -1 : 1); if (Math.abs(b.position.x) > 330) b.position.x *= -1; b.rotation.y = t * 0.05 * (k % 2 ? -1 : 1); b.rotation.z = Math.sin(t * 0.4 + k) * 0.03 }
     const a = t * 0.012 + this.a0, R = 205; this.ship.position.set(Math.sin(a) * R, this.shipY + Math.sin(t * 0.2) * 1.6, Math.cos(a) * R * 0.92 + 20); this.ship.rotation.y = a + Math.sin(t * 0.1) * 0.04
     this.bd.forEach((b, i) => { b.s += b.v * dt; if (Math.abs(b.s) > 430) b.s = -430 * Math.sign(b.v); this.boats.setMatrixAt(i, M.compose(P.set(b.s, RIVER.y + 0.35 + Math.sin(t * 0.9 + i) * 0.08, b.z), Q.setFromEuler(E.set(Math.sin(t * 0.8 + i * 2) * 0.03, b.v > 0 ? 0 : Math.PI, Math.sin(t * 0.7 + i) * 0.02)), S.setScalar(1.15))) }); this.boats.instanceMatrix.needsUpdate = true
-    this.bi.forEach((b, i) => { const q = b.a + t * b.v, cx = b.f ? 45 : -52, cz = b.f ? 92 : 70, fl = Math.sin(t * 9 + b.ph) * (Math.sin(t * 0.7 + b.ph) > 0 ? 1 : 0.15); this.birds.setMatrixAt(i, M.compose(P.set(cx + Math.sin(q) * b.r, b.h + Math.sin(t * 0.5 + b.ph) * 2, cz + Math.cos(q) * b.r), Q.setFromEuler(E.set(0, q + Math.PI / 2, 0.3)), S.set(b.s, b.s * (0.5 + fl * 2.2), b.s))) }); this.birds.instanceMatrix.needsUpdate = true
+    this.bi.forEach((b, i) => { const q = b.a + t * b.v, cx = b.f ? 42 : -48, cz = RIVER.z, fl = Math.sin(t * 9 + b.ph) * (Math.sin(t * 0.7 + b.ph) > 0 ? 1 : 0.15); this.birds.setMatrixAt(i, M.compose(P.set(cx + Math.sin(q) * b.r, b.h + Math.sin(t * 0.5 + b.ph) * 2, cz + Math.cos(q) * b.r), Q.setFromEuler(E.set(0, q + Math.PI / 2, 0.3)), S.set(b.s, b.s * (0.5 + fl * 2.2), b.s))) }); this.birds.instanceMatrix.needsUpdate = true
   }
 }

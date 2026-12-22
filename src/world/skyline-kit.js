@@ -170,7 +170,7 @@ const FRAG = `
   }
   vec3 bricks(vec3 c, vec2 p, vec2 fw, float ns, out float k){
     vec2 b = p / vec2(.50, .19); float row = floor(b.y); b.x += .5 * mod(row, 2.); vec2 id = floor(b), f = fract(b); k = 1. - smoothstep(.12, .42, max(fw.x / .50, fw.y / .19));
-    float r = h21(id); vec3 bc = c * (.80 + .34 * r) * mix(vec3(1.), vec3(1.10, .94, .86), step(.84, r)); float m = max(smoothstep(.10, .04, f.y), smoothstep(.05, .02, f.x)); vec3 mo = mix(c, vec3(.70, .62, .52), .55);
+    float r = h21(id); vec3 bc = c * (.80 + .34 * r) * mix(vec3(1.), vec3(1.10, .94, .86), step(.84, r)); float m = max(smoothstep(.10, .04, f.y), smoothstep(.05, .02, f.x)); vec3 mo = mix(c, vec3(.62, .52, .42), .34);
     bc = mix(bc, mo, m); bc *= 1. + .10 * smoothstep(.7, .95, f.y) * (1. - m); return mix(mix(c, mo, .13), bc, k);
   }
   vec3 stones(vec3 c, vec2 p, vec2 fw, float k0, vec2 sz){
@@ -245,8 +245,8 @@ const COLOR = `
       gN = normalize(gN + dwn * (low * .5 - .10) * k * (1. - smoothstep(60., 140., dist)));
     }
   } else if (mt == 7) { vec2 s = topF ? vL.xz : shp == 2. ? sl : uv; float p = s.x / .5, a = fwidth(s.x) / .5, k = 1. - smoothstep(.2, .6, a); float t = abs(fract(p) - .5) * 2.; c *= mix(1., .84 + .24 * smoothstep(.0, .55, t), k) * (.9 + .2 * n1.r); c = mix(c, vec3(.45, .22, .10), smoothstep(.62, .80, n2.r + n3.b * .22) * .38); gR = .46; gM = .28; }
-  else if (mt == 8) { if (zf && side && (N0.z > 0. || sty > .5)) { vec2 t = vec2(vL.x / vH.x * (N0.z > 0. ? 1. : -1.) + .5, vL.y / vH.y); if (sty > 1.5 && length(t - .5) > .488) discard; c = texture2D(uAtlas, vB.xy + t * vB.zw).rgb; c *= .92 + .14 * n1.r; gE = c * vT.r; gR = .6; } }
-  else if (mt == 9) { float k = 1. - smoothstep(.04, .22, max(fwidth(vW.x) + fwidth(vW.z), fwidth(vW.y))); vec3 aw3 = abs(gN) + .01; aw3 /= aw3.x + aw3.y + aw3.z; vec3 lq = vW * .115; float lf = texture2D(uNoise, lq.zy).g * aw3.x + texture2D(uNoise, lq.xz).g * aw3.y + texture2D(uNoise, lq.xy).g * aw3.z; c *= .82 + .36 * n1.r; c *= mix(1., .70 + .62 * smoothstep(.15, .75, lf), k); gN = normalize(gN + vec3(0., (lf - .45) * .7 * k, 0.)); c *= mix(.58, 1.12, smoothstep(.0, .85, vL.y / vH.y)); c = mix(c, c * vec3(1.25, 1.12, .7), smoothstep(.3, 1., dot(gN, uSun)) * .35); gR = .92; }
+  else if (mt == 8) { if (zf && side && (N0.z > 0. || sty > .5)) { vec2 t = vec2(vL.x / vH.x * (N0.z > 0. ? 1. : -1.) + .5, vL.y / vH.y); if (sty > 1.5 && length(t - .5) > .488) discard; c = texture2D(uAtlas, vB.xy + t * vB.zw).rgb; c *= .92 + .14 * n1.r; gE = c * vT.r; gR = .6; } else { float p = uv.y / .45; c = vec3(.30, .25, .21) * (.8 + .4 * h11(floor(p) + seed * 9.)) * (1. - .4 * smoothstep(.10, .03, fract(p)) * (1. - smoothstep(.2, .6, fwidth(p)))); } }
+  else if (mt == 9) { float k = 1. - smoothstep(.04, .22, max(fwidth(vW.x) + fwidth(vW.z), fwidth(vW.y))); vec3 aw3 = abs(gN) + .01; aw3 /= aw3.x + aw3.y + aw3.z; vec3 lq = vW * .115; float lf = texture2D(uNoise, lq.zy).g * aw3.x + texture2D(uNoise, lq.xz).g * aw3.y + texture2D(uNoise, lq.xy).g * aw3.z; c *= .82 + .36 * n1.r; c *= mix(1., .77 + .46 * smoothstep(.15, .75, lf), k); gN = normalize(gN + vec3(0., (lf - .45) * .7 * k, 0.)); c *= mix(.58, 1.12, smoothstep(.0, .85, vL.y / vH.y)); c = mix(c, c * vec3(1.25, 1.12, .7), smoothstep(.3, 1., dot(gN, uSun)) * .35); gR = .92; }
   else if (mt == 10) { vec2 w = vW.xz * .22; vec4 a1 = texture2D(uNoise, w * .7 + uTime * .012), a2 = texture2D(uNoise, w * .9 - uTime * .015); float ca = pow(1. - abs(a1.r - a2.r) * 2.4, 8.); c = base * (.8 + .3 * a1.r) + vec3(.25, .30, .28) * ca * .55; vec2 t = abs(fract(vL.xz / .55) - .5); c *= 1. - .10 * smoothstep(.44, .48, max(t.x, t.y)) * (1. - smoothstep(.1, .3, fw.x)); gN = normalize(gN + vec3(a1.r - .5, 0., a2.r - .5) * .22); gR = .08; }
   else if (mt == 11) { float p = (vH.y > vH.x && !topF ? uv.x : uv.y) / .22, a = fwidth(p); if (topF) { p = uv.y / .22; a = fwidth(p); } float k = 1. - smoothstep(.25, .7, a), r = h11(floor(p) + seed * 50.); c *= mix(1., (.78 + .36 * r) * (1. - .42 * smoothstep(.13, .04, fract(p))), k); c *= .88 + .24 * n2.b; }
   else if (mt == 12) { gE = base * vB.x; }
@@ -255,7 +255,7 @@ const COLOR = `
   else if (mt == 15) { float s = sty; c = s < .5 ? base : s < 1.5 ? (vL.y / vH.y > .5 ? base : vT) : (abs(vL.x / vH.x - .5) < .17 ? vT : base); c *= .8 + .25 * sin(vL.x * 3. - uTime * 5. + seed * 9.); }
   else if (mt == 16) { gE = base * .34; gR = 1.; c = base * .8; gN = normalize(gN + vec3(0., 1.6, 0.)); }
   else if (mt == 17) { vec2 q = vL.xz / max(vB.x, .3); if (side) q = uv / max(vB.x, .3); if (shp == 2.) q = sl / max(vB.x, .3); vec2 a = fwidth(q), f = abs(fract(q) - .5); float k = 1. - smoothstep(.2, .6, max(a.x, a.y)); float bar = smoothstep(.44 - a.x, .44 + a.x, max(f.x, f.y)) * k; vec3 mr = mirror(reflect(V, gN), seed); c = mix(mix(base, mr, .58), vT, bar); gE = vec3(1., .72, .4) * uLit * vB.y * (1. - bar); gR = mix(.1, .6, bar); gM = .4 * (1. - bar); }
-  else if (mt == 18) { c *= .86 + .2 * n2.r; float s = fract((vL.x + vL.z) * (sty > .5 ? 3.2 : .0)); c = mix(c, vT, step(.5, s) * step(.5, sty)); gR = .95; }
+  else if (mt == 18) { c *= .86 + .2 * n2.r; float s = (vL.x + vL.z) * 2.1, a = fwidth(s) + .001; c = mix(c, vT, mix(smoothstep(.25 - a, .25 + a, abs(fract(s) - .5)), .5, smoothstep(.3, .7, a)) * step(.5, sty)); gR = .95; }
   else { c *= .90 + .18 * n1.r; c *= mix(.93 + .14 * n2.r, 1., smoothstep(40., 120., dist)); if (side) { c *= 1. - .10 * smoothstep(.55, .9, n3.b); } gR = .78; }
   // every box is a crafted object: worn, rounded edges
   if (shp == 0. && mt != 8 && mt != 10 && mt != 12) {

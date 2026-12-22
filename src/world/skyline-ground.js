@@ -74,16 +74,17 @@ export function groundMaterial(p, G, lots) {
 
 /** The river: slow ripples, glitter from the sun, darker by the walls. */
 export function waterMesh(p) {
-  const g = new THREE.PlaneGeometry(2400, RIVER.half * 2 + 6).rotateX(-Math.PI / 2).translate(0, RIVER.y, RIVER.z)
+  const g = new THREE.PlaneGeometry(2400, RIVER.half * 2 + 160).rotateX(-Math.PI / 2).translate(0, RIVER.y, RIVER.z)
   const m = patch(new THREE.MeshStandardMaterial({ roughness: 0.12, metalness: 0.0 }), {
-    key: 'cityriver', uniforms: { cW: { value: new THREE.Color(p.river ?? 0x3f8a8f) }, uHorC: { value: new THREE.Color(p.skyHorizon) }, uSkyC: { value: new THREE.Color(p.skyMid) } }, fragHead: `uniform vec3 cW, uHorC, uSkyC; vec3 gNw; float gF; ${HASH}`,
+    key: 'cityriver' + (p.style || ''), uniforms: { cW: { value: new THREE.Color(p.river ?? 0x3f8a8f) }, uHorC: { value: new THREE.Color(p.skyHorizon) }, uSkyC: { value: new THREE.Color(p.skyMid) } }, fragHead: `uniform vec3 cW, uHorC, uSkyC; vec3 gNw; float gF; ${HASH}`,
     color: `vec2 g = vW.xz; float di = length(vViewPosition), k = 1. - smoothstep(120., 420., di);
       vec4 a = texture2D(uNoise, g * vec2(.030, .055) + vec2(uTime * .010, uTime * .004)), b = texture2D(uNoise, g * vec2(.021, .041) - vec2(uTime * .006, -uTime * .005)), e = texture2D(uNoise, g * vec2(.11, .19) + vec2(uTime * .02, 0.)), h = texture2D(uNoise, g * vec2(.008, .012) + uTime * .001);
       vec2 s = vec2(a.r - b.r, a.r + b.r - 1.) * .55 + vec2(e.r - .5, e.r - .45) * .22; gNw = normalize(vec3(s.x * .34 * mix(.3, 1., k), 1., s.y * .30 * mix(.3, 1., k)));
       vec3 V = normalize(vW - cameraPosition), R = reflect(V, gNw); float F = .10 + .90 * pow(1. - max(dot(-V, gNw), 0.), 4.);
       float bank = ${RIVER.half.toFixed(1)} - abs(g.y - ${RIVER.z.toFixed(1)}); vec3 c = cW * (.70 + .55 * h.r); c = mix(c, cW * vec3(.55, .62, .60), smoothstep(7., 0., bank)); 
-      vec3 sky = mix(uHorC, uSkyC, smoothstep(.02, .6, R.y)); float bl = .5 * smoothstep(0., .4, R.y); sky = mix(mix(cW * .5, uHorC, .35), sky, smoothstep(.02, .55, R.y + (h.r - .5) * .2)); c = mix(c, sky, F * .66);
-      float crest = smoothstep(.12, .26, s.x + (e.r - .5) * .16) * k; c = mix(c, vec3(.70, .78, .76), crest * .22); c = mix(c, vec3(.74, .78, .74), smoothstep(.7, .1, bank + (e.r - .5) * 1.4) * .5); diffuseColor.rgb = clamp(c, .01, .8);`,
+      vec3 sky = mix(uHorC, uSkyC, smoothstep(.02, .6, R.y)); float bl = .5 * smoothstep(0., .4, R.y); sky = mix(mix(cW * .5, uHorC, .35), sky, smoothstep(.02, .55, R.y + (h.r - .5) * .2)); c = mix(c, sky, F * ${p.style === 'metro' ? '.40' : '.66'});
+      float crest = smoothstep(.12, .26, s.x + (e.r - .5) * .16) * k; c = mix(c, ${p.style === 'metro' ? 'uHorC * .85' : 'vec3(.70, .78, .76)'}, crest * ${p.style === 'metro' ? '.16' : '.22'}); c = mix(c, vec3(.74, .78, .74), smoothstep(.7, .1, bank + (e.r - .5) * 1.4) * .5 * k); c = mix(c, vec3(.20, .22, .10), step(bank, 0.));   // the plane runs on under the banks: that part is earth
+      diffuseColor.rgb = clamp(c, .01, .8);`,
     emissive: 'normal = normalize(mat3(viewMatrix) * gNw);',
   })
   const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.name = 'river'; return o
@@ -93,7 +94,7 @@ export function waterMesh(p) {
 const n1 = makeNoise(31, 32), n2 = makeNoise(37, 32), n3 = makeNoise(41, 32)
 export function hillHeight(x, z, p) {
   const out = Math.hypot(Math.max(Math.abs(x) - TOWN.x - 6, 0), Math.max(z - TOWN.z1 - 6, TOWN.z0 - 6 - z, 0)); if (out <= 0) return -0.4
-  const u = x * 0.0042 + 9, v = z * 0.0042 + 9, f = n1(u, v) * 0.6 + n2(u * 2.1, v * 2.1) * 0.3 + n3(u * 4.7, v * 4.7) * 0.1, ridge = 1 - Math.abs(n2(u * 0.8 + 3, v * 0.8 + 5) * 2 - 1), valley = smooth(30, 210, Math.abs(z - RIVER.z) + (Math.abs(x) < TOWN.x ? 999 : 0))
+  const u = x * 0.0042 + 9, v = z * 0.0042 + 9, f = n1(u, v) * 0.6 + n2(u * 2.1, v * 2.1) * 0.3 + n3(u * 4.7, v * 4.7) * 0.1, ridge = 1 - Math.abs(n2(u * 0.8 + 3, v * 0.8 + 5) * 2 - 1), valley = Math.max(smooth(30, 210, Math.abs(z - RIVER.z) + (Math.abs(x) < TOWN.x ? 999 : 0)), 0.4 * smooth(690, 900, Math.abs(x)))   // the river bends away behind a hill
   const near = smooth(0, 190, out), farK = smooth(150, 470, out), M = p.mount ?? 1
   return -0.4 + (near * (8 + 46 * f) * (0.12 + 0.88 * valley) + farK * M * (34 + 190 * Math.pow(ridge * 0.62 + f * 0.5, 2.1)) * (0.05 + 0.95 * valley))
 }
@@ -103,7 +104,7 @@ export function terrain(p) {
   const at = (i, k) => { const o = k * (N + 1) + i; if (id[o] < 0) { let x = i * S - R, z = k * S - R; const e = Math.hypot(x, z) > 1000 ? 0 : 1; x += (jit(i * 0.9, k * 0.9) - 0.5) * 16 * e; if (Math.abs(z - RIVER.z) > S) z += (jit(k * 0.9 + 30, i * 0.9) - 0.5) * 16 * e; else z = z < RIVER.z ? RIVER.z - RIVER.half - 1.5 : RIVER.z + RIVER.half + 1.5; id[o] = pos.length / 3; pos.push(x, hillHeight(x, z, p), z) } return id[o] }
   for (let k = 0; k < N; k++) for (let i = 0; i < N; i++) {
     const x = (i + 0.5) * S - R, z = (k + 0.5) * S - R; if (inTown(x, z)) continue
-    const z0 = k * S - R, z1 = z0 + S; if (z0 < RIVER.z && z1 >= RIVER.z) continue
+    const z0 = k * S - R, z1 = z0 + S; if (z0 < RIVER.z && z1 >= RIVER.z && Math.abs(x) < 700) continue
     const a = at(i, k), b = at(i + 1, k), c = at(i, k + 1), d = at(i + 1, k + 1); if ((i + k) % 2) idx.push(a, c, b, b, c, d); else idx.push(a, c, d, a, d, b)
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals()

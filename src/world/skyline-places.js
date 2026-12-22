@@ -92,12 +92,19 @@ export function river(city, kit, p, metro) {
   }
   for (let k = -5; k <= 6; k++) { const x = -40 + k * 80 - 40 * 0; if (Math.abs(x) > 440) continue; kit.use(Math.abs(x) < 60 ? 'mf' : x < 0 ? 'ml' : 'mr'); const main = Math.abs(x) < 60; (metro && main ? suspension : arches)(kit.at(x, 0, z), r, wallC, main, metro) }
 }
+/** The city's only monument to its rulers. */
+function pigeon(F) {
+  const c = 0x5f9486, d = mul(c, 0.72)
+  F.put('dome', 0, 0.85, -0.05, 1.05, 0.75, 1.5, c).put('dome', 0, 0.9, -0.05, 1.05, 0.75, 1.5, c, MAT.plain, { rx: Math.PI }).put('taper', 0, 1.0, 0.5, 0.62, 0.85, 0.62, c).put('dome', 0, 1.75, 0.52, 0.56, 0.36, 0.6, c).put('dome', 0, 1.78, 0.52, 0.56, 0.24, 0.6, c, MAT.plain, { rx: Math.PI })
+    .put('cone', 0, 1.78, 0.78, 0.17, 0.34, 0.17, 0xc9963e, MAT.metal, { rx: Math.PI / 2 }).box(0, 0.72, -1.05, 0.5, 0.14, 0.95, d)
+  for (const s of [-1, 1]) F.box(s * 0.5, 0.75, -0.2, 0.1, 0.42, 1.15, d).box(s * 0.2, 0, 0.05, 0.1, 0.4, 0.1, 0xc9963e).box(s * 0.2, 0, 0.15, 0.24, 0.06, 0.4, 0xc9963e)
+}
 function arches(F, r, c, main, metro) {
-  const L = RIVER.half * 2 + 1, n = 3, seg = main ? 30 : 15, dz = L / seg
+  const L = RIVER.half * 2 + 1, n = 3, seg = main ? 42 : 15, dz = L / seg
   for (const s of [-1, 1]) {
-    for (let i = 0; i < seg; i++) { const t = ((i + 0.5) / seg * n) % 1, a = Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2 * 1.12)), bot = RIVER.y - 0.6 + a * (-RIVER.y - 0.2), z = (i + 0.5) * dz - L / 2; F.box(s * 9.7, bot, z, 0.8, -bot + 0.05, dz + 0.01, c, stone, { b: [0, 0, 0, 3] }) }
+    for (let i = 0; i < seg; i++) { const t = ((i + 0.5) / seg * n) % 1, a = Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2 * 1.12)), bot = RIVER.y - 0.6 + a * (-RIVER.y - 0.2), z = (i + 0.5) * dz - L / 2; F.box(s * 9.7, bot, z, 0.8, -bot + 0.05, dz + 0.01, mul(c, 0.94)) }
     F.box(s * 9.75, 0, 0, 0.95, 0.18, L, mul(c, 1.15)).box(s * 9.75, 0.18, 0, 0.5, 0.75, L, c, stone, { b: [0, 0, 0, 3] }).box(s * 9.75, 0.92, 0, 0.75, 0.16, L, mul(c, 1.15))
-    for (let k = 0; k <= n; k++) { const z = (k / n - 0.5) * L * 0.985; F.box(s * 9.9, RIVER.y - 1, z, 1.7, -RIVER.y + 2.2, 2.2, c, stone, { b: [0, 0, 0, 3] }).box(s * 9.9, 1.15, z, 1.95, 0.2, 2.45, mul(c, 1.15)); if (main) { F.box(s * 9.9, 1.35, z, 1.1, 0.7, 1.1, mul(c, 1.1)); if (k % 3 && !metro) F.put('blob', s * 9.9, 2.0, z, 0.9, 1.7, 1.3, 0x5f8f83).put('blob', s * 9.9, 3.1, z + 0.45, 0.75, 0.8, 0.9, 0x5f8f83); else lampPost(F.sub(s * 9.9, 2, z)) } }
+    for (let k = 0; k <= n; k++) { const z = (k / n - 0.5) * L * 0.985; F.box(s * 9.9, RIVER.y - 1, z, 1.7, -RIVER.y + 2.2, 2.2, c, stone, { b: [0, 0, 0, 3] }).box(s * 9.9, 1.15, z, 1.95, 0.2, 2.45, mul(c, 1.15)); if (main) { F.box(s * 9.9, 1.35, z, 1.1, 0.7, 1.1, mul(c, 1.1)); if (k % 3 && !metro) pigeon(F.sub(s * 9.9, 2.05, z, s * Math.PI / 2)); else lampPost(F.sub(s * 9.9, 2, z)) } }
     F.box(s * 5, RIVER.y + 2.0, 0, 9.6, 0.4, L, mul(c, 0.4))
   }
 }
