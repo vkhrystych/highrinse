@@ -18,7 +18,7 @@ class App {
   constructor() {
     const nav = (navigator.language || 'en').slice(0, 2)
     let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) || {} } catch {}
-    this.save = { best: s.best || {}, settings: { sens: 1, vol: 0.8, music: 0.4, gfx: 'mid', lang: ['ru', 'uk', 'be'].includes(nav) ? 'ru' : 'en', ...s.settings } }
+    this.save = { best: s.best || {}, settings: { sens: 1, vol: 0.8, music: 0.4, gfx: 'high', lang: ['ru', 'uk', 'be'].includes(nav) ? 'ru' : 'en', ...s.settings, ...(s.look === 2 ? {} : { gfx: 'high' }) }, look: 2 }   // look 2: the art overhaul starts everyone on high, autoQuality steps down if needed
     if (params.get('lang')) this.save.settings.lang = params.get('lang')
     setLang(this.save.settings.lang)
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), powerPreference: 'high-performance' })
