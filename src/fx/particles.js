@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { G } from '../world/materials.js'
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), C = new THREE.Color(), P = new THREE.Vector3()
 
@@ -6,7 +7,7 @@ const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3
 export class Bits {
   constructor(scene, n = 900) {
     this.n = n; this.i = 0
-    this.m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness: 0.25 }), n)
+    this.m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness: 0.18, envMapIntensity: 1.3 }), n)
     this.m.frustumCulled = false; this.m.castShadow = false
     this.p = Array.from({ length: n }, () => ({ x: 0, y: -99, z: 0, vx: 0, vy: 0, vz: 0, life: 0, max: 1, s: 0, g: 1, flat: 0, spin: 0 }))
     M.makeScale(0, 0, 0); for (let i = 0; i < n; i++) { this.m.setMatrixAt(i, M); this.m.setColorAt(i, C.set(0xffffff)) }
@@ -48,7 +49,7 @@ export class Puffs {
       transparent: true, depthWrite: false, fog: false,
       vertexShader: `attribute vec4 a, b; varying vec2 vUv; varying vec4 vB; void main(){ vUv = uv; vB = b; vec4 mv = viewMatrix * vec4(a.xyz, 1.); mv.xy += position.xy * abs(a.w); gl_Position = projectionMatrix * mv; if (a.w < 0.) vB.a = -vB.a; }`,
       fragmentShader: `varying vec2 vUv; varying vec4 vB; void main(){ vec2 q = vUv - .5; float al;
-        if (vB.a < 0.) { float s = max(0., 1. - abs(q.x) * abs(q.y) * 160.) * smoothstep(.5, .0, length(q)); al = s * -vB.a; }
+        if (vB.a < 0.) { float r = length(q), s = exp(-abs(q.x) * 34.) * smoothstep(.5, 0., abs(q.y)) + exp(-abs(q.y) * 34.) * smoothstep(.36, 0., abs(q.x)) + exp(-r * r * 260.); al = min(1., s) * -vB.a; }
         else al = smoothstep(.5, .12, length(q)) * vB.a;
         if (al < .004) discard; gl_FragColor = vec4(vB.rgb, al); }`,
     }))
@@ -73,24 +74,42 @@ export class Puffs {
   dispose() { this.m.removeFromParent(); this.m.geometry.dispose() }
 }
 
-/** The pressure-washer fan. */
+/** The pressure-washer fan: a dense core, ragged sheets of water around it, spray blooming where it hits. */
 export class Spray {
   constructor(scene) {
-    const g = new THREE.CylinderGeometry(1, 0.03, 1, 24, 8, true).translate(0, 0.5, 0)
-    this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
-      vertexShader: 'varying vec2 u; varying vec3 n; varying vec3 v; void main(){ u = uv; vec4 mv = modelViewMatrix * vec4(position,1.); n = normalize(normalMatrix * normal); v = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-      fragmentShader: `varying vec2 u; varying vec3 n; varying vec3 v; uniform float t; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9,78.2))) * 43758.5); }
-        void main(){ float s = h(vec2(floor(u.x * 46.), floor(u.y * 5. - t * 26.))); float s2 = h(vec2(floor(u.x * 90.), floor(u.y * 9. - t * 38.)));
-          float a = (.14 + .5 * step(.55, s) + .35 * step(.7, s2)) * (1. - .55 * u.y) * (.35 + .65 * abs(dot(n, v))); gl_FragColor = vec4(vec3(.93, .98, 1.), a); }`,
-    }))
-    this.m.visible = false; this.m.frustumCulled = false; this.m.renderOrder = 4; scene.add(this.m)
+    this.g = new THREE.Group(); this.u = { t: { value: 0 }, noise: G.uNoise }
+    const head = `varying vec2 u; varying vec3 n; varying vec3 v; uniform float t; uniform sampler2D noise;`
+    const vs = 'varying vec2 u; varying vec3 n; varying vec3 v; void main(){ u = uv; vec4 mv = modelViewMatrix * vec4(position,1.); n = normalize(normalMatrix * normal); v = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }'
+    const cone = (r0, r1, frag) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, 1, 28, 10, true).translate(0, 0.5, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: this.u, vertexShader: vs, fragmentShader: head + frag })); m.frustumCulled = false; m.renderOrder = 4; this.g.add(m); return m }
+    cone(0.03, 1, `void main(){ float y = u.y, f = abs(dot(n, v));
+      float a = texture2D(noise, vec2(u.x * 3., y * .30 - t * 2.1)).b, b = texture2D(noise, vec2(u.x * 6. + .3, y * .55 - t * 3.4)).r, k = smoothstep(.38, .82, a * .65 + b * .5);
+      float al = (k * .62 + .07) * smoothstep(0., .35, f) * mix(1., .30, y) * smoothstep(1., .90, y); gl_FragColor = vec4(mix(vec3(.80, .92, 1.), vec3(1.), k), al); }`)
+    cone(0.022, 0.42, `void main(){ float y = u.y, f = abs(dot(n, v)); float b = texture2D(noise, vec2(u.x * 4., y * .4 - t * 4.2)).b;
+      gl_FragColor = vec4(vec3(1.), (.30 + .55 * smoothstep(.35, .75, b)) * smoothstep(.05, .8, f) * mix(1., .12, y)); }`)
+    this.hit = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.u, vertexShader: vs,
+      fragmentShader: head + `void main(){ vec2 q = (u - .5) * 2.; float r = length(q), a = atan(q.y, q.x) / 6.2831853; float s = texture2D(noise, vec2(a * 5., r * .35 - t * 1.7)).b, w = texture2D(noise, vec2(a * 9. + .4, r * .5 - t * 2.6)).r;
+        float al = smoothstep(1., .25, r + (1. - s) * .35) * (.25 + .75 * smoothstep(.35, .75, s * .6 + w * .5)); gl_FragColor = vec4(vec3(.96, .99, 1.), al * .72); }` })); this.hit.renderOrder = 3; this.hit.visible = false
+    this.g.visible = false; scene.add(this.g, this.hit)
   }
   set(on, from, to, r, dt) {
-    this.m.visible = on; if (!on) return
-    this.m.material.uniforms.t.value += dt
-    this.m.position.copy(from); P.subVectors(to, from); const l = P.length()
-    this.m.quaternion.setFromUnitVectors(UP, P.divideScalar(l)); this.m.scale.set(r, l, r)
+    this.g.visible = this.hit.visible = on; if (!on) return
+    this.u.t.value += dt
+    this.g.position.copy(from); P.subVectors(to, from); const l = P.length()
+    this.g.quaternion.setFromUnitVectors(UP, P.divideScalar(l)); this.g.scale.set(r, l, r)
+    this.hit.position.copy(to); this.hit.position.z += 0.1; this.hit.scale.setScalar(r * 3.1)
   }
-  dispose() { this.m.removeFromParent() }
+  dispose() { this.g.removeFromParent(); this.hit.removeFromParent() }
+}
+
+/** The "that's clean!" glint sweeping across a finished window. */
+export class Shine {
+  constructor(scene, n = 5) {
+    this.i = 0; this.list = Array.from({ length: n }, () => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 }, asp: { value: 1 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+        fragmentShader: `varying vec2 u; uniform float k, asp; void main(){ float d = u.x * asp + u.y - mix(-.7, asp + 1.7, k); float b = exp(-d * d * 26.) + .55 * exp(-pow(d + .42, 2.) * 160.);
+          float e = min(min(u.x * asp, (1. - u.x) * asp), min(u.y, 1. - u.y)), edge = exp(-e * 16.) * sin(k * 3.1416); gl_FragColor = vec4(vec3(1., .97, .88) * (b * .34 + edge * .30), 1.); }` }))
+      m.visible = false; m.renderOrder = 6; m.userData.t = 9; scene.add(m); return m })
+  }
+  play(x, y, z, w, h) { const m = this.list[this.i = (this.i + 1) % this.list.length]; m.position.set(x, y, z); m.scale.set(w, h, 1); m.material.uniforms.asp.value = w / h; m.userData.t = 0; m.visible = true }
+  update(dt) { for (const m of this.list) if (m.visible) { m.userData.t += dt / 0.85; const t = m.userData.t; m.material.uniforms.k.value = t * t * (3 - 2 * Math.min(1, t)); if (t >= 1) m.visible = false } }
 }
