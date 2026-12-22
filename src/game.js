@@ -3,12 +3,13 @@ import { Sky } from './world/sky.js'
 import { City, GRID, box, merge, tint } from './world/city.js'
 import { Building } from './world/building.js'
 import { Roof } from './world/roof.js'
-import { G } from './world/materials.js'
+import { G, tickAir } from './world/materials.js'
+import { AirLife } from './world/air.js'
 import { Player, FollowCam, HIP, emptyInput } from './player/player.js'
 import { RopeView } from './player/ropes.js'
 import { OUTFITS } from './player/character.js'
 import { Tube } from './fx/tube.js'
-import { Bits, Puffs, Spray } from './fx/particles.js'
+import { Bits, Puffs, Spray, Shine } from './fx/particles.js'
 import { Rig } from './rig/rig.js'
 import { TOOLS } from './world/workmask.js'
 import { clamp, damp, dampAngle, lerp } from './core/util.js'
@@ -22,12 +23,12 @@ export class Game {
   constructor(app, L, demo = false) {
     this.app = app; this.L = L; this.demo = demo; this.audio = app.audio; this.hud = app.hud
     this.scene = new THREE.Scene(); this.t = 0; this.time = 0; this.cash = 0; this.falls = 0; this.over = false
-    this.sky = new Sky(this.scene, app.renderer, L.env); this.city = new City(this.scene, L.env)
+    this.sky = new Sky(this.scene, app.renderer, L.env); this.city = new City(this.scene, L.env); this.air = new AirLife(this.scene, L)
     this.b = new Building(this.scene, L); this.roof = new Roof(this.scene, this.b, L); this.mask = this.b.mask
     this.colliders = [...this.b.colliders, ...this.roof.colliders, ...this.city.colliders.filter((k) => Math.abs(k.min[0]) < 190 && Math.abs(k.min[2]) < 190)]
     this.rig = new Rig(); this.hasRopes = false; this.windX = 0; this.gustT = 14; this.stripPaid = [false, false, false]
     this.pl = new Player(this, OUTFITS[0])
-    this.bits = new Bits(this.scene); this.puffs = new Puffs(this.scene); this.spray = new Spray(this.scene)
+    this.bits = new Bits(this.scene); this.puffs = new Puffs(this.scene); this.spray = new Spray(this.scene); this.shine = new Shine(this.scene)
     this.ropeA = new RopeView(this.scene, '#ff6a3d', '#ffe2bd', -0.11); this.ropeB = new RopeView(this.scene, '#3f8fe0', '#e6f3ff', 0.11)
     this.hose = new Tube(30, 6, new THREE.MeshStandardMaterial({ color: 0x23262f, roughness: 0.5 })); this.scene.add(this.hose); this.hose.visible = false
     this.decals = []; this.flyers = []; this.aimOff = { x: 0.5, y: 0.2 }; this.free = false; this.working = false; this.cam = new FollowCam(app.camera); this.lastEdge = null
@@ -35,7 +36,7 @@ export class Game {
   }
   dispose() {
     this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) for (const x of Array.isArray(m) ? m : [m]) { x.map?.dispose?.() } })
-    this.sky.envRT.dispose(); this.sky.sun.dispose(); this.b.maskTex.dispose(); this.audio.stopScream()
+    this.sky.envRT.dispose(); this.sky.pano.dispose(); this.sky.sun.dispose(); this.b.maskTex.dispose(); this.audio.stopScream()
   }
 
   toRoof() { const l = this.roof.lift; this.pl.place(l.x, this.b.H, l.z, 0); this.pl.busy = null; this.cam.yaw = 0; this.cam.pitch = -0.22; this.cam.snap = true }
@@ -196,9 +197,9 @@ export class Game {
     this.work(dt, t); this.mask.update(dt, p.mode === 'rope' ? p.pos.y : null)
     if (this.mask.dirty) { this.b.maskTex.needsUpdate = true; this.mask.dirty = false }
     for (const e of this.mask.events.splice(0)) this.cellDone(e)
-    this.fly(dt); this.sky.update(dt); this.city.tick(dt, t, p.pos)
+    this.fly(dt); this.sky.update(dt); this.city.tick(dt, t, p.pos); this.air.update(dt); tickAir(t)
     if (this.roof.update(dt, t, p.pos) && !this.demo) this.audio.play('flap')
-    this.ropes(dt, t); this.bits.update(dt); this.puffs.update(dt)
+    this.ropes(dt, t); this.bits.update(dt); this.puffs.update(dt); this.shine.update(dt)
     p.ch.coil.visible = this.hasRopes && !(this.rig.main && this.rig.backup) && this.rig.thrown === null && p.mode !== 'rope'
     if (this.demo) this.demoCam(dt); else {
       if (this.cam.targetYaw != null && p.mode === 'over') { const d = Math.atan2(Math.sin(Math.PI - this.cam.yaw), Math.cos(Math.PI - this.cam.yaw)); this.cam.yaw += d * Math.min(1, dt * 7) * clamp((p.t - 0.3) * 3); this.cam.pitch = lerp(this.cam.pitch, -0.22, dt * 3.5) }
@@ -240,12 +241,12 @@ export class Game {
   cellDone({ type, cell }) {
     if (this.demo) return
     if (type === 'washed') { this.audio.play('wash'); this.hud.pop(T('e_washed')); this.sparkle(cell, 8); return }
-    this.cash += this.L.payCell; this.audio.play('ding'); this.audio.play('coin'); this.hud.pop(`+$${this.L.payCell}`); this.sparkle(cell, 20); this.pl.ch.happy = 1.3
+    this.cash += this.L.payCell; this.audio.play('ding'); this.audio.play('coin'); this.hud.pop(`+$${this.L.payCell}`); this.sparkle(cell, 14); this.shine.play(cell.x, cell.y, this.L.kind === 'mural' ? 0.05 : -0.12, cell.w, cell.h); this.pl.ch.happy = 1.3
     const s = cell.strip
     if (!this.stripPaid[s] && this.mask.stripDone(s)) { this.stripPaid[s] = true; this.cash += 100; this.audio.play('fanfare'); this.hud.toast(`${T('e_strip')}  +$100`, 'good', 3200); this.confetti(cell.x, cell.y, 50) }
     if (!this.over && this.mask.cells.every((q) => q.done)) this.finish()
   }
-  sparkle(q, n) { for (let i = 0; i < n; i++) this.puffs.add(q.x + rnd(q.w / 2), q.y + rnd(q.h / 2), 0.2 + Math.random() * 0.3, 0, 0.15, 0, 0.35 + Math.random() * 0.6, 0, 0.5 + Math.random() * 0.7, 0xfffbe0, 1, 1) }
+  sparkle(q, n) { for (let i = 0; i < n; i++) this.puffs.add(q.x + rnd(q.w / 2), q.y + rnd(q.h / 2), 0.2 + Math.random() * 0.3, 0, 0.15, 0, 0.22 + Math.random() ** 3 * 0.8, 0, 0.5 + Math.random() * 0.8, 0xfffbe0, 1, 1) }
   confetti(x, y, n) { for (let i = 0; i < n; i++) this.bits.add(x + rnd(2), y + rnd(1), 0.8 + Math.random() * 2, rnd(3), 3 + Math.random() * 4, 1 + Math.random() * 3, 0.07 + Math.random() * 0.05, 3 + Math.random() * 2, RINGS[i % 5], 0.7, 1) }
   finish() {
     this.over = true; const stars = this.falls === 0 && this.time < this.L.par ? 3 : this.falls <= 2 ? 2 : 1
