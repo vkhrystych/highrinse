@@ -106,7 +106,7 @@ export function strip(f, pts, w, th, m, { n = 28, closed = false, mode = WEB, li
 }
 
 /** Rounded rectangle laid on f around point o: pockets, labels, tape, pads. U = right, V = up (rough directions). */
-export function patch(f, o, U, V, w, h, m, { r = 0.02, th = 0.006, bulge = 0, n = 10, uv, rot = 0, round = 2, sink = 0.6, lift = 0, reach = 5 } = {}) {
+export function patch(f, o, U, V, w, h, m, { r = 0.02, th = 0.006, bulge = 0, n = clamp(Math.round(max(w, h) / 0.0135), 2, 9), uv, rot = 0, round = 2, sink = 0.6, lift = 0, reach = 5 } = {}) {
   U = norm(U); V = norm(V); if (rot) { const c = cos(rot), s = sin(rot), A = U, B = V; U = [0, 1, 2].map((k) => A[k] * c + B[k] * s); V = [0, 1, 2].map((k) => B[k] * c - A[k] * s) }
   const p = [], u = [], I = [], N = n + 4, at = (k) => (k <= 0 ? -1 : k === 1 ? -1 : k === 2 ? -0.93 : k >= N ? 1 : k === N - 1 ? 1 : k === N - 2 ? 0.93 : -0.93 + 1.86 * (k - 2) / (N - 4)), lv = (k) => (k === 0 || k === N ? -sink : k === 1 || k === N - 1 ? 0.55 : 1)
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
@@ -170,6 +170,8 @@ export function put(g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) {
 }
 /** Mirror over x = 0. */
 export function mirror(g) { const o = { p: g.p.slice(), n: g.n.slice(), i: g.i.slice(), c: g.c, u: g.u }; for (let i = 0; i < o.p.length; i += 3) { o.p[i] *= -1; o.n[i] *= -1 } for (let t = 0; t < o.i.length; t += 3) { const k = o.i[t + 1]; o.i[t + 1] = o.i[t + 2]; o.i[t + 2] = k } return o }
+/** Drop triangles whose corners all satisfy fn(x, y, z): things buried for good. */
+export function cull(g, fn) { const o = [], d = []; for (let v = 0; v < g.p.length; v += 3) d.push(fn(g.p[v], g.p[v + 1], g.p[v + 2])); for (let t = 0; t < g.i.length; t += 3) if (!(d[g.i[t]] && d[g.i[t + 1]] && d[g.i[t + 2]])) o.push(g.i[t], g.i[t + 1], g.i[t + 2]); const map = new Map(), q = { p: [], n: [], i: [], c: [], u: [] }; for (const v of o) { let k = map.get(v); if (k === undefined) { k = map.size; map.set(v, k); q.p.push(g.p[v * 3], g.p[v * 3 + 1], g.p[v * 3 + 2]); q.n.push(g.n[v * 3], g.n[v * 3 + 1], g.n[v * 3 + 2]); for (let c = 0; c < 6; c++) q.c.push(g.c[v * 6 + c]); q.u.push(g.u[v * 2], g.u[v * 2 + 1]) } q.i.push(k) } return q }
 /** Repaint: fn(x, y, z, material) => material. */
 export function paint(g, fn) { for (let v = 0; v < g.p.length / 3; v++) { const m = fn(g.p[v * 3], g.p[v * 3 + 1], g.p[v * 3 + 2], g.c.slice(v * 6, v * 6 + 6)); for (let k = 0; k < 6; k++) g.c[v * 6 + k] = m[k] } return g }
 

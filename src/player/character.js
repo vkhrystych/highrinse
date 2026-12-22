@@ -110,7 +110,7 @@ export class Character {
     this.mp = [0.05, 0.002, 0.002, 0.012, 0.1, 0, 0]; this.lid = [0.6, 0.6, -0.75]; this.br = [0, 0, 0, 0]
     // ---- loose things. a: anchor in the space of `on`, out: where the body is not, m: least outward slant
     const D = (b, on, a, l, out, m, drag = 1.6, yaw = 0) => ({ bone: bones[B[b]], on: bones[B[on]], a: V(...a), l, out: V(...out), m, drag, yaw, p: V(), o: V(), d: V(0, -1, 0) })
-    const hl = o.style.collar === 'scarf' ? ['torso', [-0.095, 0.535, -0.185], [-0.06, 0.545, -0.185]] : o.style.hair === 'tail' ? ['head', [0, 0.3, -0.235], [0, 0.3, -0.235]] : ['head', [0.085, 0.225, -0.205], [-0.085, 0.225, -0.205]]
+    const hl = o.style.collar === 'scarf' ? ['torso', [-0.135, 0.53, -0.172], [-0.105, 0.545, -0.185]] : o.style.hair === 'tail' ? ['head', [0, 0.3, -0.235], [0, 0.3, -0.235]] : ['head', [0.085, 0.225, -0.205], [-0.085, 0.225, -0.205]]
     this.pend = [D('bucket', 'torso', [-0.292, -0.028, -0.085], 0.24, [-1, 0, -0.15], 0.17, 1.2, 1.35), D('cara1', 'torso', [0.283, -0.03, -0.12], 0.08, [1, 0, -0.5], 0.06, 2, 0.9), D('cara2', 'torso', [0.303, -0.03, 0.045], 0.14, [1, 0, 0], 0.16, 2, 1.5)]
     const ch = (n, k, a, on, l, out, m, drag) => ({ b: Array.from({ length: k }, (_, i) => bones[B[n] + i]), on: bones[B[on]], a: V(...a), l, out: V(...out), m, drag, p: Array.from({ length: k }, () => V()), o: Array.from({ length: k }, () => V()) })
     this.chains = [ch('rag', 2, [0.112, -0.038, -0.238], 'hips', 0.09, [0, 0, -1], 0.16, 4), ch('tailA', 3, hl[1], hl[0], 0.1, [0, 0, -1], hl[0] === 'head' ? 0.05 : 0.14, 3), ch('tailB', 3, hl[2], hl[0], 0.1, [0, 0, -1], hl[0] === 'head' ? 0.05 : 0.2, 3)]
@@ -245,7 +245,8 @@ export class Character {
       vy.set(s, 0.12, -0.35 - 0.4 * this.falling).addScaledVector(vz, -(s * vz.x + 0.12 * vz.y + (-0.35 - 0.4 * this.falling) * vz.z)).normalize(); vx.crossVectors(vy, vz); frame(q1, vx, vy, vz)
       if (g > 0.01 && want > 0) {
         // fist round a stick: thumb towards the tip, knuckles along the forearm
-        vx.copy(axis).multiplyScalar(-s); vz.y -= 0.42; vz.x -= s * 0.1; vz.addScaledVector(axis, -vz.dot(axis)).normalize(); vy.crossVectors(vz, vx); frame(q2, vx, vy, vz); q1.slerp(q2, g)
+        const al = vz.dot(axis); vx.copy(axis).multiplyScalar(-s); vz.y -= 0.42; vz.x -= s * 0.1; vz.addScaledVector(axis, -vz.dot(axis)).normalize(); vz.addScaledVector(axis, clamp(al, -0.75, 0.75) * 0.95).normalize()   // a straight arm lets the stick lie across the palm
+        vx.addScaledVector(vz, -vx.dot(vz)).normalize(); vy.crossVectors(vz, vx); frame(q2, vx, vy, vz); q1.slerp(q2, g)
       }
       this.handQ[i].slerp(q1, 1 - Math.exp(-26 * dt)); if (W) this.handQ[i].slerp(q1, 0.5)
       t1.copy(GRIP).applyQuaternion(this.handQ[i]); t2.set(0, 0, 0.05).applyQuaternion(this.handQ[i]); this.wrist[i].copy(centre).addScaledVector(t1, -g).addScaledVector(t2, -(1 - g))

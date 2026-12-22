@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { M, mixM, shadeM, smin, smax, ell, caps, rboxd, bump, net, strip, patch, tube, from, ball, rbox, put, mirror, paint, lathe, curve, project, normalAt, WEB, REFLEX, ZIP, KNIT } from './character-geo.js'
+import { cull, M, mixM, shadeM, smin, smax, ell, caps, rboxd, bump, net, strip, patch, tube, from, ball, rbox, put, mirror, paint, lathe, curve, project, normalAt, WEB, REFLEX, ZIP, KNIT } from './character-geo.js'
 import { uvOf } from './character-mat.js'
 import { clamp, lerp, smooth, TAU } from '../core/util.js'
 
@@ -44,16 +44,16 @@ export function torso(S, B, o) {
   // webbing is under tension: it bridges the small folds instead of following them
   const g = (x, y, z) => { const a = atan2(x, z); return base(x, y, z) + 0.01 * bump(y - 0.03, 0.04) + 0.003 * smooth(0.05, 0.12, y) - (puffer ? 0.011 : 0.002) + 0 * a }
   const yokeY = (x, z) => 0.375 + 0.03 * smooth(0.02, 0.2, abs(x)) * (z < 0 ? 1 : -0.3) + (z > 0 ? 0.015 : 0)
-  S.add(net(f, [-0.36, -0.12, -0.32], [0.36, 0.7, 0.34], 0.0125, (x, y, z, nx, ny) => { let m = y > yokeY(x, z) ? Y : J; if (y < -0.05) m = shadeM(m, 0.7); return ny < -0.7 && y < -0.03 ? shadeM(DARK, 0.6) : m }), B.torso)
+  S.add(net(f, [-0.36, -0.12, -0.32], [0.36, 0.7, 0.34], 0.0195, (x, y, z, nx, ny) => { let m = y > yokeY(x, z) ? Y : J; if (y < -0.05) m = shadeM(m, 0.7); return ny < -0.7 && y < -0.03 ? shadeM(DARK, 0.6) : m }), B.torso)
   // seams: yoke, side panels, centre back
   const seam = (pts, m, n = 24, w = 0.012) => S.add(strip(f, pts, w, 0.0032, shadeM(m, 0.86), { n }), B.torso)
   for (const q of [-1, 1]) seam(Array.from({ length: 13 }, (_, i) => { const a = lerp(-1.12, 1.12, i / 12), x = sin(a) * 0.235 * W, z = cos(a) * 0.2 * q; return [x, yokeY(x, z), z] }), Y, 34)
   for (const s of [-1, 1]) seam([[s * 0.27, -0.03, -0.03], [s * 0.29, 0.1, -0.02], [s * 0.29, 0.22, -0.02], [s * 0.26, 0.32, -0.01]], J, 16)
   // hem: ribbed waistband
-  if (!vest) S.add(tube(ring(-0.052, 0.247 * W, 0.222, 16, -0.012), 0.02, shadeM(Y, 0.95), { n: 44, sides: 7, closed: true, mode: KNIT, flat: 1 }), B.torso)
+  if (!vest) S.add(tube(ring(-0.052, 0.247 * W, 0.222, 16, -0.012), 0.02, shadeM(Y, 0.95), { n: 36, sides: 6, closed: true, mode: KNIT, flat: 1 }), B.torso)
   // reflective tape, sewn right round
   const RF = M(o.band, 0.3, 0.3)
-  S.add(strip(g, ring(0.148, 0.3 * W, 0.28), 0.056, 0.003, RF, { n: 64, closed: true, mode: REFLEX, cols: 3, lift: 0.004 }), B.torso)
+  S.add(strip(g, ring(0.148, 0.3 * W, 0.28), 0.056, 0.003, RF, { n: 48, closed: true, mode: REFLEX, cols: 3, lift: 0.0075 }), B.torso)
   // front: zip, pockets, label, pen
   S.add(strip(f, [[0, 0.52, 0.16], [0, 0.4, 0.22], [0, 0.2, 0.27], [0, 0.0, 0.25], [0, -0.07, 0.24]], 0.03, 0.0045, shadeM(DARK, 1), { n: 30, mode: ZIP }), B.torso)
   S.add(put(rbox(0.014, 0.034, 0.006, BRASS, 0, 0, 0, 0.003), 0.004, 0.44, 0.212, -0.5, 0, 0.1), B.torso)
@@ -65,7 +65,7 @@ export function torso(S, B, o) {
   const sh = (s) => [[s * 0.112, 0.035, 0.27], [s * 0.126, 0.15, 0.27], [s * 0.13, 0.3, 0.24], [s * 0.132, 0.43, 0.17], [s * 0.136, 0.55, 0.02], [s * 0.134, 0.5, -0.13], [s * 0.128, 0.4, -0.22], [s * 0.126, 0.25, -0.26], [s * 0.118, 0.035, -0.25]]
   const pad = (s) => [[s * 0.131, 0.36, 0.21], [s * 0.134, 0.46, 0.14], [s * 0.138, 0.55, 0.02], [s * 0.134, 0.5, -0.13], [s * 0.13, 0.42, -0.2]]
   for (const s of [-1, 1]) {
-    S.add(strip(g, pad(s), 0.082, 0.014, DARK, { n: 26, cols: 2 }), B.torso); S.add(strip(g, sh(s), 0.05, 0.0065, WEBB, { n: 56, lift: 0.004 }), B.torso)
+    S.add(strip(g, pad(s), 0.082, 0.014, DARK, { n: 26, cols: 2 }), B.torso); S.add(strip(g, sh(s), 0.05, 0.0065, WEBB, { n: 38, lift: 0.004 }), B.torso)
     S.add(strip(g, pad(s), 0.05, 0.0065, WEBB, { n: 26, lift: 0.0145 }), B.torso)
     // adjusters with a loose tail
     for (const [y, z, w] of [[0.335, 0.225, 0.064], [0.185, -0.27, 0.06]]) { const q = project(g, [s * 0.128, y, z]), n = normalAt(g, q, 0.02), pz = Math.sign(z); S.add(patch(g, q, [1, 0, 0], [0, 1, 0], w, 0.03, STEEL, { th: 0.011, r: 0.006, lift: 0.002 }), B.torso); S.add(patch(g, q, [1, 0, 0], [0, 1, 0], 0.046, 0.012, DARK, { th: 0.014, r: 0.003 }), B.torso); S.add(patch(g, [s * 0.128, y - 0.05, z], [1, 0, 0], [0, 1, 0], 0.04, 0.075, shadeM(WEBB, 0.85), { th: 0.013, r: 0.004, rot: s * 0.12 * pz }), B.torso) }
@@ -80,21 +80,21 @@ export function torso(S, B, o) {
   S.add(patch(g, [0, 0.425, -0.24], [-1, 0, 0], [0, 1, 0], 0.044, 0.026, WEBB, { th: 0.029, r: 0.006 }), B.torso)
   // belt: padded, webbing on top, buckle, gear loops
   const BY = (a) => 0.03 - 0.006 * cos(a)
-  S.add(strip(g, ring(BY, 0.27 * W, 0.25), 0.088, 0.017, DARK, { n: 60, closed: true, cols: 3 }), B.torso); S.add(strip(g, ring(BY, 0.27 * W, 0.25), 0.046, 0.0065, WEBB, { n: 60, closed: true, lift: 0.0175 }), B.torso)
+  S.add(strip(g, ring(BY, 0.27 * W, 0.25), 0.088, 0.017, DARK, { n: 44, closed: true, cols: 3 }), B.torso); S.add(strip(g, ring(BY, 0.27 * W, 0.25), 0.046, 0.0065, WEBB, { n: 44, closed: true, lift: 0.0175 }), B.torso)
   { const q = project(g, [0, 0.026, 0.25]), K = (p) => put(p, 0, q[1], q[2] + 0.026, -0.05), P = M(0x34323c, 0.4); S.add([K(rbox(0.052, 0.066, 0.024, P, -0.031, 0, 0, 0.009)), K(rbox(0.052, 0.066, 0.024, P, 0.031, 0, 0, 0.009)), K(rbox(0.05, 0.03, 0.02, STEEL, 0, 0, 0.007, 0.007)), K(rbox(0.02, 0.016, 0.008, M(0xc23a2c, 0.35), 0, 0, 0.018, 0.004))], B.torso) }
-  for (const s of [-1, 1]) for (const [a0, a1] of [[1.0, 1.55], [1.75, 2.35]]) { const P = [0, 0.25, 0.5, 0.75, 1].map((t) => { const a = lerp(a0, a1, t) * s, q = project(g, [sin(a) * 0.29 * W, 0.0, cos(a) * 0.26]), n = normalAt(g, q, 0.03), k = sin(t * PI); return [q[0] + n[0] * (0.018 + 0.03 * k), q[1] - 0.006 - 0.042 * k, q[2] + n[2] * (0.018 + 0.03 * k)] }); S.add(tube(P, 0.0085, M(o.accent, 0.5), { n: 14, sides: 7 }), B.torso) }
+  for (const s of [-1, 1]) for (const [a0, a1] of [[1.0, 1.55], [1.75, 2.35]]) { const P = [0, 0.25, 0.5, 0.75, 1].map((t) => { const a = lerp(a0, a1, t) * s, q = project(g, [sin(a) * 0.29 * W, 0.0, cos(a) * 0.26]), n = normalAt(g, q, 0.03), k = sin(t * PI); return [q[0] + n[0] * (0.004 + 0.04 * k), q[1] + 0.004 - 0.052 * k, q[2] + n[2] * (0.004 + 0.04 * k)] }); S.add(tube(P, 0.008, shadeM(DARK, 1.3), { n: 14, sides: 7 }), B.torso) }
   // ---- neck
   if (st.collar === 'scarf') {
     const K = M(o.scarf, 0.85, 0, 1), wrap = (y, r, tl, ph) => Array.from({ length: 14 }, (_, i) => { const a = i / 14 * TAU; return [sin(a) * r, y + sin(a + ph) * tl, cos(a) * r * 0.94 + 0.002] })
-    S.add(tube(wrap(0.545, 0.135, 0.012, 0.6), (t) => 0.046 + 0.005 * sin(t * TAU * 5), K, { n: 48, sides: 12, closed: true, mode: KNIT }), B.torso); S.add(tube(wrap(0.598, 0.118, 0.014, 3.4), (t) => 0.04 + 0.004 * sin(t * TAU * 4 + 1), shadeM(K, 0.92), { n: 44, sides: 12, closed: true, mode: KNIT }), B.torso)
-    S.add(net((x, y, z) => ell(x, y, z, -0.082, 0.55, -0.15, 0.046, 0.04, 0.038) + 0.004 * sin(x * 160 + y * 70), [-0.15, 0.49, -0.21], [-0.02, 0.61, -0.09], 0.011, shadeM(K, 1.06)), B.torso)
+    S.add(tube(wrap(0.545, 0.135, 0.012, 0.6), (t) => 0.046 + 0.005 * sin(t * TAU * 5), K, { n: 36, sides: 10, closed: true, mode: KNIT }), B.torso); S.add(tube(wrap(0.598, 0.118, 0.014, 3.4), (t) => 0.04 + 0.004 * sin(t * TAU * 4 + 1), shadeM(K, 0.92), { n: 34, sides: 10, closed: true, mode: KNIT }), B.torso)
+    S.add(net((x, y, z) => ell(x, y, z, -0.115, 0.548, -0.135, 0.046, 0.04, 0.038) + 0.004 * sin(x * 160 + y * 70), [-0.18, 0.49, -0.2], [-0.05, 0.61, -0.07], 0.011, shadeM(K, 1.06)), B.torso)
   } else if (st.collar === 'hood') {
     const hf = (x, y, z) => { const e = ell(x, y, z, 0, 0.49, -0.14, 0.19, 0.115, 0.125), i = ell(x, y, z, 0, 0.56, -0.115, 0.14, 0.12, 0.09); let d = smax(e, -i, 0.03); d = smin(d, smax(hypot(hypot(x * 0.92, z - 0.0) - 0.135, (y - 0.545 - z * 0.12) * 0.8) - 0.036, -(0.2 - hypot(x, z - 0.13)), 0.03), 0.03); return smax(d, -caps(x, y, z, 0, 0.4, 0.0, 0, 0.8, 0, 0.1), 0.02) + 0.004 * sin(x * 34 + y * 30) * smooth(0, -0.14, z) }
     S.add(net(hf, [-0.24, 0.34, -0.3], [0.24, 0.66, 0.2], 0.0125, (x, y, z, nx, ny) => (hypot(x / 0.15, (z + 0.115) / 0.1) < 1.0 && ny > 0.1 && z < -0.03 ? M(o.lining, 0.85, 0, 1) : shadeM(J, 0.96))), B.torso)
     for (const s of [-1, 1]) { S.add(tube([[s * 0.05, 0.52, 0.15], [s * 0.056, 0.46, 0.205], [s * 0.05, 0.38, 0.226 + (s > 0 ? 0.004 : 0)]], 0.007, M(0xd8cfb8, 0.7, 0, 0.6), { n: 12, sides: 6 }), B.torso); S.add(put(rbox(0.016, 0.03, 0.014, M(o.accent, 0.4), 0, 0, 0, 0.005), s * 0.05, 0.37, 0.23), B.torso) }
   } else if (st.collar === 'fleece') {
     const ff = (x, y, z) => hypot(hypot(x, z * 1.05) - 0.135, (y - 0.55 + z * 0.1) * 0.72) - 0.055 - 0.007 * sin(x * 70 + y * 40) * sin(y * 75 + z * 30) * sin(z * 72 + x * 20)
-    S.add(net(ff, [-0.24, 0.42, -0.24], [0.24, 0.68, 0.24], 0.012, (x, y, z) => shadeM(M(o.lining, 0.9, 0, 1), 0.86 + 0.24 * abs(sin(x * 60) * sin(y * 66) * sin(z * 63)))), B.torso)
+    S.add(net(ff, [-0.24, 0.42, -0.24], [0.24, 0.68, 0.24], 0.0165, (x, y, z) => shadeM(M(o.lining, 0.9, 0, 1), 0.86 + 0.24 * abs(sin(x * 60) * sin(y * 66) * sin(z * 63)))), B.torso)
   } else {
     S.add(tube(ring((a) => 0.555 + 0.012 * cos(a), 0.12, 0.116, 12, 0.005), 0.04, M(o.lining, 0.85, 0, 1), { n: 40, sides: 12, closed: true, mode: KNIT }), B.torso)
     const K = M(o.scarf, 0.8, 0, 1), bf = (x, y, z) => min(f(x, y, z) - 0.012, hypot(hypot(x, z) - 0.135, (y - 0.53) * 0.8) - 0.03)
@@ -114,7 +114,7 @@ export function hips(S, B, o) {
     d += 0.0045 * sin(y * 70 + ax * 26 + z * 10) * smooth(0.0, 0.16, ax) * smooth(-0.02, -0.12, y)
     return d + 0.007 * bump(ax, 0.012) * smooth(0, -0.08, z)
   }
-  S.add(net(f, [-0.32, -0.3, -0.28], [0.32, 0.12, 0.24], 0.0135, (x, y) => (y < -0.2 ? shadeM(T, 0.85) : T)), B.hips)
+  S.add(net(f, [-0.32, -0.3, -0.28], [0.32, 0.12, 0.24], 0.0195, (x, y) => (y < -0.2 ? shadeM(T, 0.85) : T)), B.hips)
   S.add(strip(f, [[0, 0.0, -0.2], [0, -0.1, -0.24], [0, -0.19, -0.2]], 0.013, 0.003, shadeM(T, 0.8), { n: 14 }), B.hips)
   // back pockets, one of them repaired more than once
   const pk = (s) => [s * 0.118, -0.108, -0.22]
@@ -155,14 +155,14 @@ export function arm(S, B, o, side) {
     return max(0.001, r * cap)
   }
   const f = radial(rf), stripes = (z) => (Math.floor(z / 0.042) % 2 ? K : K2)
-  S.add(limbMesh(rf, -0.085, 0.585, 62, 22, (x, y, z) => (vest ? stripes(z + 0.2) : z > 0.4 && !puffer ? Y : J)), W)
+  S.add(limbMesh(rf, -0.085, 0.585, 54, 20, (x, y, z) => (vest ? stripes(z + 0.2) : (z > 0.4 && !puffer) || z < 0.012 ? Y : J)), W)
   if (!vest) {
     S.add(strip(f, around(0.402, 0.09), 0.014, 0.003, shadeM(Y, 0.9), { n: 24, closed: true }), W)
     S.add(strip(f, around(0.165, 0.1), 0.046, 0.003, M(o.band, 0.3, 0.3), { n: 30, closed: true, mode: REFLEX }), W)
     S.add(patch(f, [0, 0.09, 0.31], [1, 0, 0], [0, 0, 1], 0.1, 0.135, shadeM(Y, 0.9), { r: 0.035, th: 0.006, bulge: 0.004 }), W)
     S.add(patch(f, [s * 0.09, 0.02, 0.09], [0, s, 0], [0, 0, -1], 0.056, 0.056, J, { r: 0.028, th: 0.003, uv: uvOf(side ? st.badge ?? 'smile' : 'star') }), W)
   }
-  S.add(tube(around(-0.004, vest ? 0.095 : 0.101), 0.009, shadeM(vest ? K : Y, 0.85), { n: 30, sides: 6, closed: true }), W)
+  S.add(strip(f, around(0.014, 0.1), 0.014, 0.004, shadeM(vest ? K : Y, 0.9), { n: 26, closed: true }), W)
   S.add(tube(around(0.578, 0.062), 0.017, shadeM(vest ? K2 : Y, 0.9), { n: 26, sides: 8, closed: true, mode: KNIT }), W)
 }
 
@@ -177,7 +177,7 @@ export function leg(S, B, o, side) {
     return max(0.001, r * cap)
   }
   const f = radial(rf)
-  S.add(limbMesh(rf, -0.12, end, 66, 24, (x, y, z) => (z > 0.45 ? shadeM(T, 1 - 0.16 * smooth(0.5, 0.7, z)) : T)), W)
+  S.add(limbMesh(rf, -0.12, end, 56, 22, (x, y, z) => (z > 0.45 ? shadeM(T, 1 - 0.16 * smooth(0.5, 0.7, z)) : T)), W)
   // outside seam, cargo pocket, hammer loop
   S.add(strip(f, [[s * 0.13, 0, 0.0], [s * 0.12, 0, 0.25], [s * 0.11, 0, 0.5], [s * 0.115, 0, 0.7]], 0.012, 0.003, shadeM(T, 0.8), { n: 26 }), W)
   S.add(patch(f, [s * 0.12, 0.01, 0.235], [0, s, 0], [0, 0, -1], 0.12, 0.125, shadeM(T, 0.92), { r: 0.016, th: 0.013, bulge: 0.009 }), W); S.add(patch(f, [s * 0.12, 0.01, 0.176], [0, s, 0], [0, 0, -1], 0.128, 0.044, shadeM(T, 0.82), { r: 0.01, th: 0.022, bulge: 0.003 }), W); S.add(ball(0.0085, BRASS, s * 0.146, 0.01, 0.188, 0.5, 1, 1, 8), W)
@@ -210,10 +210,11 @@ export function hand(S, B, o, side) {
     if (z > 0.08) { let i = 0, m = 9; for (let q = 0; q < 3; q++) { const e = abs(x - FINGERS[q][0] * 1.08); if (e < m) { m = e; i = q } } const [, , fz, l] = FINGERS[i], k = smooth(-0.016, 0.014, z - fz), k2 = smooth(-0.012, 0.012, z - fz - F1 * l); return [b, 1 - k, b + 1 + i * 2, k * (1 - k2), b + 2 + i * 2, k * k2] }
     return [b, 1]
   }
-  const parts = [net(f, [-0.09, -0.06, -0.05], [0.13, 0.06, 0.23], 0.0085, (x, y, z, nx, ny) => { const tip = FINGERS.some(([fx, , fz, l]) => abs(x - fx * 1.1) < 0.024 && z > fz + (F1 + F2 * 0.35) * l) || (x - THUMB[0]) * TDIR[0] + (z - THUMB[2]) * TDIR[2] > 0.045; return tip || ny < -0.35 ? P : G })]
+  const parts = [net(f, [-0.09, -0.06, -0.05], [0.13, 0.06, 0.23], 0.0094, (x, y, z, nx, ny) => { const tip = FINGERS.some(([fx, , fz, l]) => abs(x - fx * 1.1) < 0.024 && z > fz + (F1 + F2 * 0.35) * l) || (x - THUMB[0]) * TDIR[0] + (z - THUMB[2]) * TDIR[2] > 0.045; return tip || ny < -0.35 ? P : G })]
   const cuff = [rbox(0.086, 0.012, 0.024, K, 0, 0.034, 0.088, 0.006), patch(f, [0, 0.04, 0.05], [1, 0, 0], [0, 0, 1], 0.05, 0.03, K, { r: 0.008, th: 0.004 })]
   // knit cuff with a pull tab
   cuff.push(from(new THREE.CylinderGeometry(0.056, 0.07, 0.05, 20, 3, true).rotateX(PI / 2).translate(0, 0, -0.026), M(o.accent, 0.8, 0, 1), (u) => [0, 0]), tube(around(-0.05, 0.068), 0.008, shadeM(M(o.accent, 0.8, 0, 1), 0.82), { n: 22, sides: 6, closed: true }), tube(around(-0.003, 0.055), 0.007, shadeM(M(o.accent, 0.8, 0, 1), 0.82), { n: 22, sides: 6, closed: true }))
+  cuff.push(ball(0.056, shadeM(DARK, 0.7), 0, 0, -0.012, 1.05, 1, 0.7, 12))
   const mir = (g) => (flip ? mirror(g) : g), w = flip ? (x, y, z) => wrist(-x, y, z) : wrist
   S.add(mir(parts[0]), w); for (const g of cuff) S.add(mir(g), b)
 }
@@ -228,7 +229,7 @@ export function boot(S, B, o, side) {
     return d + 0.004 * sin(y * 120 + x * 14) * bump(y - 0.028, 0.03) * smooth(-0.1, 0.05, z) + 0.004 * bump(z - 0.138 + 0.25 * abs(x), 0.007) * smooth(-0.05, -0.02, y)
   }
   const cap = (x, z) => z > 0.146 - 0.25 * abs(x)
-  S.add(net(f, [-0.14, -0.1, -0.14], [0.14, 0.15, 0.26], 0.0115, (x, y, z, nx, ny) => (y > 0.1 && ny > 0.6 ? M(0xc9bda0, 0.85, 0, 1) : cap(x, z) ? shadeM(L, 1.22) : z < -0.055 && y < 0.03 ? L2 : L)), b)
+  S.add(net(f, [-0.14, -0.1, -0.14], [0.14, 0.15, 0.26], 0.0155, (x, y, z, nx, ny) => (y > 0.1 && ny > 0.6 ? M(0xc9bda0, 0.85, 0, 1) : cap(x, z) ? shadeM(L, 1.22) : z < -0.055 && y < 0.03 ? L2 : L)), b)
   S.add(tube(ring(0.122, 0.082, 0.084, 14, -0.024), 0.0165, L2, { n: 26, sides: 8, closed: true }), b)
   // laces: criss-cross over a padded tongue, a bow on top
   const LA = M(o.laces, 0.75, 0, 0.6), F = (y, x, up = 0.006) => { const q = project(f, [x, y, y > 0.03 ? 0.08 : 0.1]), n = normalAt(f, q, 0.012); return [q[0] + n[0] * up, q[1] + n[1] * up, q[2] + n[2] * up] }

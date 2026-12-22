@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { smoothNormals, M, mixM, shadeM, smin, smax, ell, caps, rboxd, bump, net, strip, patch, tube, from, ball, rbox, put, project, normalAt, lathe, solid } from './character-geo.js'
+import { cull, smoothNormals, M, mixM, shadeM, smin, smax, ell, caps, rboxd, bump, net, strip, patch, tube, from, ball, rbox, put, project, normalAt, lathe, solid } from './character-geo.js'
 import { uvOf } from './character-mat.js'
 import { STEEL, DARK, BRASS, RUBBER } from './character-body.js'
 import { clamp, lerp, smooth, TAU } from '../core/util.js'
@@ -28,12 +28,12 @@ export function head(S, B, o) {
   }
   const jawW = (x, y, z) => { const k = smooth(0.13, 0.05, y) * smooth(-0.06, 0.07, z); return k > 0 ? [B.head, 1 - k, B.jaw, k] : [B.head, 1] }
   const RED = M(o.blush ?? 0xd9694a, 0.45, 0, -1), hash = (x, y, z) => { const v = sin(x * 917 + y * 541 + z * 733) * 43758.5; return v - Math.floor(v) }
-  S.add(net(f, [-0.27, -0.09, -0.24], [0.27, 0.5, 0.32], 0.0102, (x, y, z) => {
+  S.add(cull(net(f, [-0.27, -0.09, -0.24], [0.27, 0.5, 0.32], 0.0152, (x, y, z) => {
     const ax = abs(x); let m = mixM(SK, RED, 0.62 * bump(hypot(x, y - 0.212, z - 0.27) , 0.062) + 0.42 * bump(hypot(ax - 0.125, y - 0.205, z - 0.15), 0.05) + (ax > 0.2 ? 0.3 : 0))
     if (st.freckles && ax < 0.16 && y > 0.17 && y < 0.26 && z > 0.1 && hash(x, y, z) > 0.8) m = shadeM(m, 0.74)
     if (stub) m = mixM(m, M(0x6d5648, 0.7, 0, -0.5), stub * smooth(0.175, 0.13, y) * smooth(-0.04, 0.03, y) * smooth(-0.05, 0.05, z) * (0.35 + 0.65 * hash(x, y, z)))
     return y < 0.02 ? shadeM(m, 0.9) : m
-  }), jawW)
+  }), (x, y) => y > 0.452 || y < -0.06), jawW)
 
   // ---- hair at the nape and the sides, always escaping from under the helmet
   const tufts = []; for (let i = 0; i < 13; i++) { const a = PI + (i - 6) * 0.29, r = Math.sin(i * 7.3), l = 0.075 + 0.03 * r + (st.shaggy ?? 0) * 0.05, out = 0.008 + 0.022 * abs(sin(i * 3.1)); tufts.push([sin(a) * 0.196, 0.2, cos(a) * 0.194 - 0.008, sin(a + 0.07 * r) * (0.2 + out), 0.2 - l, cos(a + 0.07 * r) * (0.198 + out) - 0.008]) }
@@ -45,7 +45,7 @@ export function head(S, B, o) {
     return d + 0.0042 * sin(a * 44 + sin(y * 38) * 1.2)
   }
   const strand = (x, y, z, k = 1) => 0.8 + 0.4 * abs(sin(atan2(x, z) * 22 + sin(y * 38) * 0.6)) * k
-  if (st.hair !== 'none') S.add(net(hair, [-0.27, 0.04, -0.27], [0.27, 0.5, 0.12], 0.0115, (x, y, z) => shadeM(HA, strand(x, y, z))), B.head)
+  if (st.hair !== 'none') S.add(cull(net(hair, [-0.27, 0.04, -0.27], [0.27, 0.5, 0.12], 0.0138, (x, y, z) => shadeM(HA, strand(x, y, z))), (x, y, z) => y > 0.452 || ell(x, y, z, 0, 0.28, -0.012, 0.19, 0.19, 0.19) < 0), B.head)
 
   // ---- beard and moustache
   if (st.face === 'beard') {
@@ -67,17 +67,18 @@ export function head(S, B, o) {
   // ---- eyes
   const WH = M(0xd4d0c8, 0.16), LI = shadeM(mixM(SK, RED, 0.22), 0.93), LASH = M(0x2c1d1c, 0.7), IR = new THREE.Color(o.iris ?? 0x5a3a1e)
   for (const [k, s] of [-1, 1].entries()) {
-    S.add(ball(ER, WH, 0, 0, 0, 0.98, 1.06, 1, 26), k ? B.eyeL : B.eyeR)
+    S.add(ball(ER, WH, 0, 0, 0, 0.98, 1.06, 1, 20), k ? B.eyeL : B.eyeR)
     const A = 0.5, g = { p: [], n: [], i: [], c: [], u: [] }, NR = 9, NA = 28, col = (t) => (t < 0.5 ? [0.012, 0.009, 0.016] : t < 0.57 ? [IR.r * 0.35, IR.g * 0.35, IR.b * 0.35] : t < 0.88 ? [IR.r * lerp(0.75, 1.55, (t - 0.57) / 0.31), IR.g * lerp(0.75, 1.55, (t - 0.57) / 0.31), IR.b * lerp(0.75, 1.55, (t - 0.57) / 0.31)] : [IR.r * 0.22, IR.g * 0.22, IR.b * 0.22])
     for (const [ri, t] of [0, 0.25, 0.49, 0.51, 0.58, 0.72, 0.87, 0.9, 1, 1.02].entries()) for (let j = 0; j <= NA; j++) { const a = j / NA * TAU, r = sin(A * t), z = cos(A * t), R = (ri > NR - 1 ? 0.99 : 1.012) * ER; g.p.push(cos(a) * r * R * 0.98, sin(a) * r * R * 1.06, z * R); g.n.push(cos(a) * r, sin(a) * r, z); g.c.push(...col(t), 0.12, 0, 0); g.u.push(0, 0) }
     for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + NA + 1; g.i.push(a, b, a + 1, b, b + 1, a + 1) }
     S.add(g, k ? B.irisL : B.irisR)
     for (const [x, y, r] of [[-0.27, 0.33, 0.0128], [0.26, -0.2, 0.0068]]) { const z = Math.sqrt(1 - x * x - y * y); S.add(put(ball(r, M(0xf0eee8, 0.3), 0, 0, 0, 1, 1, 0.24, 10), EYE[0] * s + x * ER * 0.98, EYE[1] + y * ER * 1.05, EYE[2] + z * ER * 1.01, -y, x, 0), B.head) }
-    const lid = (up) => { const R = ER * 1.075, q = [from(new THREE.SphereGeometry(R, 26, 9, 0, TAU, up ? 0 : PI / 2, PI / 2).scale(0.99, 1.06, 1.02), LI)]; q.push(tube(Array.from({ length: 15 }, (_, i) => { const a = lerp(-1.45, 1.45, i / 14); return [sin(a) * R * 1.0, 0, cos(a) * R * 1.03] }), (t) => (up ? 0.0052 : 0.0034) * Math.sqrt(sin(t * PI) + 0.05), up ? LASH : shadeM(LI, 0.8), { sides: 6 })); if (up && st.lashes) for (const a of [0.55, 0.85, 1.15]) q.push(tube([[s * sin(a) * R, 0, cos(a) * R], [s * sin(a) * R * 1.17, 0.006, cos(a) * R * 1.17], [s * sin(a + 0.08) * R * 1.3, 0.022, cos(a + 0.08) * R * 1.3]], (t) => 0.0056 * (1 - t * 0.7), LASH, { n: 6, sides: 5 })); return q }
+    const lid = (up) => { const R = ER * 1.075, q = [from(new THREE.SphereGeometry(R, 20, 6, 0, TAU, up ? 0 : PI / 2, PI / 2).scale(0.99, 1.06, 1.02), LI)]; q.push(tube(Array.from({ length: 15 }, (_, i) => { const a = lerp(-1.45, 1.45, i / 14); return [sin(a) * R * 1.0, 0, cos(a) * R * 1.03] }), (t) => (up ? 0.0052 : 0.0034) * Math.sqrt(sin(t * PI) + 0.05), up ? LASH : shadeM(LI, 0.8), { sides: 6 })); if (up && st.lashes) for (const a of [0.55, 0.85, 1.15]) q.push(tube([[s * sin(a) * R, 0, cos(a) * R], [s * sin(a) * R * 1.17, 0.006, cos(a) * R * 1.17], [s * sin(a + 0.08) * R * 1.3, 0.022, cos(a + 0.08) * R * 1.3]], (t) => 0.0056 * (1 - t * 0.7), LASH, { n: 6, sides: 5 })); return q }
     S.add(lid(true), k ? B.lidUL : B.lidUR); S.add(lid(false), k ? B.lidLL : B.lidLR)
     // brow
-    const bw = st.brow ?? 1, bf = (x, y, z) => { x *= s; const d = smin(caps(x, y, z, 0.026, 0.367, 0.222, 0.082, 0.383, 0.214, 0.0145 * bw, 0.018 * bw), caps(x, y, z, 0.082, 0.383, 0.214, 0.146, 0.362, 0.17, 0.018 * bw, 0.0065), 0.012); return d + 0.0024 * sin(x * 260 + y * 320) }
-    S.add(net(bf, s > 0 ? [-0.01, 0.325, 0.13] : [-0.17, 0.325, 0.13], s > 0 ? [0.17, 0.425, 0.265] : [0.01, 0.425, 0.265], 0.0075, (x, y) => shadeM(HA, 0.75 + 0.4 * abs(sin(x * s * 130 + y * 160)))), k ? B.browL : B.browR)
+    const bw = st.brow ?? 1, bone = k ? B.browL : B.browR, bp = (t) => [lerp(0.02, 0.152, t), 0.366 + 0.02 * sin(PI * Math.pow(t, 0.8)) - 0.01 * t, 0.224 - 0.062 * t * t], bt = (t) => 0.0185 * bw * Math.pow(sin(PI * clamp(0.13 + 0.85 * t)), 0.6)
+    S.add(tube(Array.from({ length: 10 }, (_, i) => { const q = bp(i / 9); return [q[0] * s, q[1], q[2] - 0.004] }), (t) => bt(t) * 0.8, shadeM(HA, 0.6), { sides: 8 }), bone)
+    for (let n = 0; n < 9; n++) { const t0 = n / 9 * 0.8, a = [-0.5, 0.45, 1.3][n % 3], rr = sin(n * 4.7 + s); S.add(tube(Array.from({ length: 8 }, (_, i) => { const t = lerp(t0 - 0.05, t0 + 0.34, i / 7), q = bp(clamp(t, 0, 1.06)), w = bt(clamp(t)) * 0.62, aa = a + (i / 7) * 0.5; return [q[0] * s, q[1] + sin(aa) * w + 0.004 * (i / 7) ** 2 * (n % 3), q[2] + cos(aa) * w] }), (t) => 0.0088 * bw * Math.pow(sin(PI * clamp(0.12 + t * 0.85)), 0.6) + 0.0008, shadeM(HA, 0.88 + 0.2 * rr), { sides: 6 }), bone) }
   }
   // ---- chin strap with its little cup
   const cs = [[-0.2, 0.36, 0.03], [-0.205, 0.26, 0.052], [-0.19, 0.15, 0.066], [-0.12, 0.055, 0.1], [0, 0.004, 0.125], [0.12, 0.055, 0.1], [0.19, 0.15, 0.066], [0.205, 0.26, 0.052], [0.2, 0.36, 0.03]]
@@ -102,11 +103,10 @@ function helmet(S, B, o) {
     if (k === 'wide') h = 0.02 * smooth(0.03, 0.014, ax) * up + 0.004 * smooth(0.012, 0.004, abs(ax - 0.11)) * up
     if (k === 'muffs') h = 0.012 * smooth(0.062, 0.044, ax + 0.12 * max(0, -z) - 0.03 * max(0, z)) * up
     if (k === 'vented') { h = 0.01 * smooth(0.03, 0.018, ax) * up; for (const [cx, z0, z1] of [[0.062, -0.1, 0.1], [0.135, -0.1, 0.07]]) h -= 0.02 * smooth(0.02, 0.011, hypot(ax - cx, max(0, z - z1, z0 - z))) * smooth(0.3, 0.5, e) }
-    else if (k !== 'wide') h -= 0.012 * smooth(0.013, 0.007, hypot(y - 0.125, max(0, abs(z) - 0.03))) * smooth(0.12, 0.18, ax)
     return h
   }
-  const shell = { p: [], n: [], i: [], c: [], u: [] }, NAZ = 132, rows = []
-  for (let q = 0; q <= 30; q++) rows.push(['d', PI / 2 * (1 - q / 30)])
+  const shell = { p: [], n: [], i: [], c: [], u: [] }, NAZ = 96, rows = []
+  for (let q = 0; q <= 21; q++) rows.push(['d', PI / 2 * (1 - q / 21)])
   for (const [t, y] of [[0.12, -0.004], [0.3, -0.0085], [0.55, -0.01], [0.8, -0.0105], [0.94, -0.0085], [1.0, -0.0125], [1.015, -0.018], [0.99, -0.0235], [0.93, -0.0245], [0.6, -0.021], [0.1, -0.017]]) rows.push(['b', t, y])
   for (const e of [0.05, 0.35, 0.8, 1.2, PI / 2]) rows.push(['i', e])
   for (const [m, q, yb] of rows) for (let j = 0; j < NAZ; j++) {
@@ -129,8 +129,10 @@ function helmet(S, B, o) {
     S.add([P(rbox(0.092, 0.066, 0.03, M(0x3a3943, 0.45), 0, 0, 0, 0.012), 0, 0, 0.018), P(rbox(0.072, 0.056, 0.036, M(o.accent, 0.4), 0, 0, 0, 0.012), 0, 0, 0.044), P(from(new THREE.CylinderGeometry(0.026, 0.03, 0.022, 22).rotateX(PI / 2), M(0x3a3943, 0.4)), 0, 0, 0.066), P(from(new THREE.TorusGeometry(0.0245, 0.0042, 7, 22), STEEL), 0, 0, 0.077), P(ball(0.0225, M(0xd8d2b4, 0.12), 0, 0, 0, 1, 1, 0.4, 16), 0, 0, 0.073), P(rbox(0.016, 0.01, 0.014, RUBBER, 0, 0, 0, 0.004), 0.018, 0.032, 0.04)], b)
     for (const s of [-1, 1]) S.add(patch(dome, [s * 0.232, 0.085, -0.02], [0, 0, -s], [0, 1, 0], 0.022, 0.05, Hd, { th: 0.026, r: 0.005 }), b)
   }
+  if (k === 'ribbed' || k === 'muffs') for (const q of [-1, 1]) for (const [y, w] of [[0.128, 0.05], [0.147, 0.036]]) S.add(patch(dome, [q * 0.2, y, 0.01], [0, 0, -q], [0, 1, 0], w, 0.0095, shadeM(DARK, 0.55), { th: 0.0022, r: 0.0045, n: 3 }), b)
   // stickers, a name on tape, a repair
-  S.add(patch(F, [0, 0.128, -0.22], [-1, 0, 0], [0, 1, 0], 0.15, 0.05, H, { th: 0.0035, r: 0.003, n: 12, uv: uvOf(st.tag), rot: 0.05 }), b)
+  const over = (x, y, z) => dome(x, y, z) - (k === 'vented' ? 0.0105 : k === 'wide' ? 0.019 : k === 'muffs' ? 0.012 : 0.0145)
+  S.add(patch(over, [0, 0.128, -0.22], [-1, 0, 0], [0, 1, 0], 0.15, 0.05, H, { th: 0.0035, r: 0.003, n: 12, uv: uvOf(st.tag), rot: 0.05 }), b)
   if (k === 'ribbed') {
     S.add(patch(F, [-0.15, 0.13, -0.12], [-1, 0, 0.7], [0, 1, 0], 0.085, 0.085, H, { th: 0.003, r: 0.04, n: 10, uv: uvOf('pigeon'), rot: 0.25 }), b)
     S.add(patch(F, [0.15, 0.145, -0.115], [-1, 0, -0.7], [0, 1, -0.4], 0.12, 0.043, H, { th: 0.0035, r: 0.003, uv: uvOf('tape'), rot: 0.62 }), b); S.add(patch(F, [0.152, 0.142, -0.118], [-1, 0, -0.7], [0, 1, -0.4], 0.112, 0.041, H, { th: 0.0055, r: 0.003, uv: uvOf('tape'), rot: -0.85 }), b)
