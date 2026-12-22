@@ -28,12 +28,13 @@ export function head(S, B, o) {
   }
   const jawW = (x, y, z) => { const k = smooth(0.13, 0.05, y) * smooth(-0.06, 0.07, z); return k > 0 ? [B.head, 1 - k, B.jaw, k] : [B.head, 1] }
   const RED = M(o.blush ?? 0xd9694a, 0.45, 0, -1), hash = (x, y, z) => { const v = sin(x * 917 + y * 541 + z * 733) * 43758.5; return v - Math.floor(v) }
-  S.add(cull(net(f, [-0.27, -0.09, -0.24], [0.27, 0.5, 0.32], 0.0152, (x, y, z) => {
+  const bd = (x, y, z) => { let d = smax(ell(x, y, z, 0, 0.11, 0.045, 0.202, 0.165, 0.178), y - 0.2 - 0.32 * max(0, abs(x) - 0.1), 0.02); d = smin(d, caps(x, y, z, 0, 0.06, 0.12, 0, -0.085, 0.13, 0.1, 0.03), 0.06); d = smax(d, -ell(x, y, z, 0, 0.118, 0.225, 0.075, 0.034, 0.08), 0.015); d = smax(d, -(z + 0.05), 0.03); return d + 0.006 * sin(x * 70 + sin(y * 30) * 1.4) * sin(y * 24 + 1) + 0.003 * sin(atan2(x, z) * 52 + y * 18) }
+  S.add(cull(net(f, [-0.27, -0.09, -0.24], [0.27, 0.5, 0.32], 0.0166, (x, y, z) => {
     const ax = abs(x); let m = mixM(SK, RED, 0.62 * bump(hypot(x, y - 0.212, z - 0.27) , 0.062) + 0.42 * bump(hypot(ax - 0.125, y - 0.205, z - 0.15), 0.05) + (ax > 0.2 ? 0.3 : 0))
     if (st.freckles && ax < 0.16 && y > 0.17 && y < 0.26 && z > 0.1 && hash(x, y, z) > 0.8) m = shadeM(m, 0.74)
     if (stub) m = mixM(m, M(0x6d5648, 0.7, 0, -0.5), stub * smooth(0.175, 0.13, y) * smooth(-0.04, 0.03, y) * smooth(-0.05, 0.05, z) * (0.35 + 0.65 * hash(x, y, z)))
     return y < 0.02 ? shadeM(m, 0.9) : m
-  }), (x, y) => y > 0.452 || y < -0.06), jawW)
+  }), (x, y, z) => y > 0.452 || y < -0.06 || (st.face === 'beard' && bd(x, y, z) < -0.014)), jawW)   // nothing where the helmet, collar or beard hides it
 
   // ---- hair at the nape and the sides, always escaping from under the helmet
   const tufts = []; for (let i = 0; i < 13; i++) { const a = PI + (i - 6) * 0.29, r = Math.sin(i * 7.3), l = 0.075 + 0.03 * r + (st.shaggy ?? 0) * 0.05, out = 0.008 + 0.022 * abs(sin(i * 3.1)); tufts.push([sin(a) * 0.196, 0.2, cos(a) * 0.194 - 0.008, sin(a + 0.07 * r) * (0.2 + out), 0.2 - l, cos(a + 0.07 * r) * (0.198 + out) - 0.008]) }
@@ -45,12 +46,11 @@ export function head(S, B, o) {
     return d + 0.0042 * sin(a * 44 + sin(y * 38) * 1.2)
   }
   const strand = (x, y, z, k = 1) => 0.8 + 0.4 * abs(sin(atan2(x, z) * 22 + sin(y * 38) * 0.6)) * k
-  if (st.hair !== 'none') S.add(cull(net(hair, [-0.27, 0.04, -0.27], [0.27, 0.5, 0.12], 0.0138, (x, y, z) => shadeM(HA, strand(x, y, z))), (x, y, z) => y > 0.452 || ell(x, y, z, 0, 0.28, -0.012, 0.19, 0.19, 0.19) < 0), B.head)
+  if (st.hair !== 'none') S.add(cull(net(hair, [-0.27, 0.04, -0.27], [0.27, 0.5, 0.12], 0.0158, (x, y, z) => shadeM(HA, strand(x, y, z))), (x, y, z) => y > 0.452 || ell(x, y, z, 0, 0.28, -0.012, 0.19, 0.19, 0.19) < 0), B.head)
 
   // ---- beard and moustache
   if (st.face === 'beard') {
-    const bd = (x, y, z) => { let d = smax(ell(x, y, z, 0, 0.11, 0.045, 0.202, 0.165, 0.178), y - 0.2 - 0.32 * max(0, abs(x) - 0.1), 0.02); d = smin(d, caps(x, y, z, 0, 0.06, 0.12, 0, -0.085, 0.13, 0.1, 0.03), 0.06); d = smax(d, -ell(x, y, z, 0, 0.118, 0.225, 0.075, 0.034, 0.08), 0.015); d = smax(d, -(z + 0.05), 0.03); return d + 0.006 * sin(x * 70 + sin(y * 30) * 1.4) * sin(y * 24 + 1) + 0.003 * sin(atan2(x, z) * 52 + y * 18) }
-    S.add(net(bd, [-0.25, -0.14, -0.08], [0.25, 0.28, 0.27], 0.0115, (x, y, z) => shadeM(HA, 0.76 + 0.42 * abs(sin(atan2(x, z) * 26 + y * 9)))), jawW)
+    S.add(net(bd, [-0.25, -0.14, -0.08], [0.25, 0.28, 0.27], 0.0142, (x, y, z) => shadeM(HA, 0.76 + 0.42 * abs(sin(atan2(x, z) * 26 + y * 9)))), jawW)
   } else if (st.face === 'goatee') S.add(net((x, y, z) => smin(ell(x, y, z, 0, 0.028, 0.156, 0.045, 0.045, 0.032), caps(x, y, z, 0, 0.02, 0.16, 0, -0.03, 0.17, 0.028, 0.01), 0.02) + 0.003 * sin(x * 190 + y * 40), [-0.07, -0.06, 0.09], [0.07, 0.09, 0.22], 0.0095, (x, y) => shadeM(HA, 0.85 + 0.3 * abs(sin(x * 95 + y * 20)))), jawW)
   const lobes = { walrus: [[0.008, 0.172, 0.238, 0.03], [0.062, 0.156, 0.238, 0.041], [0.122, 0.14, 0.208, 0.036], [0.176, 0.14, 0.165, 0.025], [0.216, 0.162, 0.132, 0.016], [0.232, 0.202, 0.118, 0.008]], beard: [[0.008, 0.17, 0.235, 0.026], [0.06, 0.158, 0.234, 0.033], [0.12, 0.13, 0.2, 0.026], [0.155, 0.095, 0.17, 0.01]], goatee: [[0.01, 0.166, 0.218, 0.013], [0.05, 0.158, 0.213, 0.015], [0.085, 0.138, 0.196, 0.008]] }[st.face]
   if (lobes) for (const s of [-1, 1]) {
@@ -60,7 +60,7 @@ export function head(S, B, o) {
     S.add(tube(Array.from({ length: 16 }, (_, i) => { const q = at(i / 15); return [q[0] * s, q[1], q[2] - 0.004] }), (t) => at(t)[3] * 0.74, shadeM(HA, 0.62), { sides: 10 }), bone)
     for (let n = 0; n < N; n++) {
       const a0 = (n + 0.5) / N * TAU * 0.78 - 1.35, r = sin(n * 5.1 + s), tw = 0.75 + 0.2 * r, t0 = 0.0 + 0.05 * abs(r), t1 = 1 + 0.03 * r
-      S.add(tube(Array.from({ length: 17 }, (_, i) => { const t = lerp(t0, t1, i / 16), q = at(t), a = a0 + tw * t, k = q[3] * 0.7; return [q[0] * s, q[1] + sin(a) * k, q[2] + cos(a) * k] }), (t) => { const q = at(lerp(t0, t1, t)); return q[3] * 0.43 * Math.pow(sin(PI * clamp(0.1 + t * 0.84)), 0.4) + 0.0012 }, shadeM(HA, 0.88 + 0.2 * r + 0.1 * (n % 2)), { sides: 7 }), bone)
+      S.add(tube(Array.from({ length: 14 }, (_, i) => { const t = lerp(t0, t1, i / 13), q = at(t), a = a0 + tw * t, k = q[3] * 0.7; return [q[0] * s, q[1] + sin(a) * k, q[2] + cos(a) * k] }), (t) => { const q = at(lerp(t0, t1, t)); return q[3] * 0.43 * Math.pow(sin(PI * clamp(0.1 + t * 0.84)), 0.4) + 0.0012 }, shadeM(HA, 0.88 + 0.2 * r + 0.1 * (n % 2)), { sides: 6 }), bone)
     }
   }
 
@@ -105,7 +105,7 @@ function helmet(S, B, o) {
     if (k === 'vented') { h = 0.01 * smooth(0.03, 0.018, ax) * up; for (const [cx, z0, z1] of [[0.062, -0.1, 0.1], [0.135, -0.1, 0.07]]) h -= 0.02 * smooth(0.02, 0.011, hypot(ax - cx, max(0, z - z1, z0 - z))) * smooth(0.3, 0.5, e) }
     return h
   }
-  const shell = { p: [], n: [], i: [], c: [], u: [] }, NAZ = 96, rows = []
+  const shell = { p: [], n: [], i: [], c: [], u: [] }, NAZ = 72, rows = []
   for (let q = 0; q <= 21; q++) rows.push(['d', PI / 2 * (1 - q / 21)])
   for (const [t, y] of [[0.12, -0.004], [0.3, -0.0085], [0.55, -0.01], [0.8, -0.0105], [0.94, -0.0085], [1.0, -0.0125], [1.015, -0.018], [0.99, -0.0235], [0.93, -0.0245], [0.6, -0.021], [0.1, -0.017]]) rows.push(['b', t, y])
   for (const e of [0.05, 0.35, 0.8, 1.2, PI / 2]) rows.push(['i', e])
@@ -171,9 +171,9 @@ export class Mouth {
     this.mesh = new THREE.Mesh(g, material); this.mesh.receiveShadow = true; this.mesh.frustumCulled = false; this.X = new Float32Array(NA); this.Y = new Float32Array(NA); this.key = ''
   }
   /** w half width, up/lo opening, smile corner lift, skew sideways smirk, tongue 0..1 sticking out, teeth 0..1, y centre */
-  set(w, up, lo, smile, skew, tongue, teeth, yc) {
+  set(w, up, lo, smile, skew, tongue, teeth, yc, jaw = 0) {
     const k = `${(w * 2000) | 0},${(up * 2000) | 0},${(lo * 2000) | 0},${(smile * 2000) | 0},${(skew * 99) | 0},${(tongue * 50) | 0},${(teeth * 20) | 0},${(yc * 2000) | 0}`; if (k === this.key) return; this.key = k
-    const P = this.g.attributes.position, Q = this.g.attributes.normal, F = this.faceZ, X = this.X, Y = this.Y, yy = (x, s) => yc + smile * (x / w) * (x / w) * (1 + skew * x / w) - smile * 0.35 + s
+    const P = this.g.attributes.position, Q = this.g.attributes.normal, F0 = this.faceZ, F = (x, y) => Math.max(F0(x, y), F0(x, y + jaw * smooth(0.13, 0.05, y))) + Math.min(0.007, (up + lo) * 0.16), X = this.X, Y = this.Y, yy = (x, s) => yc + smile * (x / w) * (x / w) * (1 + skew * x / w) - smile * 0.35 + s
     for (let i = 0; i < NA; i++) { const a = i / NA * TAU, s = Math.sin(a), x = Math.cos(a) * w * (1 - 0.12 * Math.max(0, -s)); X[i] = x; Y[i] = yy(x, (s > 0 ? up : lo) * Math.sign(s) * Math.pow(Math.abs(s), 0.75)) }
     const lr = 0.0062 + 0.003 * clamp((up + lo) * 12)
     for (let i = 0; i < NA; i++) {
@@ -181,7 +181,7 @@ export class Mouth {
       for (let j = 0; j < LS; j++) { const a = j / LS * TAU, c = Math.cos(a), s = Math.sin(a); P.setXYZ(i * LS + j, X[i] + ty * c * lr, Y[i] - tx * c * lr, z + 0.0015 + s * lr); Q.setXYZ(i * LS + j, ty * c, -tx * c, s) }
       P.setXYZ(NA * LS + i, X[i], Y[i], z + 0.003); Q.setXYZ(NA * LS + i, 0, 0, 1)
     }
-    const cy = yy(0, (up - lo) / 2), cz = F(0, cy) + 0.003; P.setXYZ(NA * LS + NA, 0, cy, cz); Q.setXYZ(NA * LS + NA, 0, 0, 1)
+    const cy = yy(0, (up - lo) / 2), cz = F(0, cy) + 0.003; P.setXYZ(NA * LS + NA, 0, cy, cz + (up + lo) * 0.06); Q.setXYZ(NA * LS + NA, 0, 0, 1)
     const th = Math.min(0.021, (up + lo) * 0.36) * teeth
     for (let i = 0; i < 9; i++) for (let r = 0; r < 3; r++) { const x = (i / 4 - 1) * w * 0.74, e = Math.pow(Math.max(0, 1 - (x / w) ** 2), 0.4), y = yy(x, up * e) - 0.002 - th * r / 2 * e; P.setXYZ(this.oT + r * 9 + i, x, y, F(x, y) + 0.0055 - (th < 0.002 ? 0.01 : 0)); Q.setXYZ(this.oT + r * 9 + i, x * 3, 0.3 - r * 0.3, 1) }
     // tongue: rests on the lower lip, pokes out at the corner when he concentrates

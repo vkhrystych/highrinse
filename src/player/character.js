@@ -44,7 +44,7 @@ for (const i of [0, 1]) {
   const m = i ? -1 : 1, h = 'hand' + i; bone(h, 'root')
   FINGERS.forEach(([x, y, z, l], k) => { const p = [x * m, y, z], q = [x * 1.12 * m, y, z + F1 * l]; bone(`f${i}${k}a`, h, p, p); bone(`f${i}${k}b`, `f${i}${k}a`, [q[0] - p[0], 0, q[2] - p[2]], q) })
   const t = [THUMB[0] * m, THUMB[1], THUMB[2]], t2 = [t[0] + Body.TDIR[0] * 0.044 * m, t[1] + Body.TDIR[1] * 0.044, t[2] + Body.TDIR[2] * 0.044]; bone(`f${i}Ta`, h, t, t); bone(`f${i}Tb`, `f${i}Ta`, [t2[0] - t[0], t2[1] - t[1], t2[2] - t[2]], t2)
-  bone('foot' + i, 'root')
+  bone('cuff' + i, 'root'); bone('foot' + i, 'root')
 }
 for (const n of ['bucket', 'cara1', 'cara2', 'rag', 'rag_1']) bone(n, 'root')
 for (const n of ['tailA', 'tailB']) for (let k = 0; k < 3; k++) bone(n + (k ? '_' + k : ''), 'root')
@@ -113,7 +113,7 @@ export class Character {
     const hl = o.style.collar === 'scarf' ? ['torso', [-0.135, 0.53, -0.172], [-0.105, 0.545, -0.185]] : o.style.hair === 'tail' ? ['head', [0, 0.3, -0.235], [0, 0.3, -0.235]] : ['head', [0.085, 0.225, -0.205], [-0.085, 0.225, -0.205]]
     this.pend = [D('bucket', 'torso', [-0.292, -0.028, -0.085], 0.24, [-1, 0, -0.15], 0.17, 1.2, 1.35), D('cara1', 'torso', [0.283, -0.03, -0.12], 0.08, [1, 0, -0.5], 0.06, 2, 0.9), D('cara2', 'torso', [0.303, -0.03, 0.045], 0.14, [1, 0, 0], 0.16, 2, 1.5)]
     const ch = (n, k, a, on, l, out, m, drag) => ({ b: Array.from({ length: k }, (_, i) => bones[B[n] + i]), on: bones[B[on]], a: V(...a), l, out: V(...out), m, drag, p: Array.from({ length: k }, () => V()), o: Array.from({ length: k }, () => V()) })
-    this.chains = [ch('rag', 2, [0.112, -0.038, -0.238], 'hips', 0.09, [0, 0, -1], 0.16, 4), ch('tailA', 3, hl[1], hl[0], 0.1, [0, 0, -1], hl[0] === 'head' ? 0.05 : 0.14, 3), ch('tailB', 3, hl[2], hl[0], 0.1, [0, 0, -1], hl[0] === 'head' ? 0.05 : 0.2, 3)]
+    this.chains = [ch('rag', 2, [0.112, -0.066, -0.243], 'hips', 0.09, [0, 0, -1], 0.16, 4), ch('tailA', 3, hl[1], hl[0], 0.1, [0, 0, -1], hl[0] === 'head' ? 0.05 : 0.14, 3), ch('tailB', 3, hl[2], hl[0], 0.1, [0, 0, -1], hl[0] === 'head' ? 0.05 : 0.2, 3)]
   }
   /** Swap the working hand; the tool glides across instead of teleporting. */
   useHand(i) { if (i !== this.toolHand) { this.toolHand = i; this.swap = 1 } }
@@ -252,6 +252,8 @@ export class Character {
       t1.copy(GRIP).applyQuaternion(this.handQ[i]); t2.set(0, 0, 0.05).applyQuaternion(this.handQ[i]); this.wrist[i].copy(centre).addScaledVector(t1, -g).addScaledVector(t2, -(1 - g))
       this.solve(arm, A, this.wrist[i], s * 0.75, -0.6, -0.55)
       const hb = bones[B['hand' + i]]; hb.position.copy(this.wrist[i]); hb.quaternion.copy(this.handQ[i])
+      // the knit cuff bends between the sleeve and the glove
+      const cb = bones[B['cuff' + i]]; cb.position.copy(this.wrist[i]); vz.set(0, 0, 1).applyQuaternion(bones[arm.b0 + JOINTS - 1].quaternion); t1.set(0, 0, 1).applyQuaternion(hb.quaternion); cb.quaternion.setFromUnitVectors(t1, vz).multiply(hb.quaternion)
       this.curl[i] = damp(this.curl[i], g > 0.5 ? 0.98 : this.curlT[i], 14, dt); this.fingers(i, this.curl[i], 1 - this.curl[i] + this.falling * 0.6)
       // the hose hangs from the grip of the lance
       if (W && this.tool === 'jet') { const q = this.tools.jet; arm.end.position.set(0, -0.2, -0.1).applyQuaternion(q.quaternion).add(q.position) } else arm.end.position.copy(centre)
@@ -269,7 +271,7 @@ export class Character {
       this.headPos(t1); this.stars.position.copy(t2.copy(t1.setY(t1.y + 0.46)).applyMatrix4(mInv)); this.stars.quaternion.copy(qInv)
       this.stars.children.forEach((s, i) => { const a = t * 4 + i / 5 * TAU; s.position.set(Math.cos(a) * 0.38, Math.sin(a * 2) * 0.05, Math.sin(a) * 0.38); s.rotation.set(0.2, a * 1.5, Math.sin(t * 5 + i) * 0.4); s.scale.setScalar(0.8 + 0.3 * Math.sin(t * 6 + i * 2)) })
     }
-    this.work = 0; this.eyeRoam = 0; this.headTilt = 0; this.whistle = damp(this.whistle, 0, 3, dt)
+    this.work = 0; this.eyeRoam = 0; this.headTilt = (this.woozy || 0) * 0.2 * Math.sin(t * 2.4); this.whistle = damp(this.whistle, 0, 3, dt)
   }
 
   // ==================================================================== acting
@@ -277,6 +279,7 @@ export class Character {
     const b = this.bones, F = this.fx, L = this.look, hang = this.gear.visible
     this.scare = damp(this.scare, this.dead ? 0 : this.scareT, 8, dt); this.happy = Math.max(0, this.happy - dt)
     const sc = this.scare, joy = this.joy * (1 - sc), eff = this.eff * (1 - sc) * (1 - joy), scream = smooth(0.8, 1, sc), worry = smooth(0.1, 0.4, sc) * (1 - scream), dead = this.dead ? 1 : 0
+    const wo = this.woozy = damp(this.woozy || 0, this.stars.visible && !dead ? 1 : 0, 3, dt), roll = Math.max(dead, wo)     // up again, but the city is still turning
     this.blink -= dt; if (this.blink < -0.13) this.blink = Math.random() < 0.18 ? 0.12 : 1.4 + Math.random() * 3.6
     const shut = !dead && scream < 0.5 && this.blink < 0 ? Math.sin(clamp(-this.blink / 0.13) * Math.PI) ** 0.6 : 0
     // gaze: the tool when working, down when afraid, otherwise a step ahead of the head, with small darts
@@ -288,10 +291,10 @@ export class Character {
     if (scream > 0.3) { gx = Math.sin(t * 31) * 0.07; gy = 0.1 + Math.sin(t * 27) * 0.06 }
     g.x = damp(g.x, gx, 24, dt); g.y = damp(g.y, gy, 24, dt)
     for (const s of [1, -1]) {
-      const n = s > 0 ? 'L' : 'R', a = t * 7 * s + (s > 0 ? 0 : 2), ex = dead ? Math.sin(a) * 0.42 : g.y, ey = dead ? Math.cos(a) * 0.42 : g.x - s * 0.035
-      b[B['eye' + n]].rotation.set(ex, ey, 0); const ir = 1 - sc * 0.36 + joy * 0.1 - dead * 0.35; b[B['iris' + n]].scale.set(ir, ir, 1 + (1 - ir) * 0.1)
+      const n = s > 0 ? 'L' : 'R', a = t * 7 * s + (s > 0 ? 0 : 2), ex = lerp(g.y, Math.sin(a) * 0.42, roll), ey = lerp(g.x - s * 0.035, Math.cos(a) * 0.42, roll)
+      b[B['eye' + n]].rotation.set(ex, ey, 0); const ir = 1 - sc * 0.36 + joy * 0.1 - roll * 0.3; b[B['iris' + n]].scale.set(ir, ir, 1 + (1 - ir) * 0.1)
       b[B['eye' + n]].scale.setScalar(1 + sc * 0.07)
-      const smug = joy * (s > 0 ? 0.62 : 0.3), up = lerp(0.82, 1.15, sc) - eff * (s > 0 ? 0.36 : 0.12) - smug - g.y * 0.55 + dead * 0.3 - this.whistle * 0.12, lo = lerp(-0.74, -1.0, sc) + eff * 0.24 + joy * 0.34 - Math.max(0, g.y) * 0.3
+      const smug = joy * (s > 0 ? 0.62 : 0.3), up = lerp(0.82, 1.15, sc) - eff * (s > 0 ? 0.36 : 0.12) - smug - g.y * 0.55 + dead * 0.3 - this.whistle * 0.12 - wo * (s > 0 ? 0.42 : 0.05), lo = lerp(-0.74, -1.0, sc) + eff * 0.24 + joy * 0.34 - Math.max(0, g.y) * 0.3
       b[B['lidU' + n]].rotation.set(-lerp(up, -0.36, shut), 0, -s * (worry * 0.16 + scream * 0.1 - eff * 0.14)); b[B['lidL' + n]].rotation.set(-lerp(lo, -0.4, shut), 0, 0)
       b[B['lidU' + n]].scale.setScalar(1 + sc * 0.07); b[B['lidL' + n]].scale.setScalar(1 + sc * 0.07)
       const i = s > 0 ? 0 : 2, by = sc * 0.028 + joy * (s > 0 ? 0.004 : 0.026) - eff * (s > 0 ? 0.016 : 0.002) + this.whistle * 0.014 + dead * 0.02 - g.y * 0.012, bz = -s * (0.05 + worry * 0.42 + scream * 0.34 + dead * 0.3) + s * eff * 0.26 + joy * (s > 0 ? 0.1 : -0.12)
@@ -300,9 +303,9 @@ export class Character {
     }
     // mouth: half width, upper, lower opening, smile, smirk, tongue, teeth
     const m = this.mp, blow = this.whistle > 0.3 && sc < 0.2 ? 1 : 0, set = (w, u, l, sm, sk, tg, te, jaw) => { const v = [w, u, l, sm, sk, tg, te]; for (let i = 0; i < 7; i++) m[i] = damp(m[i], v[i], 16, dt); this.jaw = damp(this.jaw || 0, jaw, 16, dt) }
-    if (dead) set(0.04, 0.004, 0.018, -0.004, 0.4, 1, 1, 0.01); else if (scream > 0.3) set(0.06 + 0.005 * Math.sin(t * 29), 0.016, 0.066 + 0.006 * Math.sin(t * 37), -0.004, 0, 0, 1, 0.036); else if (worry > 0.35) set(0.06, 0.009, 0.013, -0.006 + 0.003 * Math.sin(t * 21), 0.15, 0, 1.6, 0.004); else if (joy > 0.3) set(0.074, 0.003, 0.026, 0.022, 0.3, 0, 1, 0.01); else if (blow) set(0.016, 0.009, 0.011 + 0.003 * Math.sin(t * 9), 0, 0, 0, 0, 0.004); else if (this.eff > 0.4) set(0.044, 0.002, 0.007, 0.002, 0.5, 1, 0, 0.004); else set(0.052, 0.0012, 0.0014, 0.013, 0.25, 0, 0, 0)
+    if (dead) set(0.04, 0.004, 0.018, -0.004, 0.4, 1, 1, 0.01); else if (scream > 0.3) set(0.06 + 0.005 * Math.sin(t * 29), 0.016, 0.066 + 0.006 * Math.sin(t * 37), -0.004, 0, 0, 1, 0.036); else if (worry > 0.35) set(0.06, 0.009, 0.013, -0.006 + 0.003 * Math.sin(t * 21), 0.15, 0, 1.6, 0.004); else if (wo > 0.4) set(0.05, 0.004, 0.015, -0.006 + 0.006 * Math.sin(t * 5), 0.4 * Math.sin(t * 2.4), 1, 1, 0.008); else if (joy > 0.3) set(0.074, 0.003, 0.026, 0.022, 0.3, 0, 1, 0.01); else if (blow) set(0.016, 0.009, 0.011 + 0.003 * Math.sin(t * 9), 0, 0, 0, 0, 0.004); else if (this.eff > 0.4) set(0.044, 0.002, 0.007, 0.002, 0.5, 1, 0, 0.004); else set(0.052, 0.0012, 0.0014, 0.013, 0.25, 0, 0, 0)
     if (this.talk) m[2] = Math.max(m[2], this.talk * 0.04)
-    b[B.jaw].position.y = -this.jaw; this.mouth.set(m[0], m[1], m[2], m[3], m[4], m[5], m[6], 0.112 - this.jaw * 0.3)
+    b[B.jaw].position.y = -this.jaw; this.mouth.set(m[0], m[1], m[2], m[3], m[4], m[5], m[6], 0.112 - this.jaw * 0.3, this.jaw)
     // ---- things on the head that arrive a moment later
     const fall = this.falling, hv = (L.yaw - (this.py ?? L.yaw)) / Math.max(dt, 1e-3), pv = (L.pitch - (this.pp ?? L.pitch)) / Math.max(dt, 1e-3); this.py = L.yaw; this.pp = L.pitch
     spring(F.hatZ, clamp(hv * 0.012 - ax * 0.004, -0.16, 0.16), 150, 9, H); spring(F.hatX, clamp(-pv * 0.03 + az * 0.004, -0.16, 0.14) - fall * 0.12, 150, 9, H); spring(F.hatY, clamp(-ay * 0.0007, -0.006, 0.02) + fall * 0.045, 200, 12, H)
