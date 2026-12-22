@@ -9,10 +9,11 @@ export const G = {
 }
 
 /** Haze: plain objects on purpose, three passes them by reference to every material, cached ones included. */
-const AIR = { airSun: { value: { x: 0, y: 1, z: 0 } }, airCol: { value: { x: 1, y: 1, z: 1 } }, airPar: { value: { x: 0.35, y: 40, z: 0 } } }
+const AIR = { airSun: { value: { x: 0, y: 1, z: 0 } }, airCol: { value: { x: 1, y: 1, z: 1 } }, airPar: { value: { x: 0.35, y: 40, z: 0 } }, airMove: { value: { x: 0, y: 0, z: 0.5 } } }
+export const tickAir = (t) => { AIR.airMove.value.x = t * 2.2; AIR.airMove.value.y = t * 0.8 }
 export function setAir(sun, col, p) {
   Object.assign(AIR.airSun.value, { x: sun.x, y: sun.y, z: sun.z }); Object.assign(AIR.airCol.value, { x: col.r, y: col.g, z: col.b })
-  Object.assign(AIR.airPar.value, { x: p.groundHaze ?? 0.3, y: p.hazeH ?? 26, z: p.scatter ?? 0.75 })
+  Object.assign(AIR.airPar.value, { x: p.groundHaze ?? 0.3, y: p.hazeH ?? 26, z: p.scatter ?? 0.75 }); AIR.airMove.value.z = p.cloudShadow ?? 0.5
 }
 
 // A soft sky-coloured rim on everything lit: the cheapest way to get the "animated film" read on plain shapes.
@@ -26,6 +27,14 @@ export function initMaterials() {
   const C = THREE.ShaderChunk, a = C.shadowmap_pars_fragment.indexOf('float phi = interleavedGradientNoise'), b = C.shadowmap_pars_fragment.indexOf(') * 0.2;', a)
   C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, a) + `
     shadow = 0.; for (int i = 0; i < 14; i++) shadow += texture(shadowMap, vec3(shadowCoord.xy + vogelDiskSample(i, 14, .7) * radius, shadowCoord.z)); shadow /= 14.;` + C.shadowmap_pars_fragment.slice(b + 8)
+  // cloud shadows sliding over the town; the job site itself stays mostly in the sun
+  C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace('float getSunShadow(', `uniform vec3 airMove;
+    float cloudSun(vec3 w) {
+      vec2 p = (w.xz - airMove.xy) * .0105; p += .55 * vec2(sin(p.y * 1.7 + 1.3), sin(p.x * 1.3 - .7));
+      float n = sin(p.x) * sin(p.y * 1.13 + .6) + .5 * sin(p.x * 2.3 + p.y * 1.1) * sin(p.y * 2.1 - p.x * .7) + .2 * sin(p.x * 5.1 + 2.) * sin(p.y * 4.7);
+      return 1. - airMove.z * smoothstep(.12, .62, n) * smoothstep(26., 80., length(w.xz));
+    }
+    float getSunShadow(`).replace('return shadow;', 'return shadow * cloudSun(vSunShadowWorldPosition.xyz);')
   // aerial perspective: haze glows towards the sun, pools near the ground
   C.fog_pars_fragment += `
   #if defined(USE_FOG) && defined(STANDARD)
@@ -51,7 +60,7 @@ export function initMaterials() {
     float rimV = 1.0 - saturate(dot(normalize(normal), normalize(vViewPosition)));
     float rimUp = 0.5 + 0.5 * inverseTransformDirection(normalize(normal), viewMatrix).y;
     float rimNear = 1.0 - smoothstep(25.0, 70.0, length(vViewPosition));
-    outgoingLight += diffuseColor.rgb * pow(rimV, 3.0) * rimUp * 0.55 * rimNear;
+    outgoingLight += diffuseColor.rgb * pow(rimV, 3.5) * rimUp * 0.34 * rimNear;
   }
   #endif
   ` + THREE.ShaderChunk.opaque_fragment
