@@ -29,6 +29,8 @@ function maps(L) {
     // parking bay for the crate, dashed route from the lift
     c.strokeStyle = Ye; c.lineWidth = 0.07 * s; const [bx, bz] = L.crate; for (const [ax, az] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.beginPath(); c.moveTo(X(bx + ax * 0.55), Z(bz + az * 0.72)); c.lineTo(X(bx + ax * 1.0), Z(bz + az * 0.72)); c.lineTo(X(bx + ax * 1.0), Z(bz + az * 0.4)); c.stroke() }
     if (F.heli) { const [x, z, q] = F.heli; c.strokeStyle = Wt; c.lineWidth = 0.09 * s; c.beginPath(); c.arc(X(x), Z(z), q * s, 0, 7); c.stroke(); c.fillStyle = Wt; c.font = `900 ${q * 1.1 * s}px "Unbounded Variable", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.save(); c.translate(X(x), Z(z)); c.rotate(Math.PI); c.fillText('H', 0, 0); c.restore() }
+    // a hair of blur gives the threshold in the shader a smooth edge to cut
+    c.globalCompositeOperation = 'copy'; c.filter = 'blur(1.6px)'; c.drawImage(c.canvas, 0, 0); c.filter = 'none'
   }, { srgb: false, repeat: false })
   const wet = canvasTex(1024, Math.round(1024 * D / W), (c, w2, h2) => {
     const k = w2 / w; c.fillStyle = '#000'; c.fillRect(0, 0, w2, h2); c.globalCompositeOperation = 'lighter'; c.scale(k, k)
@@ -57,18 +59,18 @@ function floorMaterial(L, H, sign) {
     {
       vec2 p = vW.xz; float px = max(length(fwidth(p)), 1e-5), near = 1. - smoothstep(.004, .02, px);
       vec4 n0 = texture2D(uNoise, p * .057 + .3), n1 = texture2D(uNoise, p * .21), n2 = texture2D(uNoise, p * .93 + .2), n3 = texture2D(uNoise, p * 4.1), n4 = texture2D(uNoise, p * 13.);
-      vec2 uv = vec2(p.x / ${f(W)} + .5, -p.y / ${f(D)}), wob = ((n3.rg - .5) * .010 + (n2.rg - .5) * .014) / vec2(${f(W)}, ${f(D)});
+      vec2 uv = vec2(p.x / ${f(W)} + .5, -p.y / ${f(D)}), wob = ((n3.rg - .5) * .006 + (n2.rg - .5) * .014) / vec2(${f(W)}, ${f(D)});
       vec4 mk = texture2D(uMark, uv + wob), wt = texture2D(uWet, uv + wob);
       vec4 sh = sheet(p, n1.r, n2.r); float aa = px * 1.4;
       // mineral felt: every sheet from a slightly different batch
-      vec3 c = cBase * (.60 + .30 * sh.y); c = mix(c, c * vec3(1.10, 1.0, .88), fH(sh.y * 9.) * .7); c *= .84 + .32 * n1.r; c *= .92 + .16 * n2.r;
+      vec3 c = cBase * (.60 + .30 * sh.y); c = mix(c, c * vec3(1.16, 1.02, .80), fH(sh.y * 9.) * .8); c = mix(c, c * vec3(.90, 1.0, 1.10), smoothstep(.5, .7, n0.b) * .5); c *= .78 + .44 * n1.r; c *= .92 + .16 * n2.r;
       float gr = (n4.r - .5) * .55 + (n4.a - .5) * .9; c *= 1. + gr * .55 * near; c = mix(c, vec3(.52, .50, .47), step(.86, n4.g) * .22 * near);
       gRo = .93; gMe = 0.; gHt = n4.r * .0022 * near + n3.r * .0016;
       // laps: raised overlap, shadow line, squeezed-out tar
-      float lapx = sh.x, lapz = sh.z, e1 = smoothstep(0., .012 + aa, lapx), sho = 1. - smoothstep(.0, .05, 1.04 - lapx), dz = min(lapz, 4.3 - lapz);
+      float lapx = sh.x, lapz = sh.z, e1 = smoothstep(0., .03 + aa * 2., lapx) * near, sho = 1. - smoothstep(.0, .05, 1.04 - lapx), dz = min(lapz, 4.3 - lapz);
       float tarW = .012 + .03 * smoothstep(.4, .75, n2.r + (n3.r - .5) * .3), tar = smoothstep(tarW + aa, tarW * .4, min(lapx, 1.04 - lapx)); float tar2 = smoothstep(tarW * 1.3 + aa, tarW * .5, dz);
       c *= 1. - .22 * smoothstep(.12, .0, 1.04 - lapx); c = mix(c, c * 1.18, smoothstep(.10, .02, lapx) * .7);
-      float t3 = clamp(tar + tar2, 0., 1.); c = mix(c, vec3(.030, .029, .034), t3 * .88); gRo = mix(gRo, .34 + .3 * n3.r, t3); gHt += e1 * .004 + t3 * .003 * n2.g;
+      float t3 = clamp(tar + tar2, 0., 1.); c = mix(c, vec3(.030, .029, .034), t3 * .88); gRo = mix(gRo, .56 + .25 * n3.r, t3); gHt += e1 * .004 + t3 * .003 * n2.g;
       // blisters and foot-polished dust
       c = mix(c, c * 1.22 + vec3(.02, .018, .012), smoothstep(.50, .74, n0.r + (n2.r - .5) * .25) * .55); c = mix(c, c * .62, wt.g * (.5 + n2.r * .7));
       c = mix(c, c * .74, smoothstep(.70, .92, texture2D(uNoise, vec2(p.x * .7, p.y * .16)).b) * .5);
@@ -83,19 +85,23 @@ function floorMaterial(L, H, sign) {
       if (gv > .5) { float s1 = texture2D(uNoise, p * 1.35).g, s2 = texture2D(uNoise, p * 2.3 + .4).g, id2 = texture2D(uNoise, p * .9 + .7).r; float st = max(s1, s2 * .9); c = mix(vec3(.10, .09, .085), mix(vec3(.46, .42, .37), vec3(.30, .29, .31), smoothstep(.35, .6, id2)), smoothstep(.08, .5, st)) * (.7 + .6 * n3.r); gHt = st * .022; gRo = .9; }
       // wall edges: grime, moss, wind-blown dirt
       float ed = min(min(p.x + ${f(W / 2 - 0.4)}, ${f(W / 2 - 0.4)} - p.x), min(p.y + ${f(D - 0.4)}, -.38 - p.y)); c *= 1. - .42 * smoothstep(.55, 0., ed + (n2.r - .5) * .4);
-      float ms = smoothstep(.0, .10, .34 - ed + (n1.r - .5) * 1.1 + (n2.r - .5) * .7 + (n3.r - .5) * .25) + smoothstep(.60, .70, n1.g * .5 + n2.r * .6) * smoothstep(.06, .0, min(lapx, 1.04 - lapx)) * .8; ms = clamp(ms, 0., 1.) * (1. - pt);
+      float ms = smoothstep(.0, .10, .34 - ed + (n1.r - .5) * 1.1 + (n2.r - .5) * .7 + (n3.r - .5) * .25) + smoothstep(.60, .72, n1.g * .4 + n2.r * .6) * smoothstep(.05, .0, min(lapx, 1.04 - lapx)) * smoothstep(.50, .62, n0.r + (n1.r - .5) * .3) * .9; ms = clamp(ms, 0., 1.) * (1. - pt);
       c = mix(c, mix(vec3(.075, .105, .028), vec3(.20, .23, .06), n3.r * .6 + n4.r * .5), ms * .92); gHt += ms * (.010 + n3.g * .012); gRo = mix(gRo, .97, ms);
       // water
-      float dp = wt.r + (n1.r - .5) * .34 + (n2.r - .5) * .14, rim = smoothstep(.22, .50, dp), wa = smoothstep(.495 - aa, .515 + aa, dp); gWa = wa;
-      c *= mix(1., .46, rim); gRo = mix(gRo, .42, rim * .8); gHt *= 1. - wa;
-      vec2 wv = texture2D(uNoise, p * .5 + uTime * vec2(.013, .009)).rg + texture2D(uNoise, p * 1.3 - uTime * vec2(.02, .012)).gr * .5; gRip = (wv - .75) * .055 * wa;
-      if (wa > .01) { c = mix(c, c * .5 + vec3(.20, .22, .25) * .5, wa); gRo = mix(gRo, .045, wa); gMe = .42 * wa; }
-      diffuseColor.rgb = clamp(c, vec3(.004), vec3(.6));
+      float dp = wt.r + (n1.r - .5) * .34 + (n2.r - .5) * .14, rim = smoothstep(.24, .50, dp), wa = smoothstep(.49 - aa, .53 + aa, dp); gWa = wa;
+      c *= mix(1., .46, rim); gRo = mix(gRo, .42, rim * .8); gHt *= 1. - smoothstep(.40, .50, dp);
+      vec2 wv = vec2(texture2D(uNoise, p * .33 + uTime * vec2(.013, .009)).r + texture2D(uNoise, p * .8 - uTime * vec2(.02, .012)).r * .5, texture2D(uNoise, p * .33 + .5 - uTime * vec2(.011, .010)).r + texture2D(uNoise, p * .8 + .3 + uTime * vec2(.013, .02)).r * .5); gRip = (wv - .75) * .07 * wa;
+      float hi = .6;
+      if (wa > .01) { // dark tar seen through a mirror: diffuse part d, reflected part s
+        float up = clamp(normalize(cameraPosition - vW).y, 0., 1.), s = .045 + .40 * pow(1. - up, 2.4); vec3 d = c * .5, w = d + s;
+        c = mix(c, w, wa); gRo = mix(gRo, .03, wa); gMe = wa * s / (s + dot(d, vec3(.33))); hi = mix(.6, .98, wa); }
+      diffuseColor.rgb = clamp(c, vec3(.004), vec3(hi));
     }`,
     rough: 'roughnessFactor = gRo;',
     emissive: `metalnessFactor = gMe; normal = bumpN(normal, gHt, vViewPosition); normal = normalize(normal + mat3(viewMatrix) * vec3(gRip.x, 0., gRip.y));
       totalEmissiveRadiance += diffuseColor.rgb * roofLights(vW, vec3(0., 1., 0.)) * (1. - gWa);
-      if (uSignA > .5 && gWa + (1. - gRo) * .4 > .05) { vec3 rd = reflect(normalize(vW - cameraPosition), normalize(vec3(gRip.x * 1.6, 1., gRip.y * 1.6))); float t = (uSignZ - vW.z) / rd.z; vec3 h = vW + rd * t; vec2 s = (h.xy - uSignR.xy) / uSignR.zw; if (t > 0. && s.x > 0. && s.x < 1. && s.y > 0. && s.y < 1.) totalEmissiveRadiance += textureLod(uSign, s, 1.5).rgb * (.25 + .6 * pow(1. - rd.y, 2.)) * mix(.15, 1., gWa); }`,
+      if (uSignA > .5 && gWa + (1. - gRo) * .4 > .05) { vec3 rd = reflect(normalize(vW - cameraPosition), normalize(vec3(gRip.x * 1.6, 1., gRip.y * 1.6))); float t = (uSignZ - vW.z) / rd.z; vec3 h = vW + rd * t; vec2 s = (h.xy - uSignR.xy) / uSignR.zw; float fr = (.25 + .6 * pow(1. - rd.y, 2.)) * mix(.15, 1., gWa);
+        if (t > 0.) { if (s.x > 0. && s.x < 1. && s.y > 0. && s.y < 1.) totalEmissiveRadiance += textureLod(uSign, s, 1.5).rgb * fr; vec2 o = max(max(uSignR.xy - h.xy, h.xy - uSignR.xy - uSignR.zw), 0.); totalEmissiveRadiance += uNeonC * exp(-dot(o, vec2(1.6, .75))) * .8 * fr; } }`,
   })
   return mt
 }
@@ -105,7 +111,7 @@ export function buildFloor(L, H, group, sign) {
   o.receiveShadow = true; group.add(o)
   // loose stones and leaves: two instanced draws
   const r = rng(L.seed + 77), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color()
-  const sg = new THREE.IcosahedronGeometry(1, 1), sp = sg.attributes.position; for (let i = 0; i < sp.count; i++) { const x = sp.getX(i), y = sp.getY(i), z = sp.getZ(i), k = 1 + 0.14 * Math.sin(x * 4 + y * 3) + 0.1 * Math.cos(z * 5 - x * 2); sp.setXYZ(i, x * k, y * k * 0.62, z * k) } sg.computeVertexNormals(); { const n = sg.attributes.normal; for (let i = 0; i < sp.count; i++) { P.fromBufferAttribute(sp, i).normalize(); S.fromBufferAttribute(n, i).lerp(P, 0.6).normalize(); n.setXYZ(i, S.x, S.y, S.z) } }
+  const sg = new THREE.SphereGeometry(1, 7, 3, 0, Math.PI * 2, 0, Math.PI * 0.62), sp = sg.attributes.position; for (let i = 0; i < sp.count; i++) { const x = sp.getX(i), y = sp.getY(i), z = sp.getZ(i), k = 1 + 0.14 * Math.sin(x * 4 + y * 3) + 0.1 * Math.cos(z * 5 - x * 2); sp.setXYZ(i, x * k, y * k * 0.62, z * k) } sg.computeVertexNormals(); { const n = sg.attributes.normal; for (let i = 0; i < sp.count; i++) { P.fromBufferAttribute(sp, i).normalize(); S.fromBufferAttribute(n, i).lerp(P, 0.6).normalize(); n.setXYZ(i, S.x, S.y, S.z) } }
   let area = 0; for (const [a, b, c, d] of L.floor.gravel) area += (c - a) * (d - b)
   const N = Math.min(1500, area * 95 | 0) + 70, st = new THREE.InstancedMesh(sg, new THREE.MeshStandardMaterial({ roughness: 0.88 }), N), cs = [0x9c9284, 0x857f7a, 0xb0a48e, 0x77757c, 0xa58c74, 0x6f6a66]
   for (let i = 0; i < N; i++) {
@@ -125,10 +131,13 @@ export function buildFloor(L, H, group, sign) {
 export function floorDetails(k, L, r) {
   const F = L.floor, felt = (c) => m(c, K.FELT, 0.9, 0, 0.3)
   for (const [x, z, w, d, rot, c, gloss] of F.patches) {
-    const pts = []; for (const [a, b] of [[-1, -1], [0, -1.02], [1, -1], [1.02, 0], [1, 1], [0, 1.02], [-1, 1], [-1.02, 0]]) pts.push([a * w / 2 + r.range(-0.03, 0.03), b * d / 2 + r.range(-0.03, 0.03)])
-    k.plate(pts, 0.016, x, 0.013, z, gloss ? m(c, K.PLASTIC, 0.36, 0.25, 0.4) : felt(c), { r: [-Math.PI / 2, 0, rot], b: 0.007 })
+    const pts = [], q = 0.07, n = 4; for (const [a, b, t0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) { const jx = r.range(-0.03, 0.03), jy = r.range(-0.03, 0.03); for (let i = 0; i <= n; i++) { const t = (t0 + i / n) * Math.PI / 2; pts.push([a * (w / 2 - q) + jx + Math.cos(t) * q, b * (d / 2 - q) + jy + Math.sin(t) * q]) } }
+    k.at(x, 0, z, [-Math.PI / 2, 0, rot], () => {
+      k.plate(pts, 0.014, 0, 0, 0.012, felt(c), { b: 0.006 }); let j = 0; k.tube(pts.map(([a, b]) => [a, b, 0.003]), 0.019, m(0x2c2b32, K.PLASTIC, 0.38, 0, 0.3), { seg: 6, closed: true, smooth: 3, fn: () => 0.75 + 0.5 * Math.abs(Math.sin(j++ * 1.7)) })
+      if (gloss) for (const e of [-1, 1]) k.box(w * 0.92, 0.05, 0.006, 0, e * d * 0.3, 0.019, felt(0xa9adb0), { b: 0.002, r: [0, 0, r.range(-0.02, 0.02)] })
+    })
   }
-  const zinc = m(0x8a9098, K.ZINC, 0.45, 0.7, 0.8), iron = m(0x3b3e46, K.RUST, 0.8, 0.2, 0.15)
+  const zinc = m(0x8a9098, K.ZINC, 0.45, 0.7, 0.8), iron = m(0x4a4d55, K.PAINT, 0.6, 0.3, 0.9)
   for (const [x, z] of F.drains) k.at(x, 0.01, z, [0, r.range(-0.1, 0.1), 0], () => {
     k.lathe([[0.27, 0], [0.27, 0.016], [0.19, 0.022], [0.17, -0.004]], m(0x2b2b30, K.FELT, 0.5), { seg: 24, b: 0.004 }); k.lathe([[0, 0.002], [0.17, 0.002]], m(0x060608, K.PLASTIC, 0.9), { seg: 16, b: 0 })
     for (let i = -3; i <= 3; i++) { const l = Math.sqrt(0.028 - (i * 0.044) ** 2) * 2; k.box(0.018, 0.02, l, i * 0.044, 0.024, 0, iron, { b: 0.005 }) } k.box(0.32, 0.016, 0.022, 0, 0.026, 0, iron, { b: 0.005 }); k.ring(0.17, 0.014, 0, 0.026, 0, iron, { r: [Math.PI / 2, 0, 0], n: 24, seg: 6 })

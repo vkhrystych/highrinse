@@ -65,7 +65,7 @@ export class Roof {
 
     // edge protectors, shown once placed
     const pg = padGeo(at); this.pads = L.strips.map((x) => { const o = add(pg); o.position.set(x, H, 0); o.visible = false; return o })
-    this.pigeons = new Pigeons(g, L, H, W, r, mat, at)
+    this.pigeons = new Pigeons(g, L, H, W, r, mat, at, [...this.colliders, ...this.anchors.map(({ tie: { x, z } }) => ({ min: [x - 0.4, 0, z - 0.4], max: [x + 0.4, 0, z + 0.4] }))])
     this.update(0, 0, FAR)
   }
 
@@ -126,11 +126,11 @@ function padGeo(at) {
   // cross-section wrapped over the coping, from the roof side to the facade side
   const S = [[-0.525, T - 0.52], [-0.525, T - 0.1], [-0.515, T - 0.01], [-0.46, T + 0.03], [-0.13, T + 0.038], [0.2, T + 0.03], [0.256, T - 0.01], [0.266, T - 0.1], [0.266, T - 0.5]], cr = new THREE.CatmullRomCurve3(S.map(([z, y]) => new THREE.Vector3(0, y, z)), false, 'centripetal'), n = 34, Q = cr.getSpacedPoints(n), Lg = cr.getLength()
   const nrm = (i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(n, i + 1)], dy = b.y - a.y, dz = b.z - a.z, l = Math.hypot(dy, dz); return [dz / l, -dy / l] }, pt = (i, o) => { const [ny, nz] = nrm(i); return [Q[i].y + ny * o, Q[i].z + nz * o] }
-  const strip = (x0, x1, off, mt, puff = 0) => { for (const s of [1, -1]) k.surf((u, v) => { const f = v * n, i = Math.min(n - 1, Math.floor(f)), t = f - i, o = s > 0 ? off + puff * Math.pow(Math.max(0, Math.sin(u * Math.PI * 4)), 0.5) * (Math.sin(v * Math.PI) > 0.02 ? 1 : 0) : 0, a = pt(i, o), b = pt(i + 1, o); return [x0 + (x1 - x0) * u, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] }, puff ? 24 : 3, n, mt, { flip: s < 0, uv: [x1 - x0, Lg] }) }
-  strip(-0.48, 0.48, 0.034, cv, 0.014); for (const s of [-1, 1]) { strip(s * 0.49 - 0.035, s * 0.49 + 0.035, 0.044, edge); const L2 = []; for (let i = 0; i <= n; i++) { const a = pt(i, 0.024); L2.push([s * 0.525, a[0], a[1]]) } k.tube(L2, 0.024, edge, { seg: 8 }) }
-  for (const i of [0, n]) { const a = pt(i, 0.022); k.tube([[-0.52, a[0], a[1]], [0.52, a[0], a[1]]], 0.028, edge, { seg: 8 }) }
-  for (const x of [-0.462, 0.462, -0.24, 0, 0.24]) for (let i = 1; i < n; i += 1) { const a = pt(i, Math.abs(x) > 0.4 ? 0.047 : 0.036), [ny, nz] = nrm(i); k.box(0.007, 0.006, Lg / n * 0.55, x, a[0], a[1], th, { r: [Math.atan2(nz, ny) + 0, 0, 0], flat: 1 }) }
-  for (const s of [-1, 1]) { const a = pt(2, 0.05); k.ring(0.024, 0.008, s * 0.4, a[0] + 0.03, a[1] - 0.004, MAT.brass, { n: 14, seg: 6 }) } k.print('brand', 0.42, 0.112, 0, T - 0.27, 0.266 + 0.053)
+  const strip = (x0, x1, off, mt, puff = 0) => { for (const s of [1, -1]) k.surf((u, v) => { const f = v * n, i = Math.min(n - 1, Math.floor(f)), t = f - i, o = s > 0 ? off + puff * Math.pow(Math.max(0, Math.sin(u * Math.PI * 4)), 0.5) * (Math.sin(v * Math.PI) > 0.02 ? 1 : 0) : 0, a = pt(i, o), b = pt(i + 1, o); return [x0 + (x1 - x0) * u, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] }, puff ? 24 : 3, n, mt, { flip: s > 0, uv: [x1 - x0, Lg] }) }
+  strip(-0.48, 0.48, 0.012, cv, 0.012); for (const s of [-1, 1]) { strip(s * 0.49 - 0.035, s * 0.49 + 0.035, 0.033, edge); const L2 = []; for (let i = 0; i <= n; i++) { const a = pt(i, 0.010); L2.push([s * 0.523, a[0], a[1]]) } k.tube(L2, 0.028, edge, { seg: 8 }) }
+  for (const i of [0, n]) { const a = pt(i, 0.010); k.tube([[-0.52, a[0], a[1]], [0.52, a[0], a[1]]], 0.028, edge, { seg: 8 }) }
+  for (const x of [-0.462, 0.462, -0.24, 0, 0.24]) for (let i = 1; i < n; i += 1) { const a = pt(i, Math.abs(x) > 0.4 ? 0.036 : 0.0135), [ny, nz] = nrm(i); k.box(0.007, 0.006, Lg / n * 0.55, x, a[0], a[1], th, { r: [Math.atan2(nz, ny) + 0, 0, 0], flat: 1 }) }
+  for (const s of [-1, 1]) { const a = pt(2, 0.028); k.ring(0.024, 0.008, s * 0.4, a[0] + 0.03, a[1] - 0.004, MAT.brass, { n: 14, seg: 6 }) } k.print('brand', 0.42, 0.112, 0, T - 0.27, 0.266 + 0.034)
   return k.geometry()
 }
 /** Soft image of the lit sign for puddles. */

@@ -59,7 +59,7 @@ export class Kit {
         if (b) { p[ax] = s * (H[ax] - b + b * l); p[ua] = pu + tu * b * l; p[va] = pv + tv * b * l } else { p[ax] = s * H[ax]; p[ua] = pu; p[va] = pv }
         const al = p[la] + oa, ac = p[(la + 1) % 3] + p[(la + 2) % 3] + ob
         if (o.t) { const f = (p[1] / H[1] + 1) / 2; p[0] *= 1 + (o.t[0] - 1) * f; p[2] *= 1 + (o.t[1] - 1) * f }
-        this.vert(p, q, mt, Math.max(ev, eu), ac, al)
+        ax === la && mt[6] !== K.WOOD ? this.vert(p, q, mt, Math.max(ev, eu), p[(la + 1) % 3] + ob, p[(la + 2) % 3] + oa) : this.vert(p, q, mt, Math.max(ev, eu), ac, al)
       }
       this.grid(id, cu.length, cv.length, s < 0)
     }
@@ -69,7 +69,7 @@ export class Kit {
   lathe(pts, mt, o = NO) {
     this.push(o.x || 0, o.y || 0, o.z || 0, o.r)
     const N = pts.length, b0 = o.b ?? 0.012, L = []; let rm = 0; for (const a of pts) rm = Math.max(rm, a[0])
-    const seg = o.seg ?? Math.max(8, Math.min(30, Math.round(9 + rm * 34))), dir = [], len = []
+    const seg = o.seg ?? Math.max(10, Math.min(40, Math.round(12 + rm * 52))), vo = o.v0 ?? this.rnd(0, 9), dir = [], len = []
     for (let i = 0; i < N - 1; i++) { const dr = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], l = Math.hypot(dr, dy) || 1; dir.push([dr / l, dy / l]); len.push(l) }
     const nr = (d) => [d[1], -d[0]]
     L.push([...pts[0], ...nr(dir[0]), 0])
@@ -85,7 +85,7 @@ export class Kit {
     const id = this.n, a0 = o.a0 || 0, a1 = o.a1 ?? Math.PI * 2; let v = 0, pr = null
     for (const [r, y, a, c, e] of L) {
       if (pr) v += Math.hypot(r - pr[0], y - pr[1]); pr = [r, y]
-      for (let j = 0; j <= seg; j++) { const t = a0 + (a1 - a0) * j / seg, s = Math.sin(t), k = Math.cos(t); let rr = r; if (o.fn) rr *= o.fn(t, y); p[0] = s * rr; p[1] = y; p[2] = k * rr; q[0] = s * a; q[1] = c; q[2] = k * a; this.vert(p, q, mt, e, t * rm, v + (o.v0 || 0)) }
+      for (let j = 0; j <= seg; j++) { const t = a0 + (a1 - a0) * j / seg, s = Math.sin(t), k = Math.cos(t); let rr = r; if (o.fn) rr *= o.fn(t, y); p[0] = s * rr; p[1] = y; p[2] = k * rr; q[0] = s * a; q[1] = c; q[2] = k * a; const cap = Math.abs(c) > 0.9 * Math.hypot(a, c); this.vert(p, q, mt, e, cap ? s * rr + vo : t * rm, cap ? k * rr + vo : v + vo) }
     }
     this.grid(id, seg + 1, L.length, false)
     this.pop(); return this
@@ -133,7 +133,7 @@ export class Kit {
   /** Ellipsoid; fn(nx, ny, nz) scales the radius for lumps. */
   ball(rx, ry, rz, x, y, z, mt, o = NO) {
     const f = (u, v) => { const a = u * Math.PI * 2, b = (v - 0.5) * Math.PI, c = Math.cos(b), X = Math.sin(a) * c, Y = Math.sin(b), Z = Math.cos(a) * c, s = o.fn ? o.fn(X, Y, Z) : 1; return [X * rx * s, Y * ry * s, Z * rz * s] }
-    return this.surf(f, o.w ?? 14, o.h ?? 10, mt, { x, y, z, r: o.r })
+    return this.surf(f, o.w ?? 14, o.h ?? 10, mt, { x, y, z, r: o.r, uv: [Math.PI * (rx + rz), Math.PI * ry] })
   }
   /** Extruded polygon in the xy plane, thickness along z, thin chamfer. */
   plate(pts, th, x, y, z, mt, o = NO) {
@@ -165,7 +165,7 @@ export class Kit {
   /** Rectangular print from the atlas, facing +z. o.curve wraps it around a vertical cylinder of that radius centred at x,z. */
   print(id, w, h, x, y, z, o = NO) {
     const [u0, v0, u1, v1] = this.atlas.uv(id), mt = o.m || MAT.print, c = o.curve; this.push(x, y, z, o.r)
-    const nu = c ? 8 : o.warp ? 6 : 2, nv = o.warp ? 6 : 2, s = this.n
+    const nu = c ? Math.max(8, Math.ceil(w / c / 0.22) + 1) : o.warp ? 6 : 2, nv = o.warp ? 6 : 2, s = this.n
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
       const a = i / (nu - 1), b = j / (nv - 1), X = (a - 0.5) * w, Y = (b - 0.5) * h
       if (c) { const t = X / c; this.vert([Math.sin(t) * c, Y, Math.cos(t) * c], [Math.sin(t), 0, Math.cos(t)], mt, 0, u0 + (u1 - u0) * a, v0 + (v1 - v0) * b) } else {
@@ -221,7 +221,7 @@ export function propMaterial(atlasTex) {
     color: `
     {
       int kd = int(vA.w + .5); vec3 c = diffuseColor.rgb; float wr = vA.z, ed = vE.x; gR = vA.x; gM = vA.y; gH = 0.; gB = 1.; gE = vec3(0.);
-      vec2 q = vP.xy + vP.z * vec2(.71, .47); float px = max(length(fwidth(vP)), 1e-5), near = 1. - smoothstep(.004, .016, px), soft = .02 + px * 3.;
+      vec2 q = kd == 9 || kd == 10 || kd == 12 || kd == 13 ? vP.xy + vP.z * vec2(.71, .47) : vE.yz * vec2(1., .93); float px = max(length(fwidth(vP)), 1e-5), near = 1. - smoothstep(.004, .016, px), soft = .02 + px * 3.;
       vec4 nA = texture2D(uNoise, q * .31 + .13), nB = texture2D(uNoise, q * 1.27 + .37), nC = texture2D(uNoise, q * 5.3), pr = texture2D(uAtlas, vE.yz);
       float streak = texture2D(uNoise, vec2((vP.x + vP.z) * .9, vP.y * .13)).b, up = clamp(vPN.y, 0., 1.);
       float grime = (nA.r - .5) * .34 + (nB.r - .5) * .16;
@@ -247,11 +247,11 @@ export function propMaterial(atlasTex) {
       }
       else if (kd == 4) { float wv = 1. - smoothstep(.0008, .004, px); vec2 t = vE.yz * 700.; c *= 1. + grime * .5; c *= 1. - wv * .16 * (.5 + .5 * sin(t.x) * sin(t.y)); c = mix(c, c * 1.15, ed * .5); gE += c * pow(1. - abs(dot(normalize(vViewPosition), normalize(vNormal))), 2.5) * .10; }
       else if (kd == 5) {
-        vec3 a = vec3(.36, .115, .035), b = vec3(.13, .045, .025), o = vec3(.52, .21, .06); float f = nB.r + (nC.r - .5) * .5; vec3 ru = mix(b, a, smoothstep(.28, .55, f)); ru = mix(ru, o, smoothstep(.6, .85, f) * .8);
-        float keep = smoothstep(.52 + wr * .3 - soft, .56 + wr * .3 + soft, nA.r * .7 + nB.b * .3 + (nC.r - .5) * .18); c = mix(ru, c * (1. + grime), keep); gR = mix(.92, .55, keep); gH = keep * .0025 + nC.r * .003 * near; c = mix(c, c * 1.3, ed * .35);
+        vec3 a = vec3(.235, .088, .040), b = vec3(.095, .048, .036), o = vec3(.36, .165, .065); float f = nB.r + (nC.r - .5) * .5; vec3 ru = mix(b, a, smoothstep(.28, .55, f)); ru = mix(ru, o, smoothstep(.6, .85, f) * .8);
+        float keep = smoothstep(.28 + wr * .34 - soft, .31 + wr * .34 + soft, nA.r * .7 + nB.b * .3 + (nC.r - .5) * .18); c = mix(ru, c * (1. + grime), keep); c *= 1. - .35 * keep * (1. - smoothstep(.28 + wr * .34, .40 + wr * .34, nA.r * .7 + nB.b * .3)); gR = mix(.92, .55, keep); gH = keep * .0025 + nC.r * .003 * near; c = mix(c, c * 1.3, ed * .35);
       }
       else if (kd == 6) {
-        float sp = texture2D(uNoise, q * 1.9 + .6).g; c *= .84 + .3 * sp * near + (1. - near) * .15 + grime * .5; gR += (sp - .5) * .16 + (nB.r - .5) * .14; c = mix(c, c * 1.25, ed * .5);
+        float sp = texture2D(uNoise, q * 1.9 + .6).g; c *= .90 + .16 * smoothstep(.15, .85, sp) * near + (1. - near) * .08 + grime * .6; gR += (sp - .5) * .16 + (nB.r - .5) * .14; c = mix(c, c * 1.25, ed * .5);
         float st = smoothstep(.74, .95, streak * (.6 + wr * .5)) * (1. - up); c = mix(c, vec3(.24, .12, .07), st * .5); gM *= 1. - st * .5;
       }
       else if (kd == 7) { c *= .72 + .7 * nB.r; c = mix(c, c * vec3(1.5, 1.3, .7), ed * .5); gE += c * .10; }
@@ -263,10 +263,10 @@ export function propMaterial(atlasTex) {
         float fc = clamp(dot(normalize(vViewPosition), normalize(vNormal)), 0., 1.); vec3 gl = c; gE += (gl + vec3(.35) * dot(gl, vec3(.33)) * pow(fc, 3.)) * wr * 10. * on * (.55 + .45 * fc); c = mix(c * .35 + .05, c * .25, on); gR = .22; gM = 0.;
       }
       else if (kd == 11) { c *= .8 + .4 * nA.r; float du = smoothstep(.45, .8, nA.r * .6 + nB.r * .4) * .35; gR = mix(gR, .55, du * .7); c = mix(c, vec3(.42, .39, .35), du * .5 * up); gE += c * wr * 6.; }
-      else if (kd == 12) { vec2 w = vP.xz * .8; float r1 = texture2D(uNoise, w + uTime * .03).r, r2 = texture2D(uNoise, w * 1.7 - uTime * .04).g; gH = (r1 + r2 * .5) * .03; c *= .8 + .5 * smoothstep(.55, .9, texture2D(uNoise, w * 1.3 + (r1 - .5) * .2 + uTime * .015).g); }
+      else if (kd == 12) { vec2 w = vP.xz * .8; float r1 = texture2D(uNoise, w + uTime * .03).r, r2 = texture2D(uNoise, w * 1.7 - uTime * .04).g; gH = (r1 + r2 * .5) * .03; c *= .8 + .5 * smoothstep(.45, 1., texture2D(uNoise, w * .9 + (r1 - .5) * .25 + uTime * .015).g); }
       else if (kd == 13) {
         float u = vP.x + vP.z, y = vP.y; vec2 b = vec2(u / .26, y / .085); b.x += mod(floor(b.y), 2.) * .5; vec2 bf = abs(fract(b) - .5); float bid = h11(dot(floor(b), vec2(3.7, 17.3)));
-        float hole = nA.r * .62 + nB.r * .30 + nC.r * .10 + smoothstep(.9, .0, y) * .07 * wr + ed * .05, th = .80 - wr * .13, op = smoothstep(th - soft * .5, th + soft * .5, hole) * step(.01, wr), lip = smoothstep(th - .035, th, hole) * (1. - op);
+        float hole = nA.r * .84 + nB.r * .13 + nC.r * .05 + smoothstep(.9, .0, y) * .07 * wr + ed * .05, th = .80 - wr * .13, op = smoothstep(th - soft * .5, th + soft * .5, hole) * step(.01, wr), lip = smoothstep(th - .035, th, hole) * (1. - op);
         vec3 br = mix(vec3(.50, .19, .11), vec3(.62, .30, .18), bid) * (.8 + .4 * nC.r); float mo = max(smoothstep(.44, .48, bf.x), smoothstep(.36, .43, bf.y)); br = mix(br, vec3(.40, .36, .32), mo);
         c *= 1. + grime * .8 + (nC.a - .5) * .08 * near; c = mix(c, c * vec3(.62, .58, .56), smoothstep(.5, .95, streak) * .5); c = mix(c, c * 1.16, lip); c = mix(c, br * .85, op); gH = (nC.r * .003 + nB.r * .002) * (1. - op) * near - op * (.012 + mo * .008);
         c = mix(c, vec3(.13, .15, .07), smoothstep(.45, .0, y + (nB.r - .5) * .6) * .55);
@@ -275,8 +275,8 @@ export function propMaterial(atlasTex) {
         c *= 1. + grime * .35; float ch = smoothstep(1.02 - wr * .3 - soft, 1.05 - wr * .3 + soft, ed * .3 + nB.r * .62 + nC.r * .36); vec3 pl = vec3(.60, .55, .47) * (.8 + .4 * nC.r); c = mix(c, pl, ch); gR = mix(gR, .9, ch); gH = -.0025 * ch;
         float cr = smoothstep(.035, .0, abs(nA.r - .5 + (nB.r - .5) * .3)) * near; c *= 1. - cr * .10; c = mix(c, vec3(.14, .16, .07), smoothstep(.62, .8, nA.r * .5 + nB.r * .3 + up * .06 + smoothstep(.3, .0, vP.y) * .22) * .65);
       }
-      else if (kd == 15) { c *= 1. + grime + (nC.a - .5) * .5 * near; gH = nC.r * .003 * near; c = mix(c, c * 1.3, ed * .4); }
-      if (kd != 10 && kd != 11 && kd != 12) { float low = 1. - smoothstep(.0, .30, vP.y + (nB.r - .5) * .22); c = mix(c, c * vec3(.42, .37, .34) + vec3(.012, .010, .008), low * .55); }
+      else if (kd == 15) { vec4 nD = texture2D(uNoise, q * 13.); c *= 1. + grime * 1.4 + ((nD.r - .5) * .5 + (nD.a - .5) * .7) * near; gH = nC.r * .003 * near; c = mix(c, c * 1.3, ed * .4); }
+      if (kd != 10 && kd != 11 && kd != 12 && kd != 15) { float low = 1. - smoothstep(.0, .30, vP.y + (nB.r - .5) * .22); c = mix(c, c * vec3(.42, .37, .34) + vec3(.012, .010, .008), low * .55); }
       diffuseColor.rgb = clamp(c, vec3(.004), vec3(.60));
     }`,
     rough: 'roughnessFactor = clamp(gR, .04, 1.);',
