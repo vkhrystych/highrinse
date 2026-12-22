@@ -19,9 +19,9 @@ function printTex() {
       const put = (k, f) => { const [x, y, w, h] = CELLS[k]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(w, h); g.restore() }
       const tx = (s, x, y, z, c, f = `900 ${z}px ${F}`, al = 'center') => { g.font = f; g.fillStyle = c; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(s, x, y) }
       for (const n of ['PIEROGI', 'KAWA', 'KWIATY']) put(n, (w, h) => { g.save(); g.translate(w / 2, h / 2 + 6); const z = n === 'KAWA' ? 176 : 150; g.font = `900 ${z}px ${F}`; const q = g.createLinearGradient(0, -80, 0, 80); q.addColorStop(0, '#fff0c4'); q.addColorStop(0.5, '#f3d79a'); q.addColorStop(1, '#d9a757'); tx(n, 0, 0, z, q); g.restore() })
-      put('HOTEL', (w, h) => tx('HOTEL', w / 2, h / 2 + 8, 220, '#ffe9c0'))
+      put('HOTEL', (w, h) => tx('HOTEL GUS', w / 2, h / 2 + 8, 146, '#ffe9c0'))
       put('WINDA', (w, h) => { g.fillStyle = '#f7ead0'; g.fillRect(0, 0, w, h); tx('WINDA', w / 2 - 44, h / 2 + 4, 74, '#263447'); g.fillStyle = '#e8503a'; g.beginPath(); g.moveTo(w - 100, 88); g.lineTo(w - 32, 88); g.lineTo(w - 66, 30); g.fill() })
-      put('open', (w, h) => { g.fillStyle = '#fbf3e0'; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 20); g.fill(); g.lineWidth = 7; g.strokeStyle = '#d8452f'; g.stroke(); tx('OTWARTE', w / 2, 62, 40, '#d8452f'); tx('(chyba)', w / 2, 114, 30, '#5b4a4a', `500 30px ${FR}`) })
+      put('open', (w, h) => { g.fillStyle = '#fbf3e0'; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 20); g.fill(); g.lineWidth = 7; g.strokeStyle = '#d8452f'; g.stroke(); tx('OTWARTE', w / 2, 62, 34, '#d8452f'); tx('(chyba)', w / 2, 114, 30, '#5b4a4a', `500 30px ${FR}`) })
       put('no', (w, h) => { g.fillStyle = '#22508c'; g.beginPath(); g.roundRect(8, 8, w - 16, h - 16, 34); g.fill(); g.lineWidth = 8; g.strokeStyle = '#f6efe0'; g.beginPath(); g.roundRect(24, 24, w - 48, h - 48, 24); g.stroke(); tx('13', w / 2, 118, 116, '#f6efe0'); tx('ul. Pochyła', w / 2, 198, 26, '#f6efe0', `600 26px ${FR}`) })
       put('hotdog', (w, h) => { g.fillStyle = '#c93f2c'; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 28); g.fill(); g.lineWidth = 8; g.strokeStyle = '#ffe2a0'; g.beginPath(); g.roundRect(20, 20, w - 40, h - 40, 20); g.stroke(); tx('HOT DOG', w / 2, 90, 74, '#fff0cc'); tx('pies nie wchodzi w skład', w / 2, 160, 28, '#ffe2a0', `500 29px ${FR}`) })
       put('cena', (w, h) => { g.fillStyle = '#ffd23d'; g.beginPath(); for (let i = 0; i < 32; i++) { const a = i / 32 * TAU, r = i % 2 ? 78 : 94; g.lineTo(w / 2 + Math.cos(a) * r * 1.25, h / 2 + Math.sin(a) * r) } g.fill(); tx('7 zł', w / 2, h / 2 + 4, 58, '#b5301f') })
@@ -69,7 +69,7 @@ let paneMat
 export function paneGlass(rects, parent) {
   paneMat ??= patch(new THREE.MeshStandardMaterial({ color: 0x6f9aa6, roughness: 0.05, transparent: true, depthWrite: false, envMapIntensity: 2.2 }), { key: 'pane',
     color: `vec3 Vp = normalize(vW - cameraPosition); float fp = pow(1. - abs(dot(Vp, normalize(vWN))), 3.); float gl = vW.x * .7 + vW.y * .9 + Vp.x * 2.6 + Vp.y * 1.5, xg = fract(gl * .30), aw = fwidth(gl) * .3 + .002; float bd = smoothstep(.13 + aw, .13, abs(xg - .4)) + .6 * smoothstep(.02 + aw, .02, abs(xg - .58));
-      float ds = texture2D(uNoise, vW.xy * .4).r; diffuseColor.a = clamp(.05 + .60 * fp + bd * .085 + smoothstep(.55, .9, ds) * .06, 0., .85); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8), bd * .5);`,
+      float ds = texture2D(uNoise, vW.xy * .4).r; diffuseColor.a = clamp(.05 + .60 * fp + bd * .085 + smoothstep(.55, .9, ds) * .025, 0., .85); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8), bd * .5);`,
     emissive: 'totalEmissiveRadiance += vec3(.45, .62, .78) * (.35 + bd * .8);' })
   const p = [], n = [], i = []
   for (const [x0, x1, y0, y1, z] of rects) { const o = p.length / 3; p.push(x0, y0, z, x1, y0, z, x1, y1, z, x0, y1, z); for (let k = 0; k < 4; k++) n.push(0, 0, 1); i.push(o, o + 1, o + 2, o, o + 2, o + 3) }
@@ -185,7 +185,7 @@ function goodsKawa(P, T, s, r) {
   // the machine, shelves of beans
   P.add(cbox(1.15, 0.5, 0.42, 0.06), 0xb23a2c, [0.25, 0.3, 0.2, 0.1], [s.wc + 0.1, 1.45, -1.32]); P.add(cbox(1.18, 0.06, 0.46, 0.02), 0xcfd4d8, [0.25, 0.7, 0.15, 0.1], [s.wc + 0.1, 1.72, -1.32]); P.add(cbox(1.0, 0.05, 0.3, 0.02), 0x9aa0a6, metal, [s.wc + 0.1, 1.21, -1.1]); for (const k of [-0.28, 0.28]) { P.add(cyl(0.05, 0.05, 0.07, 12), 0xcfd4d8, metal, [s.wc + 0.1 + k, 1.42, -1.07]); P.add(caps(0.014, 0.12, 3, 6), 0x2b2320, plastic, [s.wc + 0.1 + k, 1.41, -0.98, Math.PI / 2 - 0.2]); cup(P, s.wc + 0.1 + k, 1.235, -1.07, 0xe9e0cc, 1.2) } P.add(cyl(0.07, 0.07, 0.02, 16), 0xe9e0cc, I(0.3), [s.wc + 0.1, 1.56, -1.1, Math.PI / 2]); for (let i = 0; i < 6; i++) cup(P, s.wc - 0.38 + i * 0.18, 1.75, -1.32, 0xe9e0cc, 1.4); P.add(ball(0.09, 12, 8), 0xc79a4a, metal, [s.wc + 0.1, 1.8, -1.32]); P.add(cbox(W + 0.6, 1.0, 0.5, 0.02), 0x5a3a26, I(0.2), [s.wc, 0.68, -1.38])
   for (const y of [2.1, 2.5]) { P.add(cbox(W + 0.7, 0.045, 0.22, 0.01), 0x6a442a, I(0.2), [s.wc - 0.2, y, -1.6]); for (let i = 0; i < 12; i++) { const x = s.wa - 0.35 + i * (W + 0.5) / 12; if (i % 4 === 1) pottedPlant(P, r, x, y + 0.02, -1.58, 0.8, 0xe9e0cc, 2, I(0.3)); else { P.add(cbox(0.17, 0.26, 0.11, 0.02), r.pick([0x6a3a26, 0xb8402f, 0x2f6f74, 0xc9a24a]), I(0.3), [x, y + 0.155, -1.58, 0, r.range(-0.2, 0.2), 0]); P.add(cbox(0.1, 0.09, 0.012, 0.004), 0xe9e0cc, I(0.3), [x, y + 0.15, -1.52]) } } }
-  T.add('gold', 1.5, 0.5, s.wc, 2.2, -0.05, { glow: 1.2 }); T.add('menuB', 0.48, 0.71, s.x0 + 0.62, 1.95, -1.68, { glow: 1.25 }); for (const k of [-0.75, 0, 0.75]) lampS(P, s.wc + k, 2.9, -0.7, 0x2f6f74)
+  T.add('gold', 0.84, 0.28, s.wc, 2.42, -0.05, { glow: 1.2 }); T.add('menuB', 0.48, 0.71, s.x0 + 0.62, 1.95, -1.68, { glow: 1.25 }); for (const k of [-0.75, 0, 0.75]) lampS(P, s.wc + k, 2.9, -0.7, 0x2f6f74)
   vendor(P, s.wa + 0.25, 1.0, -0.98, { skin: 0xb9794e, body: 0x2b3038, hair: 0x2a1c18, apron: 0x33706f, sleepy: true })
 }
 function goodsKwiaty(P, T, s, r) {
@@ -199,7 +199,7 @@ function goodsKwiaty(P, T, s, r) {
 }
 function lampS(P, x, y, z, c) { P.add(cyl(0.006, 0.006, 0.6, 5), 0x2b3038, metal, [x, y + 0.25, z]); P.add(lathe([[0.02, 0.1], [0.05, 0.09], [0.15, 0.0], [0.155, -0.015]], 18), c, [0.4, 0, 0.35, 0.1], [x, y - 0.06, z]); P.add(ball(0.055, 12, 8), 0xffdf9a, lamp, [x, y - 0.08, z]) }
 /** Shopkeeper, waist up, big head. */
-function vendor(P, x, y, z, o) {
+export function vendor(P, x, y, z, o) {
   const I = inside(0.28), a = (g, c, t) => P.add(g, c, I, t)
   a(caps(0.2, 0.34, 6, 16), o.body, [x, y + 0.12, z, 0, 0, 0, [1.1, 1, 0.85]]); a(cbox(0.3, 0.42, 0.05, 0.02), o.apron, [x, y + 0.08, z + 0.165]); a(ball(0.19, 20, 14), o.skin, [x, y + 0.62, z]); a(ball(0.2, 18, 12), o.hair, [x, y + 0.67, z - 0.035]); if (o.scarf) { a(new THREE.SphereGeometry(0.208, 20, 12, 0, 7, 0, 1.15), o.scarf, [x, y + 0.65, z - 0.02, -0.28]); a(ball(0.05, 8, 6), o.scarf, [x, y + 0.45, z + 0.14]) } else a(ball(0.09, 10, 8), o.hair, [x, y + 0.9, z - 0.05])
   for (const k of [-1, 1]) { a(caps(0.055, 0.3, 4, 10), o.body, [x + k * 0.24, y + 0.18, z + 0.1, -0.8, 0, k * 0.35]); a(ball(0.055, 10, 8), o.skin, [x + k * 0.2, y + 0.06, z + 0.26]); if (o.sleepy) a(caps(0.008, 0.045, 3, 6), 0x2a2140, [x + k * 0.07, y + 0.62, z + 0.182, 0, 0, Math.PI / 2]); else a(ball(0.021, 8, 6), 0x2a2140, [x + k * 0.07, y + 0.64, z + 0.178, 0, 0, 0, [0.9, 1.4, 0.5]]); a(ball(0.03, 8, 6), 0xd9806a, [x + k * 0.115, y + 0.57, z + 0.15, 0, 0, 0, [1, 0.6, 0.4]]) }

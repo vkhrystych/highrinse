@@ -86,7 +86,7 @@ export function tenement(B, { ww, wh, cells, extras, P }) {
   for (const e of extras) (e.kind === 'ac' ? acUnit : flowerBox)(P, e.x, e.y, e.seed)
 }
 
-function acUnit(P, x, y, seed) {
+export function acUnit(P, x, y, seed) {
   const r = rng(seed + 60), c = 0xbdb8aa, y0 = y
   P.add(cbox(1.02, 0.60, 0.40, 0.05), c, plastic, [x, y0, 0.31]); P.add(cbox(0.98, 0.05, 0.42, 0.02), 0xa8a396, plastic, [x, y0 + 0.285, 0.315]); P.add(cbox(1.0, 0.05, 0.38, 0.015), 0x8d897e, plastic, [x, y0 - 0.285, 0.31])
   // fan: dark well, blades, guard rings
@@ -136,7 +136,7 @@ export function life(B, P) {
   // front: downpipe on the left pier, cables and dishes on the right one
   downpipe(P, -7.86, 0.215, base + 0.75, H - 0.72, floorH, 0.6); P.add(lathe([[0.05, -0.16], [0.07, -0.14], [0.15, 0.06], [0.16, 0.14], [0.13, 0.14], [0.12, 0.06]], 4), 0x6f6a5c, rust, [-7.86, H - 0.62, 0.2, 0, Math.PI / 4]); P.add(tube([[-7.86, H - 0.3, -0.1], [-7.86, H - 0.4, 0.14], [-7.86, H - 0.52, 0.2]], 0.05, 12, 9), 0x6f6a5c, rust)
   P.add(tube([[-7.86, base + 0.8, 0.215], [-7.88, base + 0.62, 0.26], [-8.2, base + 0.42, 0.33], [-8.84, base + 0.18, 0.34], [-8.9, base - 0.1, 0.33], [-8.9, base - 0.45, 0.17], [-8.9, base - 0.8, 0.15]], 0.055, 44, 10), 0x6f6a5c, rust); downpipe(P, -8.9, 0.15, 0.25, base - 0.75, 1.6, 0.4); P.add(tube([[-8.9, 0.3, 0.15], [-8.9, 0.16, 0.18], [-8.9, 0.09, 0.34]], 0.055, 10, 10), 0x6f6a5c, rust)
-  for (const [k, c, o] of [[0, 0x26282f, 0], [1, 0x3a3c42, 0.045], [2, 0xb9b09a, 0.085]]) { const p = []; for (let f = floors; f >= 1; f--) { const y = base + f * floorH; p.push([7.72 + o, y + 0.3, 0.03], [7.72 + o, y + 0.13, 0.185], [7.72 + o, y - 0.15, 0.03 + k * 0.006], [7.72 + o + r.range(-0.03, 0.05), y - 1.6, 0.02]) } P.add(tube(p, 0.012, p.length * 7, 5), c, plastic) }
+  for (const [k, c, o] of [[0, 0x26282f, 0], [1, 0x3a3c42, 0.045], [2, 0xb9b09a, 0.085]]) { const p = []; for (let f = floors; f >= 1; f--) { const y = base + f * floorH; p.push([7.72 + o, y + 0.3, 0.03], [7.72 + o, y + 0.13, 0.185], [7.72 + o, y - 0.15, 0.03 + k * 0.006], [7.72 + o + r.range(-0.02, 0.03), y - 2.0, 0.02]) } P.add(tube(p, 0.012, p.length * 7, 5), c, plastic) }
   for (const [f, s, a, dx] of [[2, 0.72, 0.5, 0.18], [5, 0.62, 0.35, 0.2], [6, 0.75, 0.6, 0.16], [9, 0.7, 0.45, 0.2], [11, 0.6, 0.5, 0.2]]) { const y = base + f * floorH + 1.2; dish(P, 7.85 + dx * 0.5, y, 0, s, a); P.add(tube(sag([7.9, y - 0.05, 0.1], [7.45, y - 0.55, 0.0], 0.1), 0.009, 12, 5), 0x26282f, plastic) }
   // a cat that owns the ledge, a nest that owns the other one
   cat3d(P, 7.98, base + 8 * floorH + 0.245, 0.09, 0.5, 0x3a3646, 1.15); cat3d(P, -8.05 + 0.62, base + 4 * floorH + 0.24, 0.1, -0.2, 0xb8b0a4, 1.0, false)

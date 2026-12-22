@@ -1,16 +1,14 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { WorkMask } from './workmask.js'
 import { maskTexture, muralWallMaterial, MURAL } from './facade.js'
-import { mottled, canvasTex } from './textures.js'
 import { mat } from './materials.js'
-import { box, rbox, cyl, merge, tint } from './city.js'
 import { rng } from '../core/util.js'
 import { Batch, propsMaterial } from './facade-kit.js'
 import { tenement, life } from './facade-tenement.js'
 import { shopFloor, Prints } from './facade-shops.js'
 import { parapet, street } from './facade-street.js'
+import { hotel } from './facade-hotel.js'
 
 export const PARAPET = 0.95
 
@@ -84,42 +82,18 @@ export class Building {
   }
 
   buildMural() {
-    const { L, group } = this, { W, H, D, strips } = L, mw = MURAL.w, y0 = L.base
+    const { L, group } = this, { strips } = L, mw = MURAL.w, y0 = L.base
     const cells = [], cw = mw / 3, rows = 12, ch = MURAL.h / rows
     for (let s = 0; s < 3; s++) for (let f = 0; f < rows; f++) cells.push({ x: strips[s], y: y0 + (f + 0.5) * ch, w: cw, h: ch, strip: s })
     this.mask = new WorkMask({ x0: -mw / 2, y0, w: mw, h: MURAL.h, ppm: 18, cells, mode: 'mural', seed: L.seed })
     this.maskTex = maskTexture(this.mask)
-    const conc = mottled('#e9e0d2', { seed: 7, contrast: 0.1, cracks: 5 })
-    const concDark = new THREE.MeshStandardMaterial({ map: mottled('#cdbfae', { seed: 9, contrast: 0.12 }), roughness: 0.9 })
-    const mm = muralWallMaterial(this.mask, this.maskTex, conc); this.pick = mm.userData.pick
+    const mm = muralWallMaterial(this.mask, this.maskTex); this.pick = mm.userData.pick
     mesh(wbox(mw, MURAL.h, 1, 0, y0 + MURAL.h / 2, -0.5, 6), mm, group)
-    mesh(mergeGeometries([wbox(mw, H - y0 - MURAL.h, 1, 0, (H + y0 + MURAL.h) / 2, -0.5, 6), wbox(W - 0.1, H, D - 1, 0, H / 2, -D / 2 - 0.5, 6), wbox(0.7, H, 0.9, -W / 2 + 0.35, H / 2, -0.55, 6), wbox(0.7, H, 0.9, W / 2 - 0.35, H / 2, -0.55, 6)]), concDark, group)
-    // glazed slots on both sides of the mural
-    const glass = [], trim = []
-    for (const sx of [-1, 1]) {
-      const x = sx * (mw / 2 + (W - mw) / 4 - 0.18)
-      glass.push(new THREE.PlaneGeometry(1.7, H - 2).translate(x, H / 2, -0.62))
-      for (let y = 1.6; y < H - 1; y += 1.65) trim.push(rbox(1.75, 0.12, 0.3, x, y, -0.5, 0x3a4356, 0.03))
-      trim.push(rbox(0.1, H - 2, 0.3, x, H / 2, -0.52, 0x3a4356, 0.03))
-    }
-    mesh(mergeGeometries(glass), new THREE.MeshStandardMaterial({ color: 0x2c5b78, roughness: 0.08, metalness: 0.6, envMapIntensity: 1.8 }), group, false)
-    // belt courses: small ledges to hop over
-    for (const y of [y0 - 0.05, y0 + MURAL.h + 0.12]) { trim.push(rbox(mw + 0.3, 0.3, 0.5, 0, y, 0, 0xf6efe2, 0.08)); this.obstacle(0, y, mw, 0.36, 0.26) }
-    // floodlights on brackets, the only things in the way
-    for (const [x, y] of [[-6.6, y0 + 41], [-3.9, y0 + 14], [1.3, y0 + 49], [-1.2, y0 + 24], [6.4, y0 + 33], [4.2, y0 + 9]]) {
-      trim.push(rbox(0.12, 0.12, 0.5, x, y, 0.22, 0x3a4356, 0.03), tint(new THREE.CylinderGeometry(0.22, 0.34, 0.42, 16).rotateX(1.1).translate(x, y - 0.04, 0.56), 0x3a4356), tint(new THREE.CylinderGeometry(0.29, 0.29, 0.03, 16).rotateX(1.1).translate(x, y - 0.13, 0.75), 0xfff0c0))
-      this.obstacle(x, y, 0.5, 0.6, 0.7)
-    }
-    // lobby
-    for (let i = -3; i <= 3; i++) trim.push(rbox(0.5, y0 - 0.5, 0.5, i * 2.5, (y0 - 0.5) / 2, 0.05, 0xf6efe2, 0.08))
-    for (const y of [3.2, 6.4]) trim.push(rbox(mw, 0.2, 0.3, 0, y, 0.08, 0x3a4356, 0.04))
-    mesh(merge(trim), vcMat, group)
-    const lob = canvasTex(1024, 640, (c, w, h) => {
-      const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f7b267'); gr.addColorStop(1, '#8d3b56'); c.fillStyle = gr; c.fillRect(0, 0, w, h)
-      const q = rng(2); for (let k = 0; k < 9; k++) { c.fillStyle = '#ffe9b8'; c.beginPath(); c.arc(60 + k * 113, q.range(80, 220), q.range(12, 26), 0, 7); c.fill(); c.fillRect(59 + k * 113, 0, 3, 90) }
-      for (let k = 0; k < 8; k++) { c.fillStyle = q.pick(['#2c7d68', '#1f5d5a', '#3f9b57']); for (let a = -3; a <= 3; a++) { c.save(); c.translate(70 + k * 126, 600); c.rotate(a * 0.32); c.beginPath(); c.ellipse(0, -80, 15, 80, 0, 0, 7); c.fill(); c.restore() } }
-    })
-    mesh(new THREE.PlaneGeometry(mw, y0 - 0.4).translate(0, (y0 - 0.4) / 2, 0.02), new THREE.MeshStandardMaterial({ map: lob, roughness: 0.12, emissive: 0xffffff, emissiveMap: lob, emissiveIntensity: 0.35 }), group, false)
+    // belt courses to hop over and floodlights on brackets, the only things in the way
+    for (const y of [y0 - 0.05, y0 + MURAL.h + 0.12]) this.obstacle(0, y, mw, 0.36, 0.26)
+    const lights = [[-6.6, y0 + 41], [-3.9, y0 + 14], [1.3, y0 + 49], [-1.2, y0 + 24], [6.4, y0 + 33], [4.2, y0 + 9]]
+    for (const [x, y] of lights) this.obstacle(x, y, 0.5, 0.6, 0.7)
+    hotel(this, this.P, this.prints, lights)
   }
 
   buildParapet() {

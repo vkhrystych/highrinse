@@ -115,9 +115,9 @@ export function concreteMaterial(tone = '#b9ab98') {
     color: `
       { vec3 wn = normalize(vWN), a = abs(wn); vec2 P = a.y > .5 ? vW.xz : a.z > .5 ? vW.xy : vW.zy; float dist = length(vViewPosition), near = 1. - smoothstep(14., 40., dist);
         vec4 k = texture2D(uConc, P / 5.), n0 = texture2D(uNoise, P * .06), n1 = texture2D(uNoise, P * .5); vec2 pid = floor(vec2(P.x / 2.5 + .5, P.y / 2.5)); float pr = fract(sin(dot(pid, vec2(12.7, 78.2))) * 4375.5);
-        vec3 c = cC * (.60 + .62 * k.a) * (.82 + .20 * pr) * (.80 + .4 * n0.r); c *= 1. - .45 * smoothstep(.42, .0, k.b);
-        float s = texture2D(uNoise, vec2((vW.x + vW.z) * .30, vW.y * .016)).b, f = texture2D(uNoise, vec2((vW.x + vW.z) * 1.1, vW.y * .04)).b; c *= 1. - .46 * smoothstep(.45, .95, s) * (.5 + .5 * f);
-        vec2 q = vec2(fract(P.x / 2.5 + .5) - .5, fract(P.y / 2.5)); float r = smoothstep(.030, 0., abs(q.x + (n1.r - .5) * .03)) * smoothstep(1., .2, 1. - q.y) * step(.72, pr); c = mix(c, vec3(.34, .13, .045), r * .7);
+        float mo = texture2D(uNoise, P * .21 + .6).r; vec3 c = cC * (.68 + .24 * k.a + .34 * (mo - .3)) * (.82 + .20 * pr) * (.80 + .4 * n0.r); c *= 1. - .45 * smoothstep(.42, .0, k.b);
+        float s = texture2D(uNoise, vec2((vW.x + vW.z) * .075, vW.y * .009)).b, f = texture2D(uNoise, vec2((vW.x + vW.z) * .22, vW.y * .02)).r; c *= 1. - .50 * smoothstep(.45, .95, s) * (.5 + .5 * f);
+        vec2 q = vec2(fract(P.x / 2.5 + .5) - .5, fract(P.y / 2.5)); float r = smoothstep(.030, 0., abs(q.x + (n1.r - .5) * .03)) * smoothstep(1., .2, 1. - q.y) * step(.72, pr); c = mix(c, vec3(.17, .075, .04), r * .6);
         c = mix(c, vec3(.13, .17, .06), smoothstep(.62, .8, n0.r * .7 + n1.r * .4) * smoothstep(16., 0., vW.y) * .7);
         vec2 n = (k.rg * 2. - 1.) * near * .9; bN = a.y > .5 ? vec3(n.x, 0., n.y) : a.z > .5 ? vec3(n, 0.) : vec3(0., n.y, n.x); diffuseColor.rgb = c; }`,
     emissive: 'normal = normalize(normal + (viewMatrix * vec4(bN, 0.)).xyz);',

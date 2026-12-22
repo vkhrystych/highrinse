@@ -135,7 +135,7 @@ export function propsMaterial() {
         float cv = length(fwidth(vWN)) / (length(fwidth(vW)) + 1e-5), e = smoothstep(14., 40., cv) * (1. - smoothstep(9., 26., dist)) * w;
         diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 1.28 + .035, vec3(.86)), e * (.25 + .75 * b.r));
         vec2 h = vec2(texture2D(uNoise, q * 1.9 + .37 + vec2(.006, 0.)).r, texture2D(uNoise, q * 1.9 + .37 + vec2(0., .006)).r) - b.r;
-        pN = triT(wn, h) * 3.2 * w * near; pR = (b.r - .5) * .35 * w; }`,
+        pN = triT(wn, h) * 3.2 * w * w * near; pR = (b.r - .5) * .35 * w; }`,
     rough: 'roughnessFactor = clamp(vS.x + pR, .06, 1.);',
     emissive: `metalnessFactor = vS.y; normal = normalize(normal - (viewMatrix * vec4(pN, 0.)).xyz);
       totalEmissiveRadiance += diffuseColor.rgb * vS.z;`,

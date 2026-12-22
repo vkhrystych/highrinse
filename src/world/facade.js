@@ -26,13 +26,13 @@ const FOAM_GLSL = `
   float foamH(vec2 p, float m){ vec2 q = p + vec2(sin(p.y * 7.) * .006, uTime * .010);
     float b1 = nz(q, .38).g, b2 = nz(q + .3, 1.15).g, b3 = nz(q, 3.4).g, big = nz(q, .16).r;
     float body = smoothstep(.05, .75, m + (b1 - .5) * .3 + (big - .5) * .3 * step(.02, m));
-    return body * (.030 + .060 * smoothstep(.25, .8, big) + .060 * sqrt(b1) + .016 * sqrt(b2) + .0028 * b3); }
+    return body * (.030 + .060 * smoothstep(.25, .8, big) + .062 * sqrt(b1) + .012 * sqrt(b2) + .0022 * b3); }
   /** rgb: soap colour, a: cover. n: normal gradient. */
   vec4 foam(vec2 p, out vec2 grad){ grad = vec2(0.); float m = foamM(p); if (m < .02) return vec4(0.);
     float e = max(.006, gFw * 1.2), h = foamH(p, m), hx = foamH(p + vec2(e, 0.), foamM(p + vec2(e, 0.))), hy = foamH(p + vec2(0., e), foamM(p + vec2(0., e)));
     grad = vec2(hx - h, hy - h) / e; float a = smoothstep(.006, .030, h);
     float crease = smoothstep(.030, .125, h), rim = nz(p + vec2(0., uTime * .010), .38).g;
-    vec3 c = mix(vec3(.36, .45, .54), vec3(.60, .61, .61), crease);
+    vec3 c = mix(vec3(.42, .50, .58), vec3(.63, .64, .64), crease);
     c += .035 * cos(6.283 * (rim * 2.2 + vec3(0., .33, .66))) * smoothstep(.25, .5, rim) * smoothstep(.85, .6, rim);   // oily shimmer around the bubbles
     return vec4(c, a); }`
 
@@ -146,7 +146,7 @@ export function glassMaterial(mask, tex, sky) {
       }
       diffuseColor.rgb *= gCover;`,
     rough: 'roughnessFactor = mix(mix(.05, .92, gCover), .34, gFoam);',
-    emissive: `normal = normalize(normal - (viewMatrix * vec4(gGrad * .62, 0., 0.)).xyz);
+    emissive: `normal = normalize(normal - (viewMatrix * vec4(gGrad * .52, 0., 0.)).xyz);
       totalEmissiveRadiance += gRoom * (1. - gCover) * .95; totalEmissiveRadiance += vec3(.045, .055, .07) * gFoam;`,
   })
 }
@@ -168,7 +168,7 @@ export function sashMaterial(mask, tex) {
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.235, .21, .17) * (.8 + .4 * n1.r), gD);
       if (abs(vW.x - vS.y) < 1.85 && abs(vW.y - vS.z) < 1.075 && wn.z > .3) { vec4 fo = foam(vW.xy, gG); gF = fo.a * .92; diffuseColor.rgb = mix(diffuseColor.rgb, fo.rgb, gF); gG *= gF; }`,
     rough: 'roughnessFactor = mix(mix(vS.x, .9, gD), .34, gF);',
-    emissive: 'normal = normalize(normal - (viewMatrix * vec4(gG * .62, 0., 0.)).xyz); totalEmissiveRadiance += vec3(.045, .055, .07) * gF;',
+    emissive: 'normal = normalize(normal - (viewMatrix * vec4(gG * .52, 0., 0.)).xyz); totalEmissiveRadiance += vec3(.045, .055, .07) * gF;',
   })
 }
 
@@ -195,7 +195,7 @@ export function muralWallMaterial(mask, tex) {
     key: 'mural',
     uniforms: { ...maskUniforms(mask, tex), uM0: { value: m.color[0] }, uM1: { value: m.color[1] }, uSketch: { value: m.sketch }, uConc: { value: concreteTile() } },
     fragHead: `uniform sampler2D uMask, uM0, uM1, uSketch, uConc; uniform vec4 uMaskRect; float gW = 0., gP = 0., gGl = 0.; vec3 gN = vec3(0.); ${CONC_GLSL}
-      vec4 mAt(vec2 u){ return texture2D(uMask, u); }`,
+      vec4 mAt(vec2 u){ vec2 h = .55 / vec2(textureSize(uMask, 0)); return .25 * (texture2D(uMask, u + h) + texture2D(uMask, u - h) + texture2D(uMask, u + vec2(h.x, -h.y)) + texture2D(uMask, u + vec2(-h.x, h.y))); }`,
     color: `
       vec2 muv = clamp((vW.xy - uMaskRect.xy) * uMaskRect.zw, 0., 1.); float dist = length(vViewPosition), near = 1. - smoothstep(12., 38., dist);
       vec4 mk = mAt(muv), n0 = texture2D(uNoise, vW.xy * .11), n1 = texture2D(uNoise, vW.xy * .7), n2 = texture2D(uNoise, vW.xy * 2.6);
@@ -203,8 +203,8 @@ export function muralWallMaterial(mask, tex) {
       float dn = (n0.r - .5) * .35 + (n1.r - .5) * .35;
       float dirtA = smoothstep(.08, .55, mk.r + dn * .6 * step(.02, mk.r));
       // clean primer with the foreman's chalk
-      vec3 prim = vec3(.62, .575, .50) * (.88 + .22 * k.a) * (.95 + .1 * n0.r) * (1. - .20 * smoothstep(.55, .0, k.b));
-      float sk = 1. - texture2D(uSketch, muv).r, dust = n2.r * .7 + k.a * .5; prim = mix(prim, vec3(.10, .19, .46), clamp(sk * smoothstep(.25, .75, dust) * 1.15, 0., .9)); prim = mix(prim, vec3(.25, .36, .62), (1. - textureLod(uSketch, muv, 3.5).r) * .16);
+      vec3 prim = vec3(.60, .625, .64) * (.93 + .12 * k.a) * (.95 + .1 * n0.r) * (1. - .20 * smoothstep(.55, .0, k.b));
+      float sk = 1. - texture2D(uSketch, muv).r, dust = n2.r * .7 + k.a * .5; prim = mix(prim, vec3(.05, .16, .50), clamp(sk * smoothstep(.25, .75, dust) * 1.15, 0., .9)); prim = mix(prim, vec3(.25, .36, .62), (1. - textureLod(uSketch, muv, 3.5).r) * .16);
       // paint: thick rolled coat, lap marks, orange peel, a lip where the coat ends
       vec2 e = vec2(1.6, 0.) * uMaskRect.zw * .03, wob = (vec2(n1.r, n2.r) - .5) * vec2(.10, .08);
       float pa = mk.b + wob.x * 3.5 * step(mk.b, .985), pA = smoothstep(.34, .50, pa); gP = pA * (1. - dirtA);
@@ -214,17 +214,18 @@ export function muralWallMaterial(mask, tex) {
       float lap = texture2D(uNoise, vec2(vW.x * .42, vW.y * .018 + floor(vW.y * .4) * .31)).b, peel = n2.r;
       pc *= .93 + .12 * lap * near + .05 * (n1.r - .5) * 2.; pc *= mix(1., .90 + .13 * k.a, .8); pc *= 1. - .10 * smoothstep(.45, 0., k.b) * near;
       // grime over board-marked concrete: soot, moss, rust and rain
-      float runs = texture2D(uNoise, vec2(vW.x * .42, vW.y * .022)).b, fine = texture2D(uNoise, vec2(vW.x * 1.7, vW.y * .05 + .4)).b;
-      vec3 gr = mix(vec3(.115, .10, .085), vec3(.31, .265, .205), clamp(n0.r * .85 + (k.a - .5) * .9 + (n1.r - .5) * .4, 0., 1.));
-      gr *= .60 + .75 * smoothstep(.2, .8, runs) ; gr = mix(gr, vec3(.40, .37, .31), smoothstep(.62, .85, fine) * smoothstep(.4, .7, n0.r) * .45);
-      float ms = smoothstep(.50, .72, texture2D(uNoise, vW.xy * vec2(.055, .035) + .2).r * .75 + n1.r * .35), mossT = ms * smoothstep(.3, .6, n2.r + n1.r * .3);
-      gr = mix(gr, mix(vec3(.075, .115, .03), vec3(.25, .33, .075), n2.r * n2.g * 1.6 + n1.r * .3), mossT * .85);
-      vec2 th = vec2(fract(vW.x / 2.5 + .5) - .5, fract((vW.y - .6) / 2.5)); float rr = smoothstep(.035, .0, abs(th.x + (n1.r - .5) * .03)) * smoothstep(1., .25, 1. - th.y) * step(.45, texture2D(uNoise, floor(vec2(vW.x / 2.5 + .5, (vW.y - .6) / 2.5)) * .137).r);
-      gr = mix(gr, vec3(.36, .125, .035), rr * .75);
+      float runs = texture2D(uNoise, vec2(vW.x * .085, vW.y * .010)).b * .65 + texture2D(uNoise, vec2(vW.x * .21 + .3, vW.y * .02)).r * .4, fine = texture2D(uNoise, vec2(vW.x * .30, vW.y * .018 + .4)).b;
+      float mott = texture2D(uNoise, vW.xy * .27 + .6).r; vec3 gr = mix(vec3(.050, .062, .075), vec3(.225, .245, .245), clamp(n0.r * .75 + mott * .5 - .12 + (k.a - .5) * .16 + (n1.r - .5) * .35, 0., 1.));
+      gr *= .50 + .80 * smoothstep(.2, .8, runs); gr = mix(gr, vec3(.36, .355, .32), smoothstep(.66, .9, fine) * smoothstep(.45, .7, n0.r) * .38);       // lime tears
+      gr *= 1. - .42 * smoothstep(.5, .0, k.b);
+      vec4 n3 = texture2D(uNoise, vW.xy * .23 + .4); float ms = smoothstep(.60, .74, texture2D(uNoise, vW.xy * vec2(.055, .035) + .2).r * .62 + n3.r * .28 + n1.r * .22), mossT = ms * smoothstep(.18, .5, n2.r * .7 + n1.g * .5);
+      gr = mix(gr, mix(vec3(.018, .050, .022), vec3(.085, .165, .045), clamp(n2.r * 1.1 + n2.g * .8 - .45, 0., 1.)) * (.7 + .6 * n1.r), mossT * .92);
+      vec2 tc = vec2(floor(vW.x / 2.5 + .25), floor((vW.y - .6) / 2.5)); float tr = texture2D(uNoise, tc * .137).r; vec2 th = vec2((fract(vW.x / 2.5 + .25) - .5) * 1., 1. - fract((vW.y - .6) / 2.5)); float rr = smoothstep(.030 + .02 * n1.r, .004, abs(th.x + (n1.r - .5) * .05 * th.y)) * smoothstep(.0, .05, th.y - .10 * abs(n2.r - .5) - 3. * abs(th.x)) * smoothstep(.35 + tr * .6, .05, th.y) * step(.46, tr);
+      rr = max(rr, .8 * smoothstep(.030, .012, length(vec2(th.x, th.y - .012))) * step(.46, tr)); gr = mix(gr, vec3(.115, .055, .034), rr * (.4 + .4 * n2.r));
       vec3 c = mix(prim, pc, pA); c = mix(c, gr, dirtA * .97);
-      float kr = mix(1., .45, pA), dk = 1. - .35 * smoothstep(.45, 0., k.b) * (1. - gP); c *= dk;
+      float kr = mix(.8, .45, pA), dk = 1. - .35 * smoothstep(.45, 0., k.b) * (1. - gP); c *= dk;
       vec2 mg = vec2(n2.r - texture2D(uNoise, vW.xy * 2.6 + vec2(.004, 0.)).r, n2.r - texture2D(uNoise, vW.xy * 2.6 + vec2(0., .004)).r);
-      gN = vec3(kn * kr * .85 * near + mg * (1.6 * gP + mossT * dirtA * 9.) * near - pg * 1.1 * near * (1. - dirtA) , 0.);
+      gN = vec3(kn * kr * .62 * near + mg * (1.6 * gP + mossT * dirtA * 9.) * near - pg * 1.1 * near * (1. - dirtA) , 0.);
       gW = smoothstep(.02, .5, mk.a) * (1. - dirtA * .3);
       vec2 rv = vec2(texture2D(uNoise, vec2(vW.x * 1.3, vW.y * .07 + uTime * .045)).b, 0.); float run = smoothstep(.62, .85, rv.x) * gW; gN.x += (rv.x - texture2D(uNoise, vec2(vW.x * 1.3 + .006, vW.y * .07 + uTime * .045)).b) * 2.5 * run * near;
       c *= mix(1., .56, gW * (1. - gP * .8)); c += run * .02;
