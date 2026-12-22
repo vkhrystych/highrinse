@@ -83,7 +83,7 @@ export function waterMesh(p) {
       vec3 V = normalize(vW - cameraPosition), R = reflect(V, gNw); float F = .10 + .90 * pow(1. - max(dot(-V, gNw), 0.), 4.);
       float bank = ${RIVER.half.toFixed(1)} - abs(g.y - ${RIVER.z.toFixed(1)}); vec3 c = cW * (.70 + .55 * h.r); c = mix(c, cW * vec3(.55, .62, .60), smoothstep(7., 0., bank)); 
       vec3 sky = mix(uHorC, uSkyC, smoothstep(.02, .6, R.y)); float bl = .5 * smoothstep(0., .4, R.y); sky = mix(mix(cW * .5, uHorC, .35), sky, smoothstep(.02, .55, R.y + (h.r - .5) * .2)); c = mix(c, sky, F * .66);
-      float crest = smoothstep(.135, .20, s.x + (e.r - .5) * .16) * k; c = mix(c, vec3(.74, .80, .78), crest * .30); c = mix(c, vec3(.74, .78, .74), smoothstep(.7, .1, bank + (e.r - .5) * 1.4) * .5); diffuseColor.rgb = clamp(c, .01, .8);`,
+      float crest = smoothstep(.12, .26, s.x + (e.r - .5) * .16) * k; c = mix(c, vec3(.70, .78, .76), crest * .22); c = mix(c, vec3(.74, .78, .74), smoothstep(.7, .1, bank + (e.r - .5) * 1.4) * .5); diffuseColor.rgb = clamp(c, .01, .8);`,
     emissive: 'normal = normalize(mat3(viewMatrix) * gNw);',
   })
   const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.name = 'river'; return o

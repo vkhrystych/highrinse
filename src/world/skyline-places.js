@@ -24,7 +24,7 @@ const lampPost = (F) => F.cyl(0, 0, 0, 0.07, 3.4, IRON).cyl(0, 0, 0, 0.2, 0.4, I
 function fountain(F) {
   F.cyl(0, 0, 0, 5.2, 0.35, 0xcbb894).cyl(0, 0.3, 0, 4.6, 0.55, STONE, stone).cyl(0, 0.5, 0, 4.2, 0.37, 0x3f98a4, water).cyl(0, 0.4, 0, 0.7, 2.0, STONE).put('cone', 0, 1.7, 0, 4.2, 0.9, 4.2, STONE, stone, { rx: Math.PI })
     .cyl(0, 1.7, 0, 2.1, 0.22, STONE).cyl(0, 1.74, 0, 1.9, 0.2, 0x3f98a4, water).cyl(0, 1.9, 0, 0.4, 1.5, STONE).cyl(0, 3.3, 0, 1.05, 0.18, STONE).cyl(0, 3.4, 0, 0.2, 0.7, STONE).put('puff', 0, 4.0, 0, 0.7, 0.8, 0.7, 0xd8ad4c)
-  for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; for (let k = 0; k < 3; k++) F.put('bit', Math.sin(a) * 2.4, 2.4, Math.cos(a) * 2.4, 0.42, 0.42, 0.42, 0xd6e6e6, steam, { seed: i * 0.37 + k / 3, b: [0.9, -2.0, Math.sin(a) * 1.2, Math.cos(a) * 1.2] }) }
+  for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; for (let k = 0; k < 3; k++) F.put('bit', Math.sin(a) * 2.4, 2.4, Math.cos(a) * 2.4, 0.42, 0.42, 0.42, 0xd6e6e6, steam, { seed: i * 0.37 + k / 3, b: [0.9, -1.5, Math.sin(a) * 1.0, Math.cos(a) * 1.0], ry: -F.ry }) }
 }
 function stall(F, r) {
   const c = r.pick(FUN), w = 3; F.box(0, 0, 0, w, 0.95, 1.3, TIMBER, wood).put('prism', 0, 2.35, 0, 3.0, 0.8, w + 0.5, c, awning, { trim: 0xefe6d0, ry: HALF })
@@ -39,8 +39,8 @@ function townHall(F, S) {
   for (let i = 0; i < 9; i++) F.box(-12 + i * 3, 0, 7.0, 0.55, 4.2, 0.55, V.trim); F.box(0, 4.2, 7.0, 26, 0.6, 1.4, V.trim)
   for (let i = -4; i <= 4; i++) if (i) { F.box(i * 2.6, W.h + 0.5, 4.7, 1.5, 1.8, 1.9, c, plaster, { sty: 8 * 14, trim: V.trim, b: [1 + 64, 1, 0.1, 1.6] }).put('prism', i * 2.6, W.h + 2.3, 4.8, 1.9, 0.8, 2.1, t, tile, { trim: c }) }
   // the tower
-  const T = F.sub(0, 0, 4.4), w = 6.4, TW = wall(V, { w, d: w, h: 31, g: 5, fh: 4.3, top: 5.6, win: WIN.arch, cw: 2.4, trim: V.trim, open: 1 }); body(T, 0, 0, 0, TW, c, stone); const h = TW.h
-  for (const a of [0, 1, 2, 3]) { const G = T.sub(0, 0, 0, a * HALF); G.put('cyl', 0, h - 2.6, w / 2 - 0.05, 4.5, 0.3, 4.5, V.trim, plain, { rx: HALF }).box(0, h - 4.5, w / 2 + 0.28, 3.7, 3.7, 0.06, 0xffffff, sign, { b: clockUV, trim: [0.25, 0, 0] }).box(0, h - 6, w / 2 + 0.1, w + 0.2, 0.3, 0.4, V.trim); for (const s of [-1, 1]) G.box(s * (w / 2 - 0.4), 0, w / 2 + 0.05, 0.8, h, 0.3, V.trim) }
+  const T = F.sub(0, 0, 4.4), w = 6.4, TW = wall(V, { w, d: w, h: 31, g: 5, fh: 4.3, top: 5.6, win: WIN.arch, cw: 2.4, trim: V.trim, open: 1, arcade: 1 }); body(T, 0, 0, 0, TW, c, stone); const h = TW.h
+  for (const a of [0, 1, 2, 3]) { const G = T.sub(0, 0, 0, a * HALF); G.put('cyl', 0, h - 2.6, w / 2 - 0.05, 4.5, 0.3, 4.5, V.trim, plain, { rx: HALF }).box(0, h - 4.5, w / 2 + 0.28, 3.7, 3.7, 0.06, 0xffffff, sign, { sty: 2, b: clockUV, trim: [0.25, 0, 0] }).box(0, h - 6, w / 2 + 0.1, w + 0.2, 0.3, 0.4, V.trim); for (const s of [-1, 1]) G.box(s * (w / 2 - 0.4), 0, w / 2 + 0.05, 0.8, h, 0.3, V.trim) }
   T.box(0, h - 0.2, 0, w + 1.4, 0.4, w + 1.4, V.trim).box(0, h + 0.2, 0, w + 0.8, 0.4, w + 0.8, V.trim)
   for (const x of [-1, 1]) for (const z of [-1, 1]) T.box(x * 2.3, h + 0.6, z * 2.3, 1.0, 4.4, 1.0, c, stone).put('cone', x * 3.4, h + 0.5, z * 3.4, 1.0, 2.4, 1.0, 0x4f7f78, metal)
   T.put('dome', 0, h + 1.7, 0, 2.1, 1.7, 2.1, 0xc9963e, metal).box(0, h + 5, 0, w + 0.9, 0.5, w + 0.9, V.trim).put('hip', 0, h + 5.5, 0, w + 0.4, 3.2, w + 0.4, 0x4f7f78, tile, { sty: 1 }).put('pyr', 0, h + 8.6, 0, 4.8, 7.5, 4.8, 0x4f7f78, tile, { sty: 1 }).cyl(0, h + 15.6, 0, 0.08, 3, 0xd8ad4c).put('puff', 0, h + 16, 0, 0.6, 0.6, 0.6, 0xd8ad4c).put('flag', 0, h + 17.4, 0, 2.2, 1.1, 1, 0xc9463c, flag, { sty: 1, trim: 0xefe6d0 })

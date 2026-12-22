@@ -1,4 +1,4 @@
-import { MAT, ROOF, WIN, PIER, mul, mix3 } from './skyline-kit.js'
+import { MAT, ROOF, WIN, pier, mul, mix3 } from './skyline-kit.js'
 import { props, furnish, FUN } from './skyline-roofs.js'
 import { smallUV, bigUV, artUV, CELL, ARTS } from './skyline-signs.js'
 
@@ -10,7 +10,7 @@ const HALF = Math.PI / 2
 
 /** Pack everything the facade shader needs. The JS side uses the same grid to hang real things on windows. */
 function wall(S, o) {
-  const g = o.g ?? 0.6, fh = o.fh ?? 3.2, top = o.top ?? 0.9, cw = o.cw ?? 2.5, n = (l) => Math.max(1, Math.min(60, Math.round((l - PIER * 2) / cw)))
+  const g = o.g ?? 0.6, fh = o.fh ?? 3.2, top = o.top ?? 0.9, cw = o.cw ?? 2.5, n = (l) => Math.max(1, Math.min(60, Math.round((l - pier(l) * 2) / cw)))
   const nf = o.nf ?? Math.max(1, Math.round((o.h - g - top) / fh)), h = g + nf * fh + top
   const nx = o.nx ?? n(o.w), nz = o.nz ?? n(o.d), blank = (S.L ? 0 : 2) + (S.R ? 0 : 4) + (S.B ? 0 : 8)
   return { ...o, g, fh, top, nf, h, nx, nz, p: { sty: (o.win ?? 0) + 8 * ((o.open ? 0 : blank) + (o.arcade ? 1 : 0)), trim: o.trim, seed: o.seed ?? S.r(), b: [nx + 64 * nz, nf + 64 * (o.roof ?? 0), g, fh] } }
@@ -19,7 +19,7 @@ const body = (F, x, y, z, W, col, m) => F.box(x, y, z, W.w, W.h, W.d, col, m, W.
 
 /** Calls f(frame at the window centre facing out, column, floor, cell width) for every window of the open faces. */
 function windows(F, S, W, f, faces = 'FLRB') {
-  const face = (G, len, n, half) => { const cw = (len - PIER * 2) / n; for (let i = 0; i < n; i++) for (let k = 0; k < W.nf; k++) f(G, -len / 2 + PIER + (i + 0.5) * cw, W.g + (k + 0.5) * W.fh, half, i, k, cw) }
+  const face = (G, len, n, half) => { const cw = (len - pier(len) * 2) / n; for (let i = 0; i < n; i++) for (let k = 0; k < W.nf; k++) f(G, -len / 2 + pier(len) + (i + 0.5) * cw, W.g + (k + 0.5) * W.fh, half, i, k, cw) }
   if (faces.includes('F')) face(F, W.w, W.nx, W.d / 2)
   if (S.R && faces.includes('R')) face(F.sub(0, 0, 0, HALF), W.d, W.nz, W.w / 2)
   if (S.L && faces.includes('L')) face(F.sub(0, 0, 0, -HALF), W.d, W.nz, W.w / 2)
@@ -136,7 +136,7 @@ export const houses = {
     if (S.corner && S.lod < 2) turret(F, S, S.corner * (S.w / 2 - 1.1), S.d / 2 - 1.1, W.h + 2.2, 2.5, c, stone, { ...W, g }, true, slate)
     F.put('hip', 0, W.h + 0.1, 0, S.w, rh, S.d, slate, tile, { sty: 1 }).box(0, W.h + rh + 0.05, 0, S.w * 0.72 + 0.4, 0.2, S.d * 0.72 + 0.4, S.trim, roof, { sty: ROOF.tar })
     if (S.lod < 2) {
-      const row = (G, len, half, n) => { for (let i = 0; i < n; i++) dormer(G, S, -len / 2 + PIER + (i + 0.5) * (len - PIER * 2) / n, W.h + 0.42, half - 1.15, 1.4, S.trim, slate, (i + 1) % 2) }
+      const row = (G, len, half, n) => { for (let i = 0; i < n; i++) dormer(G, S, -len / 2 + pier(len) + (i + 0.5) * (len - pier(len) * 2) / n, W.h + 0.42, half - 1.15, 1.4, S.trim, slate, (i + 1) % 2) }
       row(F, S.w * 0.92, S.d / 2, Math.max(2, W.nx - 1)); if (S.B) row(F.sub(0, 0, 0, Math.PI), S.w * 0.92, S.d / 2, Math.max(2, W.nx - 1)); if (S.R) row(F.sub(0, 0, 0, HALF), S.d * 0.9, S.w / 2, Math.max(2, W.nz - 2)); if (S.L) row(F.sub(0, 0, 0, -HALF), S.d * 0.9, S.w / 2, Math.max(2, W.nz - 2))
       for (const s of [-1, 1]) if (r() < 0.8) props.chimney(F.sub(s * (S.w / 2 - 0.7), W.h + rh - 0.6, r.range(-0.2, 0.2) * S.d, HALF), r, { n: 4, h: 1.5, c: mix3(c, 0xa9563b, 0.45), smoke: r() < 0.12 })
       const R = F.sub(0, W.h + rh + 0.25, 0); props[r.pick(['vents', 'skylight', 'antenna', 'beds', 'laundry', 'tent'])](R, r); props[r.pick(['ac', 'dish', 'vents'])](R.sub(S.w * 0.2, 0, -S.d * 0.2), r)
@@ -202,7 +202,7 @@ export const houses = {
     const r = S.r, P = S.P, c = r.pick(P.stone), cap = r.pick(P.slate), g = 5, tall = S.h > 48, tiers = tall ? 4 : 3; let y = 0, w = S.w, d = S.d, H = 0; const cut = tall ? [0.52, 0.24, 0.14, 0.10] : [0.62, 0.24, 0.14]
     for (let i = 0; i < tiers; i++) {
       const W = wall({ ...S, L: 1, R: 1, B: 1 }, { w, d, h: S.h * cut[i], g: i ? 0.5 : g, fh: 3.5, top: 1.1, win: WIN.tall, cw: 2.2, trim: i ? S.trim : S.trim, roof: ROOF.pavers, open: 1 }), G = F.sub(0, y, 0); body(G, 0, 0, 0, W, i % 2 ? mul(c, 1.05) : c, stone)
-      const rib = (Q, len, n, half) => { const cw = (len - PIER * 2) / n, sk = S.lod < 1 ? 1 : S.lod < 2 ? 2 : 3; for (let k = 0; k <= n; k += sk) Q.box(-len / 2 + PIER + k * cw, i ? 0 : g - 0.4, half + 0.1, 0.44, W.h - (i ? 0 : g - 0.4) + (k % 2 ? 0.2 : 0.5), 0.42, S.trim) }
+      const rib = (Q, len, n, half) => { const cw = (len - pier(len) * 2) / n, sk = S.lod < 1 ? 1 : S.lod < 2 ? 2 : 3; for (let k = 0; k <= n; k += sk) Q.box(-len / 2 + pier(len) + k * cw, i ? 0 : g - 0.4, half + 0.1, 0.44, W.h - (i ? 0 : g - 0.4) + (k % 2 ? 0.2 : 0.5), 0.42, S.trim) }
       rib(G, w, W.nx, d / 2); rib(G.sub(0, 0, 0, Math.PI), w, W.nx, d / 2); rib(G.sub(0, 0, 0, HALF), d, W.nz, w / 2); rib(G.sub(0, 0, 0, -HALF), d, W.nz, w / 2)
       G.box(0, W.h - 0.45, 0, w + 0.36, 0.6, d + 0.36, S.trim, roof, { sty: ROOF.pavers }); if (!i) G.box(0, g - 0.6, 0, w + 0.5, 0.4, d + 0.5, S.trim)
       if (S.lod < 2 && i < tiers - 1) for (const [a, b] of [[-1, -1], [1, 1], [1, -1], [-1, 1]]) G.put('pyr', a * (w / 2 - 0.7), W.h + 0.15, b * (d / 2 - 0.7), 1.1, 1.9, 1.1, cap, metal)
@@ -219,7 +219,7 @@ export const houses = {
     for (let i = 0; i < n; i++) { const z = -S.d / 2 + (i + 0.5) * t; F.put('wedge', 0, W.h + 0.08, z, S.w - 0.5, 2.3, t - 0.12, r.pick([0x7d8f8c, 0x86766a]), metal, { ry: Math.PI }).box(0, W.h + 0.35, z + t / 2 - 0.02, S.w - 1.3, 1.65, 0.1, 0x9fc0c8, glazing, { b: [0.8, 1.2], trim: 0x3c4744 }) }
     if (S.lod < 2) { const nx = Math.round(S.w / 3.8); for (let i = 0; i <= nx; i++) F.box((i / nx - 0.5) * (S.w - 0.5), 0, S.d / 2 + 0.12, 0.55, W.h - 0.1, 0.3, mul(c, 0.92), brick, { b: [0, 0, 0, 3] }); F.box(S.w * 0.2, 0, S.d / 2 + 0.1, 3, 3.3, 0.24, 0x3f6f74, metal).box(S.w * 0.2, 3.5, S.d / 2 + 0.9, 4, 0.16, 1.8, 0x8d9296, metal) }
     const x = -S.w / 2 + 1.6, z = -S.d / 2 + 1.6; F.put('taper', x, 0, z, 3.2, 27, 3.2, c, brick, { sty: 0, b: [0, 0, 0, 3] }).cyl(x, 25.2, z, 1.25, 0.5, 0xe0d2b4).cyl(x, 26.7, z, 1.3, 0.5, 0xe0d2b4)
-    for (let i = 0; i < 15; i++) F.put('puff', x, 27.2, z, 2.5, 2.3, 2.5, 0xcfcac4, MAT.steam, { seed: i / 15, b: [0.045, 9, 6.5, 3] })
+    if (r() < 0.6) for (let i = 0; i < 15; i++) F.put('puff', x, 27.2, z, 2.5, 2.3, 2.5, 0xcfcac4, MAT.steam, { seed: i / 15, b: [0.045, 13, 9, 4], ry: -F.ry })
     return W.h
   },
   /** Slim residential tower, used further out. */
@@ -233,7 +233,7 @@ export const houses = {
   },
 }
 function fireEscape(F, S, W) {
-  const cw = (W.w - PIER * 2) / W.nx, w = Math.min(cw * 2 - 0.3, 5), x = (S.r() < 0.5 ? -1 : 1) * (W.w / 2 - PIER - cw), z = W.d / 2
+  const cw = (W.w - pier(W.w) * 2) / W.nx, w = Math.min(cw * 2 - 0.3, 5), x = (S.r() < 0.5 ? -1 : 1) * (W.w / 2 - pier(W.w) - cw), z = W.d / 2
   for (let k = 1; k < W.nf; k++) {
     const y = W.g + k * W.fh + 0.45; F.box(x, y, z + 0.62, w, 0.08, 1.15, IRON)
     if (S.lod < 1) { const n = Math.round(w / 1.1); for (let i = 0; i < n; i++) F.put('rail', x + (i - (n - 1) / 2) * w / n, y + 0.06, z + 1.16, w / n, 0.9, 0.05, IRON); for (const s of [-1, 1]) F.put('rail', x + s * w / 2, y + 0.06, z + 0.62, 1.1, 0.9, 0.05, IRON, plain, { ry: HALF }) } else F.box(x, y + 0.75, z + 1.16, w, 0.1, 0.08, IRON)

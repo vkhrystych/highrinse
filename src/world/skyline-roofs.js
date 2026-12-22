@@ -1,5 +1,5 @@
 import { MAT, ROOF, mul } from './skyline-kit.js'
-import { bigUV, CHESS, CELL } from './skyline-signs.js'
+import { bigUV, CHESS } from './skyline-signs.js'
 
 // Things people keep on roofs. Every function gets a frame at roof level and builds around its origin, front = +z.
 const { plain, brick, plaster, roof, metal, sign, leaf, water, wood, lamp, awning, solar, glazing, fabric, tile, steam, flag } = MAT
@@ -38,7 +38,7 @@ export const props = {
     const n = o.n ?? 2 + Math.floor(r() * 3), h = o.h ?? 1.7, w = n * 0.52 + 0.3
     F.box(0, -1.2, 0, w, h + 1.2, 0.85, o.c ?? 0xa9563b, brick, { sty: 0, b: [0, 0, 0, 3] }).box(0, h, 0, w + 0.24, 0.18, 1.08, CREAM)
     for (let i = 0; i < n; i++) F.put('taper', (i - (n - 1) / 2) * 0.52, h + 0.18, 0, 0.44, 0.55 + r() * 0.35, 0.44, r.pick([0xc2714a, 0xb8643f, 0xd08a5c]))
-    if (o.smoke) for (let i = 0; i < 11; i++) F.put('puff', 0, h + 0.9, 0, 0.9, 0.9, 0.9, 0xcfcac4, steam, { seed: i / 11, b: [0.10, 4.6, 2.6, 1.2] })
+    if (o.smoke) for (let i = 0; i < 11; i++) F.put('puff', 0, h + 0.9, 0, 0.9, 0.9, 0.9, 0xcfcac4, steam, { seed: i / 11, b: [0.10, 5, 3.4, 1.6], ry: -F.ry })
   },
   skylight(F, r) { const w = 2 + r() * 1.6; F.box(0, 0, 0, w + 0.3, 0.45, 2.1, CREAM).put('prism', 0, 0.45, 0, w + 0.1, 0.8, 1.9, 0x9fc0c8, glazing, { b: [0.62, 0.6], trim: 0xd8d2c4 }) },
   solar(F, r, o = {}) { const n = o.n ?? 2, w = o.w ?? 5; for (let i = 0; i < n; i++) { const z = (i - (n - 1) / 2) * 1.75; F.box(0, 0.42, z, w, 0.07, 1.5, 0x233a63, solar, { rx: 0.42 }).box(-w / 2 + 0.3, 0, z - 0.45, 0.08, 0.75, 0.08, STEEL).box(w / 2 - 0.3, 0, z - 0.45, 0.08, 0.75, 0.08, STEEL) } },
@@ -78,7 +78,7 @@ export const props = {
   laundry(F, r, o = {}) {
     const w = o.w ?? 5; for (let k = 0; k < 2; k++) { const z = k * 1.5 - 0.7; for (const x of [-1, 1]) F.box(x * w / 2, 0, z, 0.09, 2.1, 0.09, STEEL).box(x * w / 2, 2, z, 0.08, 0.08, 0.7, STEEL); F.box(0, 1.98, z, w, 0.035, 0.035, 0xd8d2c4); let x = -w / 2 + 0.6; while (x < w / 2 - 0.5) { const s = r.range(0.5, 1.25), h = r.range(0.7, 1.35); F.box(x + s / 2, 1.99 - h, z, s, h, 0.05, r.pick(CLOTH), fabric, { sty: r() < 0.3 ? 1 : 0, trim: 0xf0e7d6, rx: r.range(-0.12, 0.12) }); x += s + 0.14 } }
   },
-  billboard(F, r, i = Math.floor(r() * CELL.big), w = 9, up = 2.2) {
+  billboard(F, r, i = AD[ad++ % AD.length], w = 9, up = 2.2) {
     const h = w / 2; for (const x of [-0.36, 0, 0.36]) F.box(x * w, 0, -0.35, 0.22, up + h - 0.2, 0.22, DARK).beam(x * w, 0, -2.6, x * w, up + h * 0.7, -0.4, 0.14, DARK)
     F.box(0, up - 0.2, -0.05, w + 0.5, h + 0.4, 0.26, 0x4c4541, wood).put('box', 0, up, 0.1, w, h, 0.1, 0xffffff, sign, { b: bigUV(i), trim: [0.10, 0, 0] }).box(0, up - 0.5, 0.5, w, 0.08, 0.8, DARK)
     for (const x of [-0.33, 0, 0.33]) F.beam(x * w, up + h + 0.15, 0, x * w, up + h + 0.4, 1.1, 0.07, DARK).box(x * w, up + h + 0.25, 1.1, 0.5, 0.18, 0.26, [0.85, 0.66, 0.4], lamp, { b: [0.9] })
@@ -107,8 +107,9 @@ export const props = {
   picnic(F, r) { F.box(0, 0.03, 0, 2.6, 0.05, 2, 0xc9463c, fabric, { sty: 1, trim: 0xf0e7d6 }).box(0.5, 0.08, 0.2, 0.6, 0.35, 0.4, TIMBER, wood).put('puff', -0.6, 0.06, 0.3, 0.34, 0.3, 0.34, 0x6f9a42).put('puff', -0.4, 0.06, -0.4, 0.24, 0.24, 0.24, 0xd8503c) },
 }
 const JOKES = ['duck', 'sofa', 'gnomes', 'chess', 'tent', 'boat', 'cat', 'picnic']
-let joke = 0
-export const resetJokes = () => { joke = 0 }
+let joke = 0, ad = 0
+const AD = [0, 13, 3, 7, 1, 9, 5, 12, 2, 6, 8, 4, 10, 11, 15]
+export const resetJokes = (seed) => { joke = 0; ad = seed % 7 }
 
 /** Furnish a flat roof of w x d. Themes keep neighbouring roofs from looking alike. */
 export function furnish(F, r, w, d, lod, theme) {

@@ -43,7 +43,7 @@ export class City {
     scene.add(this.group)
     this.scene = scene; this.p = p
     this.colliders = []; this.trees = []
-    const r = this.r = rng(p.seed); resetJokes()
+    const r = this.r = rng(p.seed); resetJokes(p.seed)
     this.add = (geo, m, n, cast = true) => {
       const im = new THREE.InstancedMesh(geo, m, n)
       im.castShadow = cast; im.receiveShadow = true; im.frustumCulled = false
@@ -127,7 +127,7 @@ export class City {
     const { r, p, kit } = this; kit.use('h'); let n = 0
     for (let k = 0; k < 4200 && n < 950; k++) {
       const a = r() * Math.PI * 2, d = r.range(440, 730), x = Math.sin(a) * d, z = Math.cos(a) * d; if (Math.abs(x) < TOWN.x + 8 && z < TOWN.z1 + 8 && z > TOWN.z0 - 8 || Math.abs(z - RIVER.z) < 40) continue
-      if (Math.sin(x * 0.019 + 2) * Math.cos(z * 0.023) + Math.sin(x * 0.051 + z * 0.04) * 0.5 < 0.15 && r() < 0.93) continue; n++
+      if (Math.sin(x * 0.019 + 2) * Math.cos(z * 0.023) + Math.sin(x * 0.051 + z * 0.04) * 0.5 < 0.15 && r() < 0.93) continue; if (hillHeight(x, z, p) > 85) continue; n++
       const G = kit.at(x, hillHeight(x, z, p) - 0.6, z), s = r.range(1.6, 2.9); if (r() < 0.35) pine(G, r, s * 1.1, p.forest); else G.put('puff', 0, 0, 0, 3.8 * s, 4.2 * s, 3.8 * s, r.pick(p.leaves), 9)
     }
     for (let k = 0; k < 40; k++) { const a = r() * 6.3, d = r.range(455, 640), x = Math.sin(a) * d * 1.05, z = Math.cos(a) * d; if (Math.abs(x) < TOWN.x + 14 && z < TOWN.z1 + 14 && z > TOWN.z0 - 14 || Math.abs(z - RIVER.z) < 40) continue; const G = kit.at(x, hillHeight(x, z, p) - 0.7, z, r() * 3), w = r.range(9, 14); G.box(0, 0, 0, w, 6, 8, r.pick(p.palette.plaster)).put('prism', 0, 6, 0, 9.4, 4.4, w + 1, r.pick(p.palette.tile), 6, { ry: HALF, trim: 0xe9dcc0 }) }

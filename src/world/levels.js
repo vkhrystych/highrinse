@@ -20,7 +20,7 @@ export const LEVELS = [
       cloudLit: 0xffffff, cloudShade: 0x9db6da, cloudCover: 0.36, fog: 0xbcd8ea, fogSun: 0xffdca8, fogNear: 120, fogFar: 900, groundHaze: 0.22, scatter: 0.55,
       lift: [0.004, 0.003, 0.012], gain: [1.03, 1.0, 0.95], sat: 1.07, contrast: 0.2,
       // city: a fresh riverside town, cream and terracotta with teal accents
-      road: 0x72695f, walk: 0xc4b49c, lot: 0xc2b08f, grass: 0x7da24a, hills: 0x6f9a68, forest: 0x4c7d45, crop: 0xd9bd62, rock: 0xb0a596, snow: 0xe8ecee, mount: 1, river: 0x3b7f84, pond: 0x43989a,
+      road: 0x72695f, walk: 0xc4b49c, lot: 0xc2b08f, grass: 0x7da24a, hills: 0x6f9a68, forest: 0x4c7d45, crop: 0xd9bd62, rock: 0xb0a596, snow: 0xe8ecee, mount: 0.8, river: 0x3b7f84, pond: 0x43989a,
       glassA: 0x2b4656, glassB: 0x7fb0c0, litWindows: 0.03,
       hMin: 11, hMax: 25, nearMax: 25, towers: 0.10, towerMin: 42, towerMax: 78, wheelR: 23, castle: [215, 560],
       marks: { '0,1': 'square', '-1,1': 'park', '1,3': 'cathedral', '2,3': 'fair', '-1,4': 'tvtower', '3,1': 'crane52', '-3,-2': 'crane58', '-2,-3': 'opera' },
@@ -53,7 +53,7 @@ export const LEVELS = [
       cloudLit: 0xffd9b0, cloudShade: 0xa886bc, cloudCover: 0.56, fog: 0xe9b3a0, fogSun: 0xffb066, fogNear: 110, fogFar: 820, groundHaze: 0.32, scatter: 0.9,
       lift: [0.010, 0.003, 0.018], gain: [1.05, 0.99, 0.95], sat: 1.04, contrast: 0.2,
       // city: a golden-hour metropolis, stone, brick and teal; the sunset does the colouring
-      style: 'metro', road: 0x665d54, walk: 0xb8a78c, lot: 0xad9d82, grass: 0x7f9148, hills: 0x8a8458, forest: 0x5c6a3c, crop: 0xc9a04c, rock: 0xa08c78, snow: 0xe6dcd0, mount: 0.85, river: 0x3f7f86, pond: 0x3f8a8c,
+      style: 'metro', road: 0x665d54, walk: 0xb8a78c, lot: 0xad9d82, grass: 0x7f9148, hills: 0x8a8458, forest: 0x5c6a3c, crop: 0xc9a04c, rock: 0xa08c78, snow: 0xe6dcd0, mount: 0.55, river: 0x3f7f86, pond: 0x3f8a8c,
       glassA: 0x24363c, glassB: 0x7f9c9c, litWindows: 0.24,
       hMin: 17, hMax: 38, nearMax: 37, towers: 0.34, towerMin: 56, towerMax: 118, wheelR: 27, castle: [-300, 520],
       marks: { '0,1': 'park', '-1,3': 'spire', '-2,3': 'fair', '1,3': 'opera', '0,4': 'twins', '-3,1': 'crane74', '3,3': 'crane80', '2,4': 'crane92', '-4,4': 'tvtower', '-1,-3': 'twins' },
